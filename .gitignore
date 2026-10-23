@@ -35,3 +35,7 @@ Thumbs.db
 
 # Docker
 *.pid
+
+# Documentos Office en la raíz (entregables SENNOVA; no versionar: peso y datos de terceros — S-04)
+/*.docx
+/*.pptx
