@@ -16,7 +16,7 @@ Los momentos críticos del sistema ocurren donde la conectividad es dudosa: el p
    - Contras: límites de iOS (instalación menos obvia, restricciones de almacenamiento); complejidad real de la sincronización (conflictos, duplicados); requiere disciplina de caché (invalidación de datos viejos).
 2. **Opción B:** Aplicación nativa.
    - Pros: acceso completo a hardware y tiendas.
-   - Contras: dos/three bases de código (Android/iOS/escritorio), publicación en tiendas, equipo inexistente para mantenerlas.
+   - Contras: tres bases de código (Android, iOS y escritorio), publicación en tiendas, equipo inexistente para mantenerlas.
 3. **Opción C:** Web online-only.
    - Pros: simplicidad máxima.
    - Contras: falla exactamente en el escenario crítico (punto de entrega sin red); inaceptable para el objetivo del sistema.

@@ -11,7 +11,7 @@
 - Actores en sustantivo singular.
 - Casos de uso en verbo + sustantivo (nombres exactos del archivo de CU).
 - Relaciones `<<include>>` (el caso base siempre ejecuta el incluido) y `<<extend>>` (comportamiento opcional), direccionales y justificadas en la sección 4.
-- Agrupación por módulos M1–M11 (solo los 9 módulos del piloto).
+- Agrupación por los 9 módulos del piloto (M1, M2, M4, M5, M6, M7, M8, M9 y M10); M3 (portátiles) y M11 (IA/RAG) quedan en Fase 5 (ADR-0013 D1) y no tienen diagrama.
 
 **Totales:** 36 casos de uso, 8 actores, 5 relaciones `<<include>>`, 1 relación `<<extend>>`.
 

@@ -19,7 +19,7 @@ El cliente interno (área de Bienestar al Aprendiz) decidió que el piloto inclu
    - Contras: rechazada por decisión del cliente interno; limitaría el piloto (fichas, contactos y comunicación son parte del dolor medido) y los datos de investigación.
 3. **Opción C:** Todo incluido desde el inicio (con portátiles e IA).
    - Pros: alcance total.
-   - Contras: inviable para el equipo; normalize el riesgo; la IA depende de hardware (máquina de 15 GB sin GPU) y los portátiles requieren diagnóstico de portería que no existe aún.
+   - Contras: inviable para el equipo; multiplica el riesgo; la IA depende de hardware (máquina de 15 GB sin GPU) y los portátiles requieren diagnóstico de portería que no existe aún.
 
 ## Decisión
 

@@ -2,7 +2,7 @@
 
 **Propósito:** documentar cómo está desplegado el motor de investigación del proyecto (el que permite consultar el corpus con citas verificables) y cómo mantenerlo. Complementa la [evidencia del paso 0.5](../00-discovery/11-verificacion-paso-05-open-notebook.md) y el [ADR-0014](../adr/ADR-0014-motor-investigacion-rag-open-notebook.md).
 
-**Verificado:** 2026-10-09 contra el estado real de los contenedores (`docker inspect`), no contra documentación previa. Incluye el ciclo de recreación completa del despliegue. **Actualizado tras el upgrade a v1.15.0** (ver [ADR-0015](../adr/ADR-0015-upgrade-open-notebook-1-15.md)).
+**Verificado:** 2026-10-09 contra el estado real de los contenedores (`docker inspect`), no contra documentación previa. Incluye el ciclo de recreación completa del despliegue. **Actualizado tras el upgrade a v1.15.0** (ver [ADR-0015](../adr/ADR-0015-upgrade-open-notebook-1-15.md)) **y tras el paso a proveedores en la nube del 2026-10-21** (ver [ADR-0017](../adr/ADR-0017-open-notebook-proveedores-en-la-nube.md)).
 
 ---
 
@@ -34,18 +34,28 @@ Los `docker-compose.yml` originales **no existían** en el directorio de desplie
 - Secretos: `~/open-notebook/.env` (permisos `600`, en `.gitignore`); la plantilla `.env.example` sí se versiona.
 - Contenedor antiguo de la base, conservado y detenido: `open-notebook-surrealdb-legacy` (se renombró para liberar el nombre y el puerto; no hace falta, sus datos están en el bind mount).
 
-## 3. Configuración de modelos (verificada por API)
+## 3. Configuración de modelos (verificada por API, 2026-10-21)
 
-| Rol | Modelo | Dónde vive |
+Desde el 2026-10-21 **no hay modelos locales en los valores por defecto** ([ADR-0017](../adr/ADR-0017-open-notebook-proveedores-en-la-nube.md), que sustituye D2 y D3 del ADR-0014):
+
+| Rol | Modelo | Proveedor / credencial |
 |---|---|---|
-| Embeddings | `qwen3-embedding:0.6b` (Ollama local, 1024 dims) | Configurado en la UI de Open Notebook |
-| Chat / transformación / herramientas / contexto largo | `gemini-3.5-flash-lite` (Google AI) | Configurado en la UI de Open Notebook |
+| Chat, herramientas y contexto largo | `nvidia/nemotron-3-ultra-550b-a55b` (~100.000 tokens probados; llamadas a herramientas) | NVIDIA NIM (`openai_compatible`, `https://integrate.api.nvidia.com/v1`) |
+| Transformaciones | `openai/gpt-oss-20b` | NVIDIA NIM |
+| Embeddings | `nvidia/nemotron-3-embed-1b` (2048 dimensiones) | NVIDIA NIM |
+| Alternativa registrada | `z-ai/glm-5.3` | NVIDIA NIM |
+| OpenCode Go | modelos vigentes de https://opencode.ai/docs/go/ | Credencial `OpenCode Go`; **requiere la pasarela** (§8) y hoy solo responden los modelos gratuitos (cuota mensual agotada) |
+| Registrados, no predeterminados | `gemini-3.5-flash-lite` (Google AI), Ollama (`qwen3-embedding:0.6b`) | Se pueden reasignar con `PUT /api/models/defaults` |
 
-Los embeddings son **locales**: el texto del corpus no sale de la máquina. El chat sí va a la nube (decisión D3 del ADR-0014), porque en 15 GB de RAM sin GPU NVIDIA no cabe un LLM local con calidad aceptable.
+**Calidad de recuperación:** el modelo de embeddings actual (sin `input_type`) acertó 3 de 6 consultas de prueba frente a 6 de 6 de `nemotron-3.5-embed-1b` con `input_type` (ADR-0017); Open Notebook no puede enviar ese parámetro sin una pasarela. Una respuesta con citas puede omitir el pasaje correcto: **verifique la cita contra la fuente** antes de usarla en un documento.
 
-**Estado 2026-10-09:** el modelo de chat responde con error de autenticación de Google (`invalid authentication credentials`) → el `ask` con citas queda bloqueado hasta renovar la clave. **La búsqueda vectorial sigue operativa** porque no depende del proveedor (embeddings locales). Descartados: el gateway anterior (`OpenCode Go`, exige header `x-opencode-session` → `400 MissingSessionID`) y las API keys de Groq y OpenRouter (vencidas, 401).
+Los **embeddings salen ahora de la máquina** (texto del corpus hacia NVIDIA); es una consecuencia aceptada por el responsable y documentada en el ADR-0017. Kiro **no** está integrado: su clave solo tiene uso oficial con `kiro-cli` (ADR-0017 D4).
 
-> Detalle técnico: el campo de relevancia de la búsqueda vectorial se llama **`similarity`**, no `score`. Valores de referencia tras el despliegue recreado: 0.637 (guía del proyecto), 0.600 (política SENNOVA), 0.578 (portal SENNOVA).
+Configuración reproducible: `python3 infra/scripts/open-notebook-providers.py --dry-run | --apply [--with-opencode-go] | --rebuild-embeddings`. Las claves se leen del almacén de opencode (`~/.local/share/opencode/auth.json`) o de `NVIDIA_API_KEY` / `OPENCODE_GO_API_KEY`; nunca se imprimen ni se versionan.
+
+> **Cambiar el modelo de embeddings obliga a reconstruir los vectores** (los de modelos distintos no son comparables): `--rebuild-embeddings`. El estado `completed` del *rebuild* solo indica que los trabajos se **encolaron**; la cola `embed_source` (concurrencia 2) tarda decenas de minutos y mientras tanto la búsqueda vectorial devuelve resultados parciales (mezcla de 1024 y 2048 dimensiones). Seguimiento: `SELECT status, name FROM command` y `SELECT array::len(embedding) AS dim, count() FROM source_embedding GROUP BY dim` (SurrealDB, `POST http://localhost:8000/sql`).
+
+> Detalle técnico: el campo de relevancia de la búsqueda vectorial se llama **`similarity`**, no `score`.
 
 ## 4. Ajustes que no están en el compose
 
@@ -129,10 +139,13 @@ gunzip -c ~/backups/open-notebook/image-open_notebook-kimi-patched.tar.gz | dock
 | `NotFoundError` **persiste** aunque no haya huérfanos en la base | El worker conserva la cola en memoria | `docker compose restart open_notebook`. |
 | SurrealDB reinicia en bucle con `Permission denied` | El compose no fija el usuario y la imagen usa 65532 sobre datos de `root` | Fijar `user: "0:0"` en el servicio `surrealdb`. |
 | `Conflict: container name already in use` al recrear | Contenedor previo creado sin etiquetas de compose | `docker stop` + `docker rename` (ver sección 5). |
-| El chat/`ask` falla con 500 `Authentication failed` | Credencial del proveedor rechazada (hoy Google AI) | Renovar la clave en Ajustes → Credenciales. La búsqueda vectorial no se ve afectada. |
-| Embeddings fallan al cargar una fuente | Credencial de Ollama corrupta | Recrear la credencial y fijar `qwen3-embedding:0.6b`. |
+| El chat/`ask` falla con 500 `Authentication failed` | Credencial del proveedor rechazada (hoy NVIDIA NIM) | Renovar la clave (`open-notebook-providers.py --apply`) o en Ajustes → Credenciales. Ojo: **desde el ADR-0017 la búsqueda vectorial también depende de NVIDIA** (embeddings en la nube). |
+| Embeddings fallan al cargar una fuente | Credencial o modelo de embeddings inválido (hoy NVIDIA `nvidia/nemotron-3-embed-1b`); si la causa es una credencial de Ollama corrupta, ver ADR-0014 | Probar `POST /api/models/{id}/test`; recrear la credencial con el script de proveedores. |
 | `PUT /api/settings` no cambia nada | Valor fuera de los literales válidos (`422`) | Usar `ask\|always\|never` y `yes\|no`. |
-| El gateway anterior responde `400 MissingSessionID` | `OpenCode Go` incompatible con este build | No usarlo: trabajar con Google AI. |
+| OpenCode Go responde `400 MissingSessionID` (`Request is missing x-opencode-session`) | Falta la cabecera de sesión y el User-Agent propio; además cambió la URL base | Usar la pasarela (§8). Con la cabecera correcta, `429 Go usage limit exceeded` significa cuota mensual agotada (solo modelos gratuitos). |
+| `ask_simple`/`ask_question` del MCP fallan con `API request failed:` (vacío) | Timeout de 30 s del paquete original | Usar el envoltorio del MCP (§8). |
+| La búsqueda vectorial devuelve pocos resultados tras cambiar de modelo de embeddings | La cola `embed_source` aún no terminó (el *rebuild* solo encola) | Esperar y medir el avance en `command` y `source_embedding`. |
+| Scripts Python hacia un proveedor externo "se cuelgan" | Host con IPv6 roto: Python prueba primero las direcciones AAAA | Conectar primero por IPv4 (la pasarela ya lo hace) o forzar IPv4. |
 
 ### Comandos huérfanos: cómo detectarlos bien
 
@@ -155,5 +168,15 @@ Después de borrar, **reinicia el worker**: si no, sigue reintentando los comand
 - La clave `OPEN_NOTEBOOK_ENCRYPTION_KEY` está en `~/open-notebook/.env`: si se pierde, las credenciales guardadas quedan inservibles.
 - Los respaldos están en el **mismo disco** que los datos: protegen de errores y borrados accidentales, no de una falla del disco. Copiar además a un disco externo o nube cuando el corpus crezca.
 - Ya **no** se depende de una imagen local irreproducible: la app corre sobre la imagen oficial pineada (`docker pull` la recupera). La imagen legacy parcheada sigue respaldada como vía de rollback.
-- Google aplica límites de uso a Gemini: si el chat falla por demanda, es del proveedor y se resuelve reintentando o cambiando de modelo, no del despliegue.
+- La capa gratuita de NVIDIA tiene límites de tasa y no todos los modelos de `/v1/models` están disponibles para la cuenta (varios dan 404): si el chat o los embeddings fallan por demanda, es del proveedor y se resuelve reintentando o cambiando a un modelo registrado alternativo (`openai/gpt-oss-20b`, `z-ai/glm-5.3`), no del despliegue.
 - `~/open-notebook/` no es un repositorio git: la copia en el repo (`infra/open-notebook/`) **no se sincroniza sola**; si cambias uno, actualiza el otro y verifica con `diff`.
+
+## 8. MCP y pasarela (opencode)
+
+**MCP `open-notebook` (opencode).** El servidor original `open-notebook-mcp 0.3.0` tenía tres defectos (timeout fijo de 30 s, error vacío en timeouts, modelos obligatorios en `ask_*`). Se corrigen **sin tocar el paquete** con un envoltorio versionado:
+
+- Código: [`infra/open-notebook/mcp/open_notebook_mcp_wrapper.py`](../../infra/open-notebook/mcp/open_notebook_mcp_wrapper.py) (copia viva en `~/open-notebook/`).
+- Config (`~/.config/opencode/opencode.jsonc`, bloque `mcp.open-notebook`): `command` = Python del venv de pipx + el envoltorio; `OPEN_NOTEBOOK_TIMEOUT=300`. Surte efecto al reiniciar opencode. Rollback: `"command": ["open-notebook-mcp"]`.
+- Mantener el pin `mcp<2` del venv (CAPABILITIES.md, 2026-10-08).
+
+**Pasarela local (opcional).** [`infra/open-notebook/gateway/llm_gateway.py`](../../infra/open-notebook/gateway/llm_gateway.py) + [`docker-compose.gateway.yml`](../../infra/open-notebook/docker-compose.gateway.yml): proceso solo-loopback (`127.0.0.1:5098`) que no guarda claves y conecta primero por IPv4. Ruta `/v1`: OpenCode Go (añade `x-opencode-session` y un `User-Agent` propio). Ruta `/nvidia/v1`: embeddings de NVIDIA con `input_type` automático (consulta = un texto corto; pasaje = el resto), que habilita `nvidia/nemotron-3.5-embed-1b` (6/6 consultas acertadas frente a 3/6 del modelo actual). **No está activada**; ver el encabezado del compose para activarla y desactivarla, y `open-notebook-providers.py --embeddings-via-gateway` para migrar (después hay que reconstruir los vectores).

@@ -2,7 +2,7 @@
 
 **Propósito:** conectar cada paso del proceso actual con el dolor, la métrica, la evidencia y el **requisito candidato**. Es el esqueleto de la Fase 1 (especificación de requisitos) y el control de que ninguna funcionalidad se invente: **todo requisito nace de una evidencia recogida**.
 
-**Estado:** inicial. Las celdas marcadas *por confirmar* se completan con las sesiones del discovery (`12-ficha-registro-sesion.md`). No es un documento de toddlers: los identificadores (`A`, `DOL`, `RC`, `RF`, `RNF`, `EV`) se mantienen estáveis durante todo el proyecto para el informe y la defensa.
+**Estado:** inicial. Las celdas marcadas *por confirmar* se completan con las sesiones del discovery (`12-ficha-registro-sesion.md`). No es un documento estático: los identificadores (`A`, `DOL`, `RC`, `RF`, `RNF`, `EV`) se mantienen estables durante todo el proyecto para el informe y la defensa.
 
 **Regla de oro:** `RF` y `RNF` solo nacen con `EV` o con `DOL` respaldado. Un requisito sin evidencia se elimina, no se debate.
 

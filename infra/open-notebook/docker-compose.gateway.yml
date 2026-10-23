@@ -1,0 +1,52 @@
+# =============================================================================
+# Open Notebook — pasarela local (OPCIONAL, ADR-0017 D3): OpenCode Go y embeddings NVIDIA
+#
+# Este archivo NO forma parte del despliegue por defecto: agrega un servicio que
+# se reinicia siempre, así que activarlo es una decisión explícita.
+#
+# Open Notebook solo permite `base_url` + `api_key` por credencial. La pasarela
+# (infra/open-notebook/gateway/llm_gateway.py) añade lo que Esperanto no puede enviar:
+#   /v1/...         OpenCode Go: cabecera `x-opencode-session` y User-Agent propio.
+#   /nvidia/v1/...  NVIDIA NIM: `input_type` (query/passage) en los embeddings
+#                   asimétricos (nemotron-3.5-embed-1b: 6/6 consultas acertadas
+#                   frente a 3/6 sin él).
+# Escucha SOLO en 127.0.0.1:5098 y no guarda claves: reenvía la cabecera
+# Authorization que manda Open Notebook.
+#
+# Activar (desde ~/open-notebook):
+#   mkdir -p gateway && cp <repo>/infra/open-notebook/gateway/llm_gateway.py gateway/
+#   cp <repo>/infra/open-notebook/docker-compose.gateway.yml .
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#                  -f docker-compose.gateway.yml up -d llm-gateway
+#   curl -s http://127.0.0.1:5098/health
+#   python3 <repo>/infra/scripts/open-notebook-providers.py --apply --with-opencode-go
+#   # y/o, para mejorar la búsqueda semántica (obliga a reconstruir los vectores):
+#   python3 <repo>/infra/scripts/open-notebook-providers.py --apply --embeddings-via-gateway
+#   python3 <repo>/infra/scripts/open-notebook-providers.py --rebuild-embeddings
+#
+# Desactivar:
+#   docker compose -f docker-compose.yml -f docker-compose.override.yml \
+#                  -f docker-compose.gateway.yml rm -sf llm-gateway
+#
+# Nota: la cuota mensual de OpenCode Go por modelo puede estar agotada; mientras
+# tanto solo responden los modelos gratuitos (minimax-m3.1-flash-free, etc.).
+# Política de uso: https://opencode.ai/docs/go/ (pensado para agentes de programación).
+# =============================================================================
+services:
+  llm-gateway:
+    image: python:3.13-slim
+    container_name: open-notebook-llm-gateway-1
+    restart: always
+    network_mode: host
+    command: ["python", "-u", "/app/llm_gateway.py"]
+    environment:
+      GATEWAY_BIND: "127.0.0.1"
+      GATEWAY_PORT: "5098"
+    volumes:
+      - ./gateway:/app:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5098/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+      start_period: 5s

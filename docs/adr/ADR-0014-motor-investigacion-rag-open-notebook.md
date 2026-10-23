@@ -8,7 +8,7 @@
 
 El proyecto necesita responder preguntas sobre su corpus (libros de metodología e ingeniería, normativa SENA, notas propias) **con citas verificables**, para sustentar el protocolo de investigación SENNOVA y los entregables ADSO. Restricciones reales del entorno:
 
--Equipo de una sola persona, equipo con **15 GB de RAM y GPU AMD integrada** (sin NVIDIA).
+- Equipo de una sola persona y máquina con **15 GB de RAM y GPU AMD integrada** (sin NVIDIA).
 - El corpus incluye obras con licencia: no se puede exponer su contenido a servicios sin control.
 - Durante la puesta en marcha ocurrieron tres fallos encadenados (credencial de embeddings corrupta, bucle del worker por comandos huérfanos, y un gateway de modelos incompatible) que consumieron tiempo y dejaron el motor inutilizable durante un día.
 - Los `docker-compose.yml` del despliegue **no existían**: el servicio corría sin configuración reproducible, lo que impide reconstruirlo y auditarlo.

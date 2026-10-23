@@ -30,9 +30,9 @@ Convertir los borradores de requisitos, arquitectura y UX en software verificabl
 
 **Estado (2026-10-13):** **rebanada 1 (M4 Administración) completa** — RF-01 login (Argon2id + bloqueo), RF-02 usuarios/roles con UI, RF-03 centros (API; UI de superadmin cuando exista caso multi-centro), RF-04 auditoría consultable con UI, RF-05 TOTP obligatorio para administración/portería (enrolamiento asistido con QR, verificación en login y guard de cumplimiento). Pruebas: API 13/13, web 2/2; evidencia gráfica del flujo TOTP y de la administración en `docs/04-construccion/evidencias/`. Nota: el usuario demo quedó con TOTP activado para la evidencia; para restablecerlo: `UPDATE users SET totp_secret=NULL, totp_enabled_at=NULL WHERE email='coordinacion.demo@bienestarpro.local';`.
 
-**Estado (2026-10-14):** rebanada 2 (M9 Fichas por jornada) — **completa**: backend con RLS multi-tenant real (RF-06 a RF-11, migraciones 0003-0006, rol de aplicación no-superuser, aislamiento verificado) y **UI del directorio** (lista de fichas con filtro por jornada, creación de programa/ficha, detalle con aprendices, consentimientos versionados/revocables e instructores por ficha). Pruebas: API 18/18, web 4/4; evidencia gráfica en `docs/04-construccion/evidencias/` (`rebanada-2-*.png`). Hallazgos de RLS documentados en las migraciones 0005/0006.
+**Estado (2026-10-13):** rebanada 2 (M9 Fichas por jornada) — **completa**: backend con RLS multi-tenant real (RF-06 a RF-11, migraciones 0003-0006, rol de aplicación no-superuser, aislamiento verificado) y **UI del directorio** (lista de fichas con filtro por jornada, creación de programa/ficha, detalle con aprendices, consentimientos versionados/revocables e instructores por ficha). Pruebas: API 18/18, web 4/4; evidencia gráfica en `docs/04-construccion/evidencias/` (`rebanada-2-*.png`). Hallazgos de RLS documentados en las migraciones 0005/0006.
 
-**Estado (2026-10-18):** rebanada 6 (M6 Noticias y campañas) — **completa** (RF-30 a RF-32): publicación **segmentada** por programa/ficha/jornada (o todo el centro) con validación de segmentos; **publicar difunde al segmento por el hub** (destinatarios y encolados auditados); edición solo en borrador; **analítica agregada por día** (vistas/lecturas/clics, sin identidad de lectores — privacidad por diseño) con totales en el listado. Pruebas: API 36/36 (4 nuevas); evidencia en `docs/04-construccion/evidencias/` (`rebanada-6-noticias.png`). Siguiente: rebanada 7 (M7 Encuestas).
+**Estado (2026-10-13):** rebanada 6 (M6 Noticias y campañas) — **completa** (RF-30 a RF-32): publicación **segmentada** por programa/ficha/jornada (o todo el centro) con validación de segmentos; **publicar difunde al segmento por el hub** (destinatarios y encolados auditados); edición solo en borrador; **analítica agregada por día** (vistas/lecturas/clics, sin identidad de lectores — privacidad por diseño) con totales en el listado. Pruebas: API 36/36 (4 nuevas); evidencia en `docs/04-construccion/evidencias/` (`rebanada-6-noticias.png`). Siguiente: rebanada 7 (M7 Encuestas).
 
 **Estado (2026-10-13):** rebanada 7 (M7 Encuestas) — **completa** (RF-33 a RF-35): encuestas con preguntas única/múltiple/escala creadas en borrador (editable) y **congeladas al publicar** (FA-1: no publica sin preguntas); publicación **segmentada** (ficha/jornada/programa) con invitación difundida por el hub; **anonimato por diseño** (RN-08): en encuestas anónimas la respuesta no guarda identificador del aprendiz y los desgloses por ficha se ocultan bajo el umbral configurable (`minResponses`); una sola respuesta por aprendiz en identificadas (índice único parcial); **resultados agregados** por pregunta y ficha con **exportación CSV** para el informe. Pruebas: API 43/43 (7 nuevas), web 11/11 (4 nuevas); evidencia en `docs/04-construccion/evidencias/` (`rebanada-7-*.png` + `rebanada-7-resultados.csv`). Nota de entorno: el modo `dev` del API usa `tsc --watch` + `node --watch dist/main.js` (tsx/esbuild no emite `design:paramtypes` y rompe la inyección de dependencias de Nest). Siguiente: rebanada 8 (M8 Reuniones y agenda).
 
@@ -67,10 +67,10 @@ Una rebanada se cierra solo cuando:
 
 | Gate | Herramienta | Cuándo |
 |---|---|---|
-| Lint | ESLint (web/api), Ruff (ai) | Cada push (local y CI) |
+| Lint | oxlint (web/api), Ruff (ai) | Cada push (local y CI) |
 | Tipos | `tsc --noEmit` / mypy ligero | Cada push |
-| Pruebas unitarias | Vitest (web), Jest (api), pytest (ai) | Cada push |
-| Integración API + datos | Jest + PostgreSQL efímero | Cada rebanada |
+| Pruebas unitarias | Vitest (web), Vitest (api), pytest (ai) | Cada push |
+| Integración API + datos | Vitest + PostgreSQL efímero | Cada rebanada |
 | E2E crítico | Playwright (ya instalado en el entorno) | Flujos A/B/C de la Fase 3 |
 | Seguridad | `levi` + checklist OWASP del threat model | Antes del piloto |
 | Revisión de código | `lawliet` | Antes de cerrar cada rebanada |
@@ -99,3 +99,4 @@ Por rebanada: pruebas ejecutadas (salida real), capturas de la funcionalidad, no
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-13 | Apertura de la Fase 4 (rebanada 0 en curso) |
+| 0.2 | 2026-10-21 | Rebanadas 1–8 cerradas (M4, M9, M1, M2, M10, M6, M7, M8); M5 Informes pendiente. Gates corregidos: oxlint y Vitest en web y API |

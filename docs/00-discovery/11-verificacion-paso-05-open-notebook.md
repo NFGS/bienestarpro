@@ -111,3 +111,62 @@ Se reconstruyeron los `docker-compose.yml` ausentes y se probó el ciclo complet
 
 - Contenedor `open-notebook-surrealdb-legacy` eliminado: solo replicaba los mismos bind mounts del contenedor activo y volúmenes anónimos sin uso. Servicio estable después.
 - Archivos huérfanos: se corrigió una afirmación previa. De los 41 archivos en `uploads/`, **40 están referenciados por fuentes vivas** y solo **1 era realmente huérfano** (`Academia X - Guía Bash (v1.0.0).pdf`, 2.4 MB), que se eliminó. Los 40 restantes se conservan porque borrarlos dejaría sin archivo a fuentes existentes.
+
+## 11. Revisión 2026-10-21 — proveedores en la nube y MCP
+
+**Motivo:** el responsable decidió no usar modelos locales en Open Notebook por ahora y apoyarse en OpenCode Go, Kiro y NVIDIA. Decisión y razones: [ADR-0017](../adr/ADR-0017-open-notebook-proveedores-en-la-nube.md). Todo lo siguiente se probó con llamadas reales.
+
+### Estado inicial (antes de tocar nada)
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /health` | HTTP 200; app `1.15.0` y SurrealDB `healthy` |
+| Chat por defecto `gemini-3.5-flash-lite` | Funciona (1,2 s) |
+| Embeddings por defecto `qwen3-embedding:0.6b` (Ollama local) | Funciona (1.024 dimensiones) — **local, contra la decisión** |
+| OpenCode Go (6 modelos probados) | **Falla**: `Request is missing x-opencode-session and cannot be routed efficiently` |
+| Credenciales NVIDIA / Kiro | No existen |
+| MCP `open-notebook-mcp` | Arranca; `list_notebooks`, `list_sources`, `search` y `get_*` funcionan; **`ask_simple` falla**: sin modelos → error de validación; con modelos → `API request failed:` (vacío) a los 30 s mientras la API REST responde 200 en 30 s |
+| Nota "Avance para el Encuentro…" | Dice "14 ADRs" (hay 13 redactados) y describe una ponencia anterior (7 referencias) |
+
+### Hallazgos de causa raíz
+
+1. **OpenCode Go cambió**: base `https://opencode.ai/inference/go/openai/v1`, cabecera `x-opencode-session` estable por conversación y `User-Agent` propio (documentación oficial). Con la cabecera correcta el enrutamiento funciona, pero **todos los modelos de pago devuelven `Go usage limit exceeded` (mensual)**; solo responden `minimax-m3.1-flash-free`, `longcat-2.5-preview-free` y `beam-free`.
+2. **MCP**: `DEFAULT_TIMEOUT_S = 30.0` fijo en `open_notebook_mcp/server.py`; `str(httpx.ReadTimeout)` es vacío (de ahí el error sin texto); `ask_question`/`ask_simple` declaran tres parámetros de modelo obligatorios.
+3. **Red del host con IPv6 roto**: las direcciones AAAA de `opencode.ai` expiran a los 6 s; los clientes Python que prueban IPv6 primero parecen colgados (`curl` no, por *happy eyeballs*).
+4. **NVIDIA**: `/v1/models` devuelve 83 modelos pero varios responden 404 para esta cuenta; solo `nvidia/nemotron-3-embed-1b` acepta una petición de embeddings estándar (2048 dims).
+5. **El *rebuild* de embeddings reporta `completed` al terminar de encolar**, no de embeber: la cola `embed_source` (concurrencia 2) sigue durante decenas de minutos.
+6. **Calidad de recuperación** (prueba de 6 consultas en español sobre 10 pasajes reales): `nemotron-3-embed-1b` sin `input_type` acierta 3/6 en primer lugar; `nemotron-3.5-embed-1b` y `-8b` con `input_type` (query/passage) aciertan 6/6, pero Open Notebook no puede enviar ese parámetro sin una pasarela. Observado en una pregunta real (Ley 1581): respuesta con citas que mezcla artículos.
+7. **Cobertura:** 41 de 74 fuentes de BienestarPro nunca tuvieron embeddings (incluye los libros que cita la ponencia); el cambio de modelo es global y re-embebió también las 38 fuentes de AgroConnect; ≈11.500 fragmentos de 1024 dimensiones de 9 fuentes ya borradas siguen en la base (vectores huérfanos).
+8. **Conflictos de escritura** en SurrealDB con concurrencia 2: 5 fuentes existentes no pudieron reemplazar sus vectores y se relanzaron de una en una.
+
+### Cambios aplicados
+
+| Cambio | Dónde |
+|---|---|
+| Credencial `NVIDIA NIM` (`openai_compatible`) + modelos `nvidia/nemotron-3-ultra-550b-a55b`, `openai/gpt-oss-20b`, `z-ai/glm-5.3` y embedding `nvidia/nemotron-3-embed-1b` | Open Notebook (base de datos, clave cifrada) vía `infra/scripts/open-notebook-providers.py` |
+| Valores por defecto en la nube: chat, herramientas y contexto largo → Nemotron-3-Ultra; transformaciones → gpt-oss-20b; embeddings → Nemotron-3-Embed | `PUT /api/models/defaults` |
+| Reconstrucción de embeddings (137 elementos, 0 fallos de envío) | `POST /api/embeddings/rebuild` |
+| Envoltorio del MCP (timeout 300 s, error descriptivo, `ask_*` con modelos opcionales) | `infra/open-notebook/mcp/` y `~/open-notebook/open_notebook_mcp_wrapper.py`; `mcp.open-notebook.command` en `opencode.jsonc` (respaldo `.bak-20261021`) |
+| Prueba con fecha fija en `events.integration.spec.ts` (no relacionada con Open Notebook; detectada al correr las pruebas) | `apps/api/src/events/` |
+| Pasarela de OpenCode Go (opcional, **no activada**) | `infra/open-notebook/gateway/` y `docker-compose.gateway.yml` |
+
+### Evidencia de funcionamiento
+
+| Comprobación | Resultado |
+|---|---|
+| `POST /api/models/{id}/test` Nemotron-3-Ultra / gpt-oss-20b / Nemotron-3-Embed | `success: true` (1,9 s / 1,6 s / 0,7 s; embeddings de 2048 dimensiones) |
+| Nemotron-3-Ultra con ~100.000 tokens de contexto | Responde en 13,5 s |
+| Nemotron-3-Ultra y gpt-oss-20b con llamadas a herramientas | Devuelven `tool_calls` válidas |
+| MCP por stdio con el comando configurado | 33 herramientas; `list_notebooks` → 2 cuadernos; `ask_question`/`ask_simple` con `question` como único requerido; timeout forzado a 1 s → mensaje accionable |
+| Pasarela de OpenCode Go (en el host, puerto de prueba) | `/health`, `/v1/models` (37 modelos), chat con `minimax-m3.1-flash-free`, *streaming* SSE y error real de cuota en `kimi-k3` |
+| Config de opencode | `node scripts/validate-config.mjs` → 26/26 OK |
+
+### Pendientes
+
+- [x] Cola de embeddings vaciada (≈ 25 min); búsqueda vectorial y `ask_simple` verificados de punta a punta (calidad desigual: ver hallazgo 6).
+- [ ] **Decidir la calidad de recuperación:** (a) aceptarla; (b) activar la pasarela (ya implementada y probada: añade `input_type`; vectores idénticos a la llamada directa) y migrar con `--embeddings-via-gateway` + `--rebuild-embeddings` a `nemotron-3.5-embed-1b` (6/6 en la prueba; requiere autorización por ser servicio persistente); (c) revertir a Ollama (rompe "sin modelos locales").
+- [ ] Decidir si se embeben las 41 fuentes sin embeddings (al menos los libros de metodología citados en la ponencia) y si se limpian los vectores huérfanos (`DELETE source_embedding WHERE source = source:<id>` solo para fuentes que ya no existen).
+- [ ] **Decidir** si se activa la pasarela de OpenCode Go (servicio persistente; ver `docker-compose.gateway.yml`) y, con la cuota reiniciada, reasignar modelos por defecto.
+- [ ] **Kiro:** sin integración posible de forma oficial (ADR-0017 D4).
+- [ ] Reiniciar opencode para que tome el nuevo comando del MCP.
+- [ ] Revisar los términos de NVIDIA respecto al envío de obras con licencia para embeddings (ADR-0017, D2).

@@ -44,6 +44,10 @@ curl -s -X PUT http://localhost:5055/api/settings \
 
 Estado vigente (2026-10-09): `auto_delete_files=no`, `default_embedding_option=always`.
 
+## Modelos (desde 2026-10-21, ADR-0017)
+
+Sin modelos locales por defecto: chat, herramientas y contexto largo en `nvidia/nemotron-3-ultra-550b-a55b`; transformaciones en `openai/gpt-oss-20b`; embeddings en `nvidia/nemotron-3-embed-1b` (2048 dimensiones). OpenCode Go queda registrado y requiere la pasarela opcional (su cuota mensual estaba agotada); Kiro no se integra. Cambiar el modelo de embeddings obliga a reconstruir los vectores (`open-notebook-providers.py --rebuild-embeddings`) y el estado `completed` del *rebuild* solo indica que se encolaron los trabajos.
+
 ## Respaldos
 
 - Copia de seguridad **automática diaria a las 02:30** (cron), con verificación del archivo.
@@ -57,7 +61,12 @@ Estado vigente (2026-10-09): `auto_delete_files=no`, `default_embedding_option=a
 |---|---|
 | `docker-compose.yml` | Despliegue completo y fiel (idéntico al de `~/open-notebook/`). |
 | `docker-compose.override.yml` | Variantes comentadas y sin efecto. |
+| `docker-compose.gateway.yml` | **Opcional** (ADR-0017 D3): servicio `llm-gateway`, pasarela local hacia OpenCode Go y embeddings de NVIDIA con `input_type`. No forma parte del despliegue por defecto. |
+| `gateway/llm_gateway.py` | Pasarela (solo loopback, sin claves): OpenCode Go (`x-opencode-session` + User-Agent propio) y embeddings NVIDIA (`input_type`); conecta primero por IPv4. |
+| `mcp/open_notebook_mcp_wrapper.py` | Envoltorio del MCP `open-notebook-mcp` (timeout configurable, error claro, `ask_*` con modelos opcionales). |
 | `.env.example` | Plantilla de secretos. |
 | `README.md` | Este documento. |
+
+Scripts relacionados (en `infra/scripts/`): `open-notebook-backup.sh`, `open-notebook-reembed.sh` y **`open-notebook-providers.py`** (configura NVIDIA / OpenCode Go y los valores por defecto sin modelos locales; `--dry-run`, `--apply`, `--with-opencode-go`, `--rebuild-embeddings`).
 
 > Nota: `~/open-notebook/` no es un repositorio git, así que la copia de este directorio **no se sincroniza automáticamente** con los archivos de `~/open-notebook/`. Si cambias uno, actualiza el otro (verifica con `diff`).

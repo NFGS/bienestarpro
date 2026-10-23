@@ -1,8 +1,8 @@
 # SPEC — BienestarPro
 
-**Versión:** 0.1 (borrador de Fase 0)
-**Fecha:** 2026-10-08
-**Estado:** En elaboración — se completa en las fases 1 y 2.
+**Versión:** 0.2
+**Fecha:** 2026-10-21
+**Estado:** Vigente. Es la especificación de origen (Fase 0) de la que se derivaron los 42 RF; las decisiones posteriores viven en `docs/adr/` (17 ADR numerados, 13 redactados).
 
 ---
 
@@ -55,7 +55,7 @@ Modelo RBAC + ABAC por ámbito (centro/programa/ficha) con Row-Level Security en
 - **Multi-tenant** desde el día 1: `centro_id` + RLS.
 - **Hub de notificaciones**: patrón outbox + colas (BullMQ) + adaptadores intercambiables (correo, WhatsApp, push).
 - **Despliegue piloto**: capas gratuitas (Neon, Upstash, Render, Vercel) con ruta de migración a VPS.
-- Decisiones pendientes: ver `docs/adr/README.md` (13 ADRs planificadas).
+- Decisiones pendientes: ver `docs/adr/README.md` (17 ADR numerados; 13 redactados).
 
 ## 5. Datos y privacidad
 
@@ -88,7 +88,7 @@ Modelo RBAC + ABAC por ámbito (centro/programa/ficha) con Row-Level Security en
 
 | Riesgo | Mitigación |
 |---|---|
-| Alcance amplio | Rebanadas verticales, equipo de semilleristas, estimación en Fase 2 |
+| Alcance amplio | Rebanadas verticales, equipo de una persona (solicitud de 1–2 semilleristas), estimación en Fase 2 |
 | Verificación Meta (WhatsApp) | Iniciar trámite temprano; número de prueba; adaptador |
 | Datos personales (Ley 1581) | RBAC mínimo, auditoría, consentimientos |
 | Hardware limitado para IA | IA en fase 5; embeddings locales pequeños; chat en nube |
@@ -109,3 +109,4 @@ Modelo RBAC + ABAC por ámbito (centro/programa/ficha) con Row-Level Security en
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-08 | Creación (Fase 0) |
+| 0.2 | 2026-10-21 | Sincronización con el estado real: 13 ADR redactados, 8 de 9 módulos del piloto implementados, 21 migraciones, 50 pruebas de API y 15 de web |

@@ -16,9 +16,9 @@ BienestarPro es una plataforma web multi-plataforma (PWA) que automatiza la asig
 | Fase | Estado |
 |---|---|
 | 0 — Discovery | En curso — instrumentos listos; sesiones de campo pendientes |
-| 1 — Requisitos | Borrador v0.1 (ERS, casos de uso, historias, diagrama) |
-| 2 — Arquitectura | Borrador v0.1 (ADRs, modelo de datos, threat model, referencia) |
-| 3 — UX | En curso (revisión de muestras + design system v0.1) |
+| 1 — Requisitos | Documentados (ERS, 36 casos de uso, 39 historias de usuario, 9 diagramas por módulo) — pendientes de validar con el área |
+| 2 — Arquitectura | Documentado (13 ADR redactados, modelo de datos, threat model, referencia) |
+| 3 — UX | En curso (prototipo, design system v0.1, 26 capturas e instrumento de validación listos; falta la validación con usuarios) |
 | 4 — Construcción + piloto | En curso (rebanada 8 completa: M8 Reuniones; siguiente: M5 Informes) |
 | 5 — Post-piloto (portátiles, IA) | Pendiente |
 | 6 — Cierre y productos SENNOVA | Pendiente |
@@ -42,11 +42,11 @@ BienestarPro es una plataforma web multi-plataforma (PWA) que automatiza la asig
 ```
 BienestarPro/
 ├── apps/
-│   ├── web/          # PWA (React 19 + Vite + Workbox)
+│   ├── web/          # App web (React 19 + Vite); capa PWA offline pendiente (ADR-0008)
 │   ├── api/          # Backend modular (NestJS)
 │   └── ai/           # Sidecar Python (FastAPI): ETL, informes, IA/RAG
 ├── packages/
-│   ├── contracts/    # Contratos compartidos (OpenAPI/Zod)
+│   ├── contracts/    # Contratos compartidos (OpenAPI/Zod) — en construcción
 │   └── ui/           # Design system
 ├── infra/            # Docker Compose, Caddy, scripts de despliegue
 ├── docs/             # Documentación del proyecto
@@ -66,12 +66,12 @@ BienestarPro/
 
 | Capa | Tecnología |
 |---|---|
-| PWA | React 19 + TypeScript + Vite + Workbox |
+| PWA | React 19 + TypeScript + Vite (capa offline con Workbox pendiente: ADR-0008) |
 | API | NestJS (Node LTS) — monolito modular |
 | IA/automatización | Python (FastAPI) + BullMQ (colas) |
 | Base de datos | PostgreSQL (con RLS multi-centro) |
 | Notificaciones | Hub propio: correo + WhatsApp + push web |
-| Despliegue piloto | Capas gratuitas (Neon, Upstash, Render, Vercel) |
+| Despliegue piloto | Capas gratuitas (Neon, Upstash, Render, Vercel) — a definir con el área antes del piloto |
 
 Detalle completo y decisiones en [`SPEC.md`](./SPEC.md) y [`docs/adr/`](./docs/adr/).
 
@@ -86,4 +86,4 @@ Detalle completo y decisiones en [`SPEC.md`](./SPEC.md) y [`docs/adr/`](./docs/a
 
 1. Ejecutar las sesiones de campo del discovery (instrumentos y guiones listos en `docs/00-discovery/`).
 2. Validar el prototipo con usuarios (guion e instrumento en `docs/03-ux/`).
-3. Continuar la Fase 4: rebanada 0 (esqueletos de API/IA, contratos y CI) y después la rebanada 1 (M4 Administración).
+3. Cerrar la Fase 4: rebanada 9 (M5 Informes) y preparar el piloto en 1–2 fichas (ADR-0013 D3).

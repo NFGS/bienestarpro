@@ -22,7 +22,7 @@
 | Modalidad (presencial/virtual) | |
 | Entrevistador / observador | |
 | Consentimiento informado firmado | Sí ☐ · No ☐ · No aplica (observación) ☐ |
-| Autorización de representative legal (si hay menores) | Sí ☐ · No aplica ☐ |
+| Autorización del representante legal (si hay menores) | Sí ☐ · No aplica ☐ |
 | ¿Se grabó? | Sí ☐ (dónde se guarda: ________) · No ☐ |
 | Lugazo | |
 
