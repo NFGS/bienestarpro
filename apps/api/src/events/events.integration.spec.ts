@@ -20,6 +20,12 @@ const EMAILS = {
   auxiliar: 'm1.auxiliar@bienestarpro.local',
   aprendiz: 'm1.aprendiz@bienestarpro.local',
 };
+// Fecha futura (hoy + 14 días, hora de Colombia UTC-5): el plazo de confirmación
+// por defecto (12 h antes del día del evento) nunca vence durante la corrida.
+// Con una fecha fija la suite se volvía roja al pasar el día.
+const EVENT_DATE = new Date(Date.now() + 14 * 24 * 3600 * 1000 - 5 * 3600 * 1000)
+  .toISOString()
+  .slice(0, 10);
 
 describe('Refrigerios M1 (RF-12 a RF-21)', () => {
   let app: NestFastifyApplication;
@@ -199,7 +205,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
       method: 'POST',
       url: '/api/events',
       headers: { authorization: `Bearer ${coordToken}` },
-      payload: { date: '2026-10-20', journey: 'manana' },
+      payload: { date: EVENT_DATE, journey: 'manana' },
     });
     expect(created.statusCode).toBe(201);
     eventId = created.json().id as string;
@@ -435,7 +441,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     expect(history.statusCode).toBe(200);
     const rows = history.json() as { method: string; eventDate: string }[];
     expect(rows).toHaveLength(1);
-    expect(rows[0].eventDate).toBe('2026-10-20');
+    expect(rows[0].eventDate).toBe(EVENT_DATE);
 
     const aprendizToken = await login(EMAILS.aprendiz);
     const forbidden = await app.inject({
