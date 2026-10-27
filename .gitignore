@@ -40,6 +40,9 @@ Thumbs.db
 /*.docx
 /*.pptx
 
+# Archivos de bloqueo de LibreOffice (se crean al abrir un .pptx/.docx)
+.~lock.*
+
 # Ponencia v2 (SENA GC-F-004): artefactos pesados regenerables desde docs/sennova/ponencia-v2/src
 docs/sennova/ponencia-v2/build/
 docs/sennova/ponencia-v2/src/**/node_modules/
