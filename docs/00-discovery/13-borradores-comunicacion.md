@@ -10,8 +10,8 @@
 | Programa / ficha | «ADSO — ficha ____» |
 | Correo institucional | «____@sena.edu.co» |
 | Teléfono | «+57 ___ ___ ____» |
-| Nombre del grupo de investigación | «Grupo ____ del semillero SENNOVA» |
-| Nombre del líder SENNOVA | «____» |
+| Nombre del grupo de investigación | «Grupo ____ del Semillero E-QUID» |
+| Nombre del líder del Semillero E-QUID | «____» |
 | Nombre del director del grupo | «____» |
 | Nombre de la coordinación de Bienestar | «____» |
 | Fecha límite de la entrega ADSO | «____» *(sirve para dar una urgencia amable)* |
@@ -20,13 +20,13 @@
 
 ---
 
-## A. Correo — Líder SENNOVA + director del grupo (60 min)
+## A. Correo — Líder del Semillero E-QUID + director del grupo (60 min)
 
 > **Asunto:** Solicitud de reunión — Proyecto BienestarPro (semillero de investigación) | SENA Centro de Comercio y Turismo, Armenia
 >
 > Cordial saludo, «nombre del líder».
 >
-> Mi nombre es Nelson Fabián Gallego Sánchez, aprendiz del programa de Análisis y Desarrollo de Software (ficha «____») y semillerista del grupo «____» del semillero SENNOVA. Estoy desarrollando **BienestarPro**, una propuesta para el área de Bienestar al Aprendiz del centro: automatizar la gestión de refrigerios, la comunicación con aprendices e instructores y varios servicios de bienestar, formulada como **proyecto de investigación aplicada** con productos comprometibles (software, ponencia y apropiación social).
+> Mi nombre es Nelson Fabián Gallego Sánchez, aprendiz del programa de Análisis y Desarrollo de Software (ficha «____») y semillerista del **Semillero E-QUID**. Estoy desarrollando **BienestarPro**, una propuesta para el área de Bienestar al Aprendiz del centro: centralizar la gestión de la información y la comunicación con aprendices e instructores, y sumar una aplicación de IA Local que permita consultar el conocimiento institucional con citas, formulada como **proyecto de investigación aplicada** con productos comprometibles (software, ponencia y apropiación social).
 >
 > Solicito una reunión de 45 a 60 minutos para:
 > 1. adscribir el proyecto a una línea de investigación del grupo;
@@ -40,7 +40,7 @@
 >
 > Nelson Fabián Gallego Sánchez
 > Tel. «+57 ___ ___ ____» · Correo «____@sena.edu.co»
-> Ficha «____» · Programa ADSO · Semillero SENNOVA
+> Ficha «____» · Programa ADSO · Semillero E-QUID
 
 ### Agenda sugerida para esa reunión (llevarla escrita)
 
@@ -59,13 +59,13 @@
 
 ## B. Correo — Coordinación de Bienestar al Aprendiz (60 min)
 
-> **Asunto:** Autorización y entrevista — levantamiento de información del área de Bienestar (proyecto del semillero SENNOVA)
+> **Asunto:** Autorización y entrevista — levantamiento de información del área de Bienestar (proyecto del Semillero E-QUID)
 >
 > Estimados señores de la Coordinación de Bienestar al Aprendiz.
 >
-> Mi nombre es Nelson Fabián Gallego Sánchez, aprendiz del programa de Análisis y Desarrollo de Software (ficha «____») y semillerista del semillero SENNOVA. Estoy desarrollando un proyecto de investigación aplicada orientado a mejorar algunos procesos del área de Bienestar al Aprendiz del Centro de Comercio y Turismo de Armenia. Como primera fase necesito **entender el proceso actual** antes de proponer cualquier solución.
+> Mi nombre es Nelson Fabián Gallego Sánchez, aprendiz del programa de Análisis y Desarrollo de Software (ficha «____») y semillerista del **Semillero E-QUID**. Estoy desarrollando un proyecto de investigación aplicada orientado a centralizar la información y la comunicación del área de Bienestar al Aprendiz del Centro de Comercio y Turismo de Armenia, con una aplicación de IA Local que permita consultar el conocimiento institucional con citas. Como primera fase necesito **entender el proceso actual** antes de proponer cualquier solución.
 >
-> Por eso solicito una entrevista de 45 a 60 minutos con ustedes y, si es posible, la posibilidad de **observar una jornada real de entrega de refrigerios**, sin intervenir en la operación y sin registrar datos personales de aprendices.
+> Por eso solicito una entrevista de 45 a 60 minutos con ustedes y, si es posible, la posibilidad de **observar cómo opera hoy la comunicación del área** (avisos, campañas, encuestas, reuniones, directorio de fichas y contactos de emergencia), sin intervenir en la operación y sin registrar datos personales de aprendices.
 >
 > Las garantías que ofrezco: la información se maneja de forma confidencial y con fines exclusivamente académicos; se agrega y no se publican datos individuales; las notas se eliminan al cierre de la fase, salvo autorización expresa.
 >
@@ -74,24 +74,24 @@
 > Agradezco de antemano su tiempo y disposición.
 >
 > Nelson Fabián Gallego Sánchez
-> Tel. «+57 ___ ___ ____» · Correo «____@sena.edu.co» · Ficha «____» · Semillero SENNOVA
+> Tel. «+57 ___ ___ ____» · Correo «____@sena.edu.co» · Ficha «____» · Semillero E-QUID
 
 **Llevar a la reunión:** consentimiento informado impreso (`09-consentimiento-informado.md`) y el guion E1 (`01-guion-entrevistas.md`).
-**Pedir:** planillas actuales, lineamientos de refrigerios, listado de fichas por jornada y formato de informes.
+**Pedir:** plantillas de avisos y campañas, formatos de encuesta, agenda y actas de reunión, listado de fichas por jornada, directorio de contactos de emergencia y el inventario de documentos que la IA Local podría indexar.
 
 ---
 
 ## C. Correo — Sistemas / TI del centro (45 min, segundo bloque)
 
-> **Asunto:** Consulta técnica — proyecto de investigación del semillero SENNOVA
+> **Asunto:** Consulta técnica — proyecto de investigación del Semillero E-QUID
 >
 > Cordial saludo.
 >
-> Soy Nelson Fabián Gallego Sánchez, aprendiz ADSO (ficha «____») y semillerista SENNOVA. Para el levantamiento de un proyecto de investigación que involucra al área de Bienestar al Aprendiz, requiero confirmar algunas condiciones técnicas del centro:
+> Soy Nelson Fabián Gallego Sánchez, aprendiz ADSO (ficha «____») y semillerista del Semillero E-QUID. Para el levantamiento de un proyecto de investigación que involucra al área de Bienestar al Aprendiz, requiero confirmar algunas condiciones técnicas del centro:
 > 1. ¿qué sistemas institucionales se usan (Sofía Plus, Territorium u otros) y para qué datos?
 > 2. ¿el correo institucional es Google Workspace o Microsoft 365?
 > 3. ¿qué restricciones existen para aplicaciones internas (red, firewall, salida a internet)?
-> 4. ¿quién administra equipos y conectividad en portería y aulas?
+> 4. ¿quién administra la conectividad y los equipos en las aulas y los espacios del centro?
 > 5. ¿existe política de tratamiento de datos o responsable de protección de datos?
 >
 > Solicito 45 minutos. Es una conversación técnica de apoyo al levantamiento; no implica implementación.
@@ -105,19 +105,21 @@
 ## D. Mensajes cortos (WhatsApp) — una línea, sin tecnicismos
 
 **Aprendices (grupo focal, 20 min):**
-> Hola «nombre». Soy Nelson, del semillero SENNOVA del SENA. Estoy desarrollando una aplicación para mejorar el tema de los refrigerios y la comunicación del área de bienestar. ¿Nos regalas 20 minutos esta semana para escuchar tu opinión como aprendiz? Sería una charla corta con 4 o 5 compañeros. ¡Gracias!
+> Hola «nombre». Soy Nelson, del Semillero E-QUID. Estoy desarrollando una aplicación para mejorar la información y la comunicación del área de bienestar. ¿Nos regalas 20 minutos esta semana para escuchar tu opinión como aprendiz? Sería una charla corta con 4 o 5 compañeros. ¡Gracias!
 
-**Portería / vigilancia:**
-> Buen día. Soy Nelson, aprendiz ADSO. Estoy haciendo un diagnóstico del registro de portátiles para un proyecto del centro. ¿Me podrían acompañar 30 minutos en una hora de mayor flujo para entender cómo registran hoy? No tomo datos personales. Gracias.
+**Coordinación de Bienestar (acuerdo previo):**
+> Hola. Soy Nelson, aprendiz ADSO y semillerista del Semillero E-QUID. Estoy levantando información sobre cómo se comunican hoy los avisos y las campañas del área. ¿Podemos hablar 30 minutos? Es para un proyecto académico, no un cambio de proceso.
 
-**Cafetería:**
-> Buen día. Soy Nelson, aprendiz ADSO y semillerista SENNOVA. Estoy levantando información sobre el proceso de refrigerios del centro. ¿Podemos hablar 30 minutos sobre cómo reciben el pedido y qué pasa cuando sobran o faltan? Es para un proyecto académico, no un cambio de proceso.
+**Responsable de la IA Local (base documental del área):**
+> Hola. Soy Nelson, aprendiz ADSO. Estoy preparando un asistente de IA que responde con citas a los manuales y la normativa del área. ¿Me pueden acompañar 30 minutos para revisar qué documentos se pueden indexar y cuáles no? No registro datos personales. Gracias.
 
-**Auxiliar de entrega:**
-> Hola. Soy Nelson, aprendiz ADSO. Estoy documentando la entrega de refrigerios para un proyecto del semillero SENNOVA. ¿Te puedo hacer unas preguntas y ver cómo armas la planilla? La idea es entender el proceso real. Gracias.
+**Auxiliar de Bienestar:**
+> Hola. Soy Nelson, aprendiz ADSO. Estoy documentando cómo se registra hoy la información del área para un proyecto del Semillero E-QUID. ¿Te puedo hacer unas preguntas y ver cómo se lleva el registro? La idea es entender el proceso real. Gracias.
 
 **Voceros / subvoceros:**
-> Hola. Soy Nelson, del semillero SENNOVA. Estoy averiguando cómo funcionan las fichas para un proyecto del área de bienestar. ¿Podemos charlar 30 minutos? También me serviría ver cómo manejas hoy las listas y los avisos de tu ficha. Gracias.
+> Hola. Soy Nelson, del Semillero E-QUID. Estoy averiguando cómo funcionan las fichas para un proyecto del área de bienestar. ¿Podemos charlar 30 minutos? También me serviría ver cómo manejas hoy las listas y los avisos de tu ficha. Gracias.
+
+> Hola. Soy Nelson, del Semillero E-QUID. Estoy averiguando cómo funcionan las fichas para un proyecto del área de bienestar. ¿Podemos charlar 30 minutos? También me serviría ver cómo manejas hoy las listas y los avisos de tu ficha. Gracias.
 
 ---
 
@@ -134,6 +136,9 @@
 
 ---
 
-## F. Guion para pedir la observación de la jornada (usar dentro de la reunión B)
+## F. Guion para pedir la observación de la operación (usar dentro de la reunión B)
 
-> «Me gustaría observar una jornada de entrega de refrigerios para documentar el proceso real: cuánto tiempo toma, dónde se pierde información y qué se repite. Lo hago como observador, sin intervenir, y registro solo conteos agregados, nunca datos personales de aprendices. Necesito un día de jornada y su autorización por escrito. ¿Qué día me sugiere?»
+> «Me gustaría observar una jornada de operación de la comunicación del área para documentar el proceso real: cuánto
+> tiempo toma preparar un aviso, dónde se pierde información y qué se repite. Lo hago como observador, sin intervenir, y
+> registro solo conteos agregados, nunca datos personales de aprendices. Necesito un día de jornada y su autorización
+> por escrito. ¿Qué día me sugiere?»

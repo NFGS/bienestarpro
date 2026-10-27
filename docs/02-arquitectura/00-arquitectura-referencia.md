@@ -1,10 +1,12 @@
-# Arquitectura de Referencia — BienestarPro (Borrador v0.1)
+# Arquitectura de Referencia — BienestarPro (Borrador v0.2)
 
-**Estado:** Borrador v0.1 — Fase 2 (arquitectura). Consolida las decisiones de los ADRs 0002 a 0008, 0011 y 0013.
+**Estado:** Borrador v0.2 — Fase 2 (arquitectura). Consolida las decisiones de los ADRs 0002 a 0008, 0011 y 0013.
 
-**Fecha:** 2026-10-09
+**Fecha:** 2026-10-27
 
 **Propósito:** dar la vista de conjunto del sistema (contexto y contenedores), enlazar los artefactos de arquitectura y dejar explícitas las rutas transversales.
+
+> **Nota de alcance (2026-10-27).** El alcance del proyecto se ajustó tras la reunión con el área de Bienestar al Aprendiz: el módulo de servicio de alimentación del área (M1) y el de control de equipos (M3) quedaron fuera del alcance, y la aplicación de IA Local (M11) pasó a formar parte del piloto. Este documento se ajusta solo en las partes que describen el alcance vigente; el resto de referencias (decisiones de ADR, contenedores, código en el repositorio) se conservan porque son de arquitectura, no de alcance.
 
 ---
 
@@ -12,7 +14,7 @@
 
 **Regla de oro:** que la información correcta llegue a la persona correcta en el momento correcto, sin que nadie tenga que recordárselo.
 
-El piloto cubre los módulos M4 (Administración), M9 (Fichas), M1 (Refrigerios), M2 (Notificaciones), M10 (Contactos de emergencia), M6 (Noticias), M7 (Encuestas), M8 (Reuniones) y M5 (Informes). M3 (Portátiles) y M11 (IA/RAG) quedan para la Fase 5 (ADR-0013).
+El alcance vigente del proyecto comprende nueve módulos, todos en la fase F4: M4 (Administración), M9 (Fichas), M2 (Notificaciones), M10 (Contactos de emergencia), M6 (Noticias), M7 (Encuestas), M8 (Reuniones), M5 (Informes) y M11 (IA Local). Los módulos de servicio de alimentación del área (M1) y de control de equipos (M3) quedan fuera del alcance del proyecto: sus requisitos están congelados en el ERS (§10) y su software permanece en el repositorio sin formar parte del alcance (ADR-0013).
 
 **Restricciones de diseño que explican la arquitectura:**
 
@@ -34,11 +36,10 @@ actor "Aprendiz" as APR
 actor "Instructor" as INS
 actor "Coordinación\nBienestar" as CB
 actor "Auxiliar\nBienestar" as AB
-actor "Cafetería" as CAF
-actor "Portería\n(Fase 5)" as POR
+actor "Responsable\nIA Local" as RIA
 
-rectangle "BienestarPro\n(plataforma del piloto)" as SYS {
-  usecase "Refrigerios, notificaciones, fichas\ny servicios de bienestar del centro" as CORE
+rectangle "BienestarPro\n(plataforma del proyecto)" as SYS {
+  usecase "Gestión del área, notificaciones\ny servicios de bienestar del centro" as CORE
 }
 
 rectangle "Proveedores de mensajería" as MSG {
@@ -55,8 +56,7 @@ APR --> SYS
 INS --> SYS
 CB --> SYS
 AB --> SYS
-CAF --> SYS
-POR --> SYS
+RIA --> SYS
 
 SYS --> MAIL
 SYS --> WA
@@ -81,7 +81,7 @@ rectangle "Borde" {
 rectangle "Servicios (Render)" {
   node "API core\nNestJS + Fastify\n(modulos M1-M11)" as API
   node "Workers\nBullMQ" as WORK
-  node "Sidecar Python\nFastAPI\n(ETL, informes, IA Fase 5)" as AISVC
+  node "Sidecar Python\nFastAPI\n(ETL, informes, IA local)" as AISVC
 }
 
 rectangle "Datos gestionados" {
@@ -101,7 +101,7 @@ API --> AISVC : HTTP interno
 AISVC ..> DB : vistas de lectura (futuro)
 
 note bottom of PWA
-  Entrega de refrigerios y kiosco
+  Las operaciones de campo del area
   funcionan sin red; sincronizacion
   idempotente (ADR-0008)
 end note
@@ -130,15 +130,15 @@ end note
 |---|---|---|
 | M4 Administración | Identidad, RBAC/ABAC, centros, auditoría | Piloto |
 | M9 Fichas por jornada | Programas, fichas, aprendices, instructores, consentimientos | Piloto |
-| M1 Refrigerios | Eventos, cupos, convocatoria, entrega QR, cierre | Piloto |
 | M2 Notificaciones | Hub multicanal, plantillas, preferencias, acuses | Piloto |
 | M10 Contactos de emergencia | Directorio restringido con auditoría | Piloto |
 | M6 Noticias y campañas | Publicación segmentada, analítica agregada | Piloto |
 | M7 Encuestas | Encuestas con anonimato por diseño | Piloto |
 | M8 Reuniones y agenda | Agenda, RSVP, actas | Piloto |
-| M5 Informes | Planillas, informes, tablero | Piloto (cierre) |
-| M3 Portátiles | Kiosco de portería, visitantes | Fase 5 |
-| M11 IA/RAG | Asistente sobre normativa, clasificación de mensajes | Fase 5 |
+| M5 Informes | Informes consolidados, tablero | Piloto (cierre) |
+| M11 IA Local | Consulta citada de la normativa y los manuales del área, clasificación de mensajes, ejecución local | Piloto |
+
+**Módulos fuera del alcance del proyecto:** servicio de alimentación del área (M1) y control de equipos (M3). Sus requisitos están congelados en el ERS (§10); su software permanece en el repositorio (`apps/api`) y no forma parte del alcance del proyecto.
 
 ## 6. Rutas transversales
 
@@ -171,3 +171,4 @@ end note
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-09 | Creación en Fase 2 (arquitectura) |
+| 0.2 | 2026-10-27 | Alcance ajustado tras la reunión con el área de Bienestar al Aprendiz: nueve módulos (el de servicio de alimentación y el de control de equipos quedan fuera del alcance del proyecto) y entrada de la IA Local con su sidecar en Python. |

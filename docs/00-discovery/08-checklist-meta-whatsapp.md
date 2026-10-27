@@ -21,9 +21,10 @@
 
 | Plantilla | Contenido | Variables |
 |---|---|---|
-| `refrigerio_convocatoria` | "Hola {{1}}, hay refrigerio programado para tu ficha {{2}} el {{3}} a las {{4}}. Confirma con un toque." | Nombre, ficha, fecha, hora |
-| `refrigerio_recordatorio` | "Recuerda: refrigerio para tu ficha {{1}} hoy a las {{2}}. Confirma tu asistencia." | Ficha, hora |
-| `refrigerio_entrega` | "Tu refrigerio de hoy quedó registrado. ¡Gracias!" | — |
+| `aviso_convocatoria` | "Hola {{1}}, hay un aviso para tu ficha {{2}} el {{3}} a las {{4}}. Confirma con un toque." | Nombre, ficha, fecha, hora |
+| `aviso_recordatorio` | "Recuerda: tienes un aviso para tu ficha {{1}} hoy a las {{2}}. Confirma tu asistencia." | Ficha, hora |
+| `reunion_convocatoria` | "Hola {{1}}, te convocamos a una reunión el {{2}} a las {{3}}. Confirma con un toque." | Nombre, fecha, hora |
+| `encuesta_disponible` | "Hola {{1}}, hay una encuesta disponible del área. Responder toma menos de un minuto." | Nombre |
 
 - [ ] Redactar y enviar plantillas a revisión de Meta
 - [ ] Verificar aprobación (puede tardar días; iniciar temprano)

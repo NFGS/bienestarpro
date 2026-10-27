@@ -46,3 +46,7 @@ El cliente interno (área de Bienestar al Aprendiz) decidió que el piloto inclu
 - `SPEC.md` §2 (alcance por módulos) y §9 (riesgos)
 - `docs/sennova/00-brief-reunion-sennova.md` (solicitud de semilleristas)
 - `docs/sennova/01-protocolo-investigacion.md` §1.4 (delimitación)
+
+## Nota posterior (2026-10-27)
+
+El alcance del piloto se ajustó después de esta decisión: el módulo de servicio de alimentación y el de control de equipos quedan **fuera del alcance del proyecto** y la aplicación de IA Local **entra** (ADR-0018). El software de los módulos retirados se conserva en el repositorio. Los identificadores de los requisitos no se renumeran.

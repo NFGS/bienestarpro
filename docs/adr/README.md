@@ -26,6 +26,7 @@
 | ADR-0015 | Actualizar Open Notebook de la imagen local parcheada v1.10.0 a la imagen oficial v1.15.0 pineada | Decisión tomada — redactada |
 | ADR-0016 | ORM y migraciones: Drizzle ORM con SQL versionado | Decisión tomada — redactada (borrador v0.1) |
 | ADR-0017 | Open Notebook sin modelos locales: proveedores en la nube (NVIDIA NIM, OpenCode Go), Kiro fuera de alcance y reparación del MCP | Decisión tomada — redactada (pasarela OpenCode Go opcional, pendiente de activación) |
+| ADR-0018 | Alcance del proyecto: retiro documental de los módulos de servicio de alimentación y control de equipos, con conservación del software en el repositorio | Decisión tomada — redactada (firma del líder del semillero pendiente) |
 
 ## Bitácora resumida (contexto de las decisiones)
 
@@ -41,5 +42,6 @@
 | 2026-10-12 | Open Notebook actualizado a imagen oficial v1.15.0 pineada (se depreca la imagen parcheada local) | 5 versiones de retraso; el parche Kimi quedó cubierto nativamente por `anthropic_compatible` |
 | 2026-10-13 | ORM del proyecto: Drizzle + drizzle-kit + postgres.js | Control del SQL para las políticas RLS (ADR-0003); sin binarios de motor en capas gratuitas |
 | 2026-10-21 | Open Notebook: valores por defecto en la nube (NVIDIA NIM); embeddings ya no locales; MCP con envoltorio versionado; Kiro fuera de alcance | Decisión del responsable de no usar modelos locales; OpenCode Go exige cabecera de sesión y tiene la cuota mensual agotada; ver ADR-0017 |
+| 2026-10-27 | Alcance del proyecto: retiro documental de los módulos de servicio de alimentación (M1) y control de equipos (M3); el software se conserva en el repositorio y la IA Local entra como módulo del piloto | Reunión de alcance con el área de Bienestar al Aprendiz: esos procesos los mantiene el área por sus vías y no formaban parte del problema; el piloto aún no ha comenzado; el semillero se llama E-QUID; ver ADR-0018 |
 
-**Conteo de ADR (verificado 2026-10-21):** 17 numerados; **13 redactados** — 10 del producto (0002–0008, 0011, 0013, 0016) y 3 del motor de investigación (0014, 0015, 0017); 4 pendientes o diferidos (0001 WhatsApp, 0009 IA/RAG del producto, 0010 licencia y titularidad, 0012 calendarios). Los documentos del encuentro que dicen "14 ADRs" deben corregirse.
+**Conteo de ADR (verificado 2026-10-27):** 18 numerados; **14 redactados** — 11 del producto (0002–0008, 0011, 0013, 0016, 0018) y 3 del motor de investigación (0014, 0015, 0017); 4 pendientes o diferidos (0001 WhatsApp, 0009 IA/RAG del producto, 0010 licencia y titularidad, 0012 integraciones de calendario).

@@ -3,13 +3,22 @@
 **Estado:** Borrador v0.1 — Fase 3 (UX).
 **Fecha:** 2026-10-12.
 **Artefacto:** `docs/03-ux/prototipo/index.html` (prototipo estático autocontenido: CSS embebido con los tokens del design system, iconos SVG en línea, sin CDN ni fuentes externas, navegable con enlaces).
-**Fuentes:** `02-design-system.md` v0.1 (fuente de verdad de tokens, componentes y reglas) · `02-casos-de-uso.md` v0.1 (CU-12, CU-14, CU-15) · `00-revision-muestras-diseno.md` v0.1 (patrones aprobados: tarjetas, chips de estado, navegación simple).
+**Fuentes:** `02-design-system.md` v0.2 (fuente de verdad de tokens, componentes y reglas) · `02-casos-de-uso.md` v0.2 (los CU de los flujos A, B y C aquí documentados quedaron congelados) · `00-revision-muestras-diseno.md` v0.1 (patrones aprobados: tarjetas, chips de estado, navegación simple) · `01-ers-borrador-v0.1.md` v0.2 (RF y HU de los flujos vigentes).
 
 ---
 
 ## 1. Alcance y método
 
-Prototipo de **baja-media fidelidad** de los tres flujos críticos del piloto: contenido, estados y microcopy reales según el design system; sin lógica de aplicación (sin escáner de cámara, sin persistencia). Su propósito es servir de estímulo para la validación con usuarios (sección 9) antes de la implementación de la Fase 4.
+Prototipo de **baja-media fidelidad** de tres flujos: contenido, estados y microcopy reales según el
+design system; sin lógica de aplicación (sin escáner de cámara, sin persistencia). Su propósito fue
+servir de estímulo para la validación con usuarios (sección 9).
+
+> **Alcance vigente.** Estos tres flujos (A: confirmar asistencia a un evento; B: registrar la
+> entrega; C: consolidar la preparación del día) pertenecen a los módulos de servicio de alimentación
+> del área y de control de equipos, que **quedaron fuera del alcance del proyecto** (ADR-0018). Se
+> documentan aquí porque el prototipo, sus capturas y las mediciones de accesibilidad y de
+> usabilidad **sí existen** y son evidencia del trabajo de diseño de la Fase 3. Los flujos que
+> corresponden al alcance vigente están en §12.
 
 - **12 pantallas de producto** (A1–A4, B1–B5, C1–C3) más una pantalla de **índice del prototipo** (navegación para el facilitador; no es parte del producto).
 - **Navegación por fragmentos** (`#a1`, `#b2`...): cada pantalla es una sección que se muestra al navegar; sin scripts. La franja gris al pie de cada pantalla es navegación del prototipo, no del producto.
@@ -307,6 +316,10 @@ El detector anti-patrones (plugin local de impeccable, ejecutado automáticament
 ## 9. Guion de validación con usuarios (gate RNF-01)
 
 **Objetivo:** validar los tres flujos críticos antes de la implementación.
+
+> **Alcance:** esta sesión de validación se ejecutó sobre los flujos A, B y C aquí documentados, que
+> corresponden a módulos hoy fuera del alcance (ADR-0018). Sus resultados son evidencia de usabilidad
+> de la Fase 3 y se conservan; la validación de los flujos vigentes (§12) queda pendiente.
 **Umbrales (RNF-01):** 80 % o más de las tareas clave completadas **sin ayuda**; SUS ≥ 70.
 **Participantes:** 3 a 5 aprendices (flujo A; muestra mínima de usabilidad) y, como los flujos B y C no pueden ejecutarse con rol de aprendiz, 1 auxiliar de Bienestar (flujo B) y 1 persona de la cafetería (flujo C). Si aparecen hallazgos críticos, repetir con 3 participantes más.
 
@@ -364,8 +377,29 @@ El detector anti-patrones (plugin local de impeccable, ejecutado automáticament
 | C1–C3 | CU-15 (incluye FA-1) | RF-19 | HU-17 | Tareas C-1 a C-3; contraste 8.1 |
 | Transversal | — | RNF-01, RNF-02, RNF-04, RNF-05, RNF-12 | — | Gate del guion (RNF-01); verificación 8.1–8.3 (RNF-04); estados sin conexión (RNF-02) |
 
+## 12. Flujos críticos del alcance vigente (pendiente de prototipado)
+
+Tras el ajuste de alcance (ADR-0018), los flujos a validar en el piloto son los que se derivan de
+los casos de uso vigentes de `02-casos-de-uso.md` v0.2:
+
+| Flujo | Rol · dispositivo | CU | RF | HU | Propósito | Estado |
+|---|---|---|---|---|---|---|
+| A′ | Aprendiz · móvil | CU-08, CU-24 | RF-10, RF-29 | HU-08, HU-27 | Consultar el directorio de su ficha y los contactos de emergencia del centro | Pendiente de prototipado |
+| B′ | Coordinación de Bienestar · escritorio | CU-19, CU-20, CU-21 | RF-23, RF-24, RF-26 | HU-21, HU-22, HU-24 | Configurar plantillas y preferencias de notificación y consultar los acuses de entrega | Pendiente de prototipado |
+| C′ | Responsable de la IA Local · escritorio | CU-37, CU-38 | RF-43, RF-44 | HU-40, HU-41 | Consultar la normativa del área con respuesta citada y clasificar un mensaje por tema y tono | Pendiente de prototipado |
+
+**Patrones heredables de la Fase 3 (ya validados y reutilizables tal cual):** tarjeta con insignia de
+estado, chip con icono y texto, hoja de confirmación con sombra y motivo obligatorio, banner neutro
+persistente para el trabajo sin conexión, reflujo de tabla a tarjetas en móvil (WCAG 1.4.10), marca de
+vigencia con fecha y hora, y navegación inferior en móvil / barra superior en escritorio.
+
+**Criterio de la sesión de validación de los flujos vigentes:** el mismo del §9 (80 % de las tareas
+clave sin ayuda, SUS ≥ 70, RNF-01), con aprendices para A′ y personal del área para B′ y C′.
+
 ## Registro de cambios
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-12 | Creación del prototipo (12 pantallas + índice) y de este documento, con verificación de contraste por script (28/28) y revisión del detector anti-patrones (hallazgos corregidos; franja institucional como excepción justificada). |
+
+| 0.2 | 2026-10-27 | Alcance ajustado tras la reunión con el área (ADR-0018): los flujos A, B y C documentados aquí pertenecen a módulos fuera del alcance y se conservan como evidencia de la Fase 3; se añade §12 con los flujos críticos del alcance vigente, pendientes de prototipado. |

@@ -19,14 +19,14 @@
 
 ## 2. Consentimiento verbal (leer tal cual)
 
-> «Estamos probando una aplicación para mejorar los refrigerios y la información del área de Bienestar. No es un examen: no hay respuestas correctas ni incorrectas, y probar la aplicación no tiene ningún riesgo. Solo observaremos cómo la usas y anotaremos comentarios sin tu nombre: no se registran datos personales. ¿Estás de acuerdo en participar?»
+> «Estamos probando una aplicación para mejorar la información y la comunicación del área de Bienestar. No es un examen: no hay respuestas correctas ni incorrectas, y probar la aplicación no tiene ningún riesgo. Solo observaremos cómo la usas y anotaremos comentarios sin tu nombre: no se registran datos personales. ¿Estás de acuerdo en participar?»
 
 (Si la persona es menor de edad, aplica la autorización del representante legal según el protocolo del proyecto.)
 
 ## 3. Ficha de observación por participante
 
 **Código:** P____ (solo el código; nunca el nombre)
-**Rol:** Aprendiz (flujo A) · Auxiliar de Bienestar (flujo B) · Cafetería (flujo C)
+**Rol:** Aprendiz (flujo A) · Auxiliar de Bienestar (flujo B) · Coordinación de Bienestar (flujo C)
 **Jornada:** ____________ **Fecha:** ____/____/______ **Facilitador:** ____________
 **Dispositivo usado:** ____________
 

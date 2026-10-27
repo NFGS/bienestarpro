@@ -39,3 +39,8 @@ Thumbs.db
 # Documentos Office en la raíz (entregables SENNOVA; no versionar: peso y datos de terceros — S-04)
 /*.docx
 /*.pptx
+
+# Ponencia v2 (SENA GC-F-004): artefactos pesados regenerables desde docs/sennova/ponencia-v2/src
+docs/sennova/ponencia-v2/build/
+docs/sennova/ponencia-v2/src/**/node_modules/
+docs/sennova/ponencia-v2/src/panels/_dist/

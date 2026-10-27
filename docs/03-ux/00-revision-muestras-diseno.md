@@ -26,7 +26,7 @@ Las dos imágenes corresponden a un **proyecto de portafolio de diseño web de t
 
 ## 3. Qué es transferible a BienestarPro
 
-1. **Grilla de tarjetas** para contenido tipo catálogo: eventos de refrigerio, servicios, noticias.
+1. **Grilla de tarjetas** para contenido tipo catálogo: avisos y campañas, reuniones, noticias.
 2. **Chips/badges de estado** (convocado, confirmado, entregado) — implementados con contraste AA, no como decoración.
 3. **Navegación simple con búsqueda visible** en la parte superior (escritorio) e inferior (móvil).
 4. **Hero sobrio** para avisos importantes (noticias y campañas segmentadas).

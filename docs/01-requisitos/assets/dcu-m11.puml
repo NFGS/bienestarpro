@@ -1,0 +1,15 @@
+@startuml dcu-m11
+left to right direction
+skinparam packageStyle rectangle
+title DCU-M11 — IA Local
+
+actor "Coordinación de Bienestar" as COOR
+rectangle "Sistema" as SIS <<system>>
+actor "Responsable de la IA Local" as RESP
+
+usecase "CU-37\nConsultar la normativa del área con la IA Local" as CU37
+usecase "CU-38\nClasificar un mensaje por tema y tono" as CU38
+usecase "CU-39\nIndexar la base documental local" as CU39
+usecase "CU-40\nSupervisar la base de conocimiento de la IA Local" as CU40
+
+@enduml

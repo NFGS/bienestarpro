@@ -1,8 +1,10 @@
 # Ficha de Registro del Proyecto — BienestarPro
 
-**Fecha de registro:** 2026-10-09
+**Versión:** 1.0 — alineada con el alcance vigente (nueve módulos: ocho de gestión y la aplicación de IA Local)
 
-**Nota sobre formato:** aún no se cuenta con el formato oficial del grupo SENNOVA. Esta ficha contiene todos los campos estándar de registro y está diseñada para transcribirse directamente al formato vigente cuando llegue (ver sección de mapeo al final).
+**Fecha de registro:** 2026-10-27
+
+**Nota sobre formato:** aún no se cuenta con el formato oficial del Semillero de investigación E-QUID. Esta ficha contiene todos los campos estándar de registro y está diseñada para transcribirse directamente al formato vigente cuando llegue (ver sección de mapeo al final).
 
 **Documento relacionado:** `docs/sennova/01-protocolo-investigacion.md` (protocolo completo del cual esta ficha es el resumen).
 
@@ -12,62 +14,77 @@
 
 | Campo | Valor |
 |---|---|
-| Título | BienestarPro: sistema de gestión integral de bienestar al aprendiz con notificaciones multicanal — caso Centro de Comercio y Turismo (SENA, Armenia) |
+| Título | BienestarPro: plataforma web progresiva y multicanal para la gestión operativa y la comunicación del área de Bienestar al Aprendiz, con aplicación de IA Local — caso Centro de Comercio y Turismo (SENA, Armenia) |
 | Grupo de investigación | `[por confirmar]` |
 | Línea de investigación | `[por confirmar]` |
 | Modalidad | Proyecto de investigación aplicada (semillero) |
 | Investigador principal | `[por confirmar]` |
-| Semillerista | Nelson Fabián Gallego Sánchez |
+| Semillero | Semillero de investigación E-QUID |
+| Semillerista | Semillero de investigación E-QUID |
 | Programa académico del semillerista | Tecnólogo en Análisis y Desarrollo de Software (ADSO) — SENA |
 | Centro / regional | Centro de Comercio y Turismo — SENA Regional Quindío (Armenia) |
 | Duración | `[por confirmar con el grupo]` (estimado: 6 meses) |
 | Fecha de inicio | `[por confirmar]` |
-| Estado del registro | Propuesto — pendiente de validación por el grupo SENNOVA |
+| Estado del registro | Propuesto — pendiente de validación por el Semillero de investigación E-QUID |
 
 ---
 
 ## 2. Resumen
 
-El proyecto desarrolla y valida una plataforma web progresiva (PWA) que automatiza la asignación y entrega de refrigerios, las notificaciones multicanal y los servicios de comunicación del área de Bienestar al Aprendiz del Centro de Comercio y Turismo del SENA (Armenia). La investigación sigue la metodología Design Science Research (DSR): se levanta el proceso actual (AS-IS) con métricas de línea base, se diseña e implementa una arquitectura modular multi-tenant, se ejecuta un piloto real con 1 a 2 fichas y se evalúa comparando métricas pre/post y la Escala de Usabilidad del Sistema (SUS). Los resultados esperados incluyen una mejora operativa medible, productos de divulgación y apropiación social, y un modelo replicable a otros centros del SENA con costo de operación sostenible.
+El proyecto desarrolla y valida una plataforma web progresiva (PWA) y multicanal que centraliza la gestión operativa y la comunicación del área de Bienestar al Aprendiz del Centro de Comercio y Turismo del SENA (Armenia), e incorpora una aplicación de IA Local que permite consultar la normativa y los manuales del área con respuesta citada, con ejecución dentro de la infraestructura del área. La investigación sigue la metodología Design Science Research (DSR) con enfoque mixto: se levanta el proceso actual (AS-IS) con métricas de línea base, se diseña e implementa una arquitectura modular multi-tenant, se ejecuta un piloto real con 1 a 2 fichas y se evalúa comparando métricas pre/post y la Escala de Usabilidad del Sistema (SUS). El sistema está **en desarrollo** y el piloto de 1–2 fichas **no ha comenzado**. Los resultados esperados incluyen una mejora operativa medible, productos de divulgación y apropiación social, y un modelo potencialmente replicable a otros centros del SENA con costo de operación sostenible.
 
 ---
 
-## 3. Palabras clave
+## 3. Alcance temático
 
-Refrigerios; bienestar al aprendiz; PWA; notificaciones multicanal; usabilidad; Design Science Research; SENA; multi-tenant.
-
----
-
-## 4. Objetivo general
-
-Desarrollar y validar una plataforma web progresiva (PWA) que automatice la asignación y entrega de refrigerios, las notificaciones multicanal y los servicios de comunicación del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, con potencial de replicación multi-centro.
-
----
-
-## 5. Objetivos específicos
-
-1. Levantar y modelar el proceso actual (AS-IS) con métricas de línea base antes del piloto (`docs/00-discovery/05-baseline-metricas.md`).
-2. Diseñar la arquitectura del sistema (multi-tenant, hub de notificaciones, PWA offline-first) documentada con ADRs.
-3. Implementar los módulos del piloto (refrigerios, notificaciones, fichas, contactos de emergencia, noticias y campañas, encuestas, reuniones e informes) con pruebas automatizadas cuando apliquen.
-4. Validar el sistema en un piloto real (1–2 fichas), midiendo métricas pre/post (reprocesos, tiempos, desperdicio, consultas repetitivas y satisfacción) y aplicando SUS.
-5. Formular el plan de apropiación social y transferencia (capacitaciones, cartilla y manuales).
-6. Documentar los productos comprometidos con sus medios de verificación.
+| Eje temático | Contenido |
+|---|---|
+| Caso de estudio | Centro de Comercio y Turismo — SENA Regional Quindío (Armenia) |
+| Gestión operativa del área | Fichas por jornada, contactos de emergencia, reuniones y agenda, informes consolidados y tablero de indicadores |
+| Comunicación institucional | Notificaciones multicanal (correo, WhatsApp y push), noticias y campañas, encuestas |
+| Conocimiento institucional | Aplicación de IA Local (M11): consulta citada de la normativa y los manuales del área, clasificación de mensajes por tema y tono, indexación documental y ejecución local |
+| Población | Aprendices activos, instructores, funcionarios de bienestar (coordinación y auxiliares) y responsables de la IA Local |
+| Fuera del alcance del proyecto | Módulo de servicio de alimentación del área (M1) y módulo de control de equipos (M3) |
+| Evaluación | Escala SUS (Brooke, 1996) y comparación pre/post de indicadores (comunicación C1–C4, población P1–P3, satisfacción S1–S2) |
 
 ---
 
-## 6. Productos comprometidos
+## 4. Palabras clave
+
+Bienestar al aprendiz; PWA; notificaciones multicanal; IA local; RAG; usabilidad; Design Science Research; SENA; multi-tenant.
+
+---
+
+## 5. Objetivo general
+
+Desarrollar una plataforma web progresiva y multicanal que centralice la gestión del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, incorporando una aplicación de IA Local que permita la consulta y el conocimiento institucional.
+
+---
+
+## 6. Objetivos específicos
+
+1. Levantar y caracterizar el proceso actual con entrevistas, observación y una línea base de indicadores, antes del piloto.
+2. Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.
+3. Integrar una aplicación de IA Local basada en RAG, con datos que no salen del equipo.
+4. Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.
+5. Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.
+
+---
+
+## 7. Productos comprometidos
 
 | # | Producto | Tipología (Minciencias) | Medio de verificación |
 |---|---|---|---|
 | 1 | Software BienestarPro (código fuente + despliegue piloto) | Desarrollo tecnológico | Registro ante DNDA (cuando aplique) + evidencias de funcionamiento |
-| 2 | Ponencia | Divulgación | Certificado de aceptación + memorias del evento (REDCOLSI u otro evento SENNOVA) |
-| 3 | Artículo científico | Divulgación | Publicación aceptada o en proceso, con evidencia |
-| 4 | Capacitaciones + cartilla y manuales de usuario | Apropiación social | Listas de asistencia + acta de capacitación + cartilla entregada |
-| 5 | Informe final de investigación | Divulgación | Documento aprobado por el grupo |
+| 2 | Aplicación de IA Local (consulta citada de la normativa y los manuales del área, con ejecución local) | Desarrollo tecnológico | Registro de indexación auditable + consultas registradas con su respuesta citada |
+| 3 | Ponencia | Divulgación | Certificado de aceptación + memorias del evento (REDCOLSI u otro evento del sistema de I+D+i del SENA) |
+| 4 | Artículo científico | Divulgación | Publicación aceptada o en proceso, con evidencia |
+| 5 | Capacitaciones + cartilla y manuales de usuario | Apropiación social | Listas de asistencia + acta de capacitación + cartilla entregada |
+| 6 | Informe final de investigación | Divulgación | Documento aprobado por el grupo |
 
 ---
 
-## 7. Cronograma (resumen)
+## 8. Cronograma (resumen)
 
 | Fase | Contenido | Meses |
 |---|---|---|
@@ -75,21 +92,21 @@ Desarrollar y validar una plataforma web progresiva (PWA) que automatice la asig
 | 1. Requisitos | ERS, casos de uso, historias de usuario + protocolo | `[por confirmar]` |
 | 2. Arquitectura | ADRs, modelo de datos, threat model | `[por confirmar]` |
 | 3. UX | Wireframes, design system, validación | `[por confirmar]` |
-| 4. Construcción | Módulos del piloto + pruebas + piloto en terreno | `[por confirmar]` |
-| 5. Post-piloto | Registro de portátiles, IA/RAG, evaluación pre/post y SUS | `[por confirmar]` |
-| 6. Cierre | Apropiación social, productos SENNOVA, acta de cierre | `[por confirmar]` |
+| 4. Construcción | Módulos del alcance vigente (ocho de gestión + IA Local) + piloto en terreno | `[por confirmar]` |
+| 5. Post-piloto | Evaluación pre/post y SUS, aplicación de IA Local en operación | `[por confirmar]` |
+| 6. Cierre | Apropiación social, productos de investigación, acta de cierre | `[por confirmar]` |
 
 Detalle por mes en el protocolo, sección 8.
 
 ---
 
-## 8. Contrapartida y presupuesto
+## 9. Contrapartida y presupuesto
 
-El proyecto se ejecuta en especie: infraestructura con capas gratuitas (PostgreSQL gestionado, Redis gestionado, hosting en capas gratuitas), stack 100% open source, equipos del semillerista y acompañamiento del grupo. El único costo directo estimado es el servicio de mensajería (WhatsApp) con uso mínimo durante el piloto (menos de USD 5 por mes). Detalle en el protocolo, sección 10.
+El proyecto se ejecuta en especie: infraestructura con capas gratuitas (PostgreSQL gestionado, Redis gestionado, hosting en capas gratuitas), componentes de código abierto, equipos del semillerista (usados también para la ejecución local de la IA) y acompañamiento del grupo. El costo directo estimado es mínimo: solo el servicio de mensajería (WhatsApp) con uso mínimo durante el piloto (menos de USD 5 por mes). Detalle en el protocolo, sección 10.
 
 ---
 
-## 9. Mapeo al formato del grupo SENNOVA
+## 10. Mapeo al formato del Semillero de investigación E-QUID
 
 Cuando llegue el formato oficial del grupo, esta ficha se transcribe así:
 
@@ -97,12 +114,13 @@ Cuando llegue el formato oficial del grupo, esta ficha se transcribe así:
 |---|---|
 | 1. Identificación del proyecto | Datos generales del proyecto (título, grupo, línea, investigadores, duración) |
 | 2. Resumen | Resumen ejecutivo |
-| 3. Palabras clave | Palabras clave |
-| 4. Objetivo general | Objetivo general |
-| 5. Objetivos específicos | Objetivos específicos |
-| 6. Productos comprometidos | Productos esperados (tipologías Minciencias) |
-| 7. Cronograma | Cronograma de actividades |
-| 8. Contrapartida y presupuesto | Presupuesto y contrapartidas |
+| 3. Alcance temático | Alcance y delimitación del proyecto |
+| 4. Palabras clave | Palabras clave |
+| 5. Objetivo general | Objetivo general |
+| 6. Objetivos específicos | Objetivos específicos |
+| 7. Productos comprometidos | Productos esperados (tipologías Minciencias) |
+| 8. Cronograma | Cronograma de actividades |
+| 9. Contrapartida y presupuesto | Presupuesto y contrapartidas |
 | Firmas | Espacio de autorizaciones del formato |
 
 Todos los campos marcados como `[por confirmar]` se completan con la información oficial del grupo.
@@ -114,5 +132,5 @@ Todos los campos marcados como `[por confirmar]` se completan con la informació
 | Rol | Nombre | Firma | Fecha |
 |---|---|---|---|
 | Investigador principal | `[por confirmar]` | _________________________ | ____ / ____ / ______ |
-| Semillerista | Nelson Fabián Gallego Sánchez | _________________________ | ____ / ____ / ______ |
+| Semillerista | Semillero de investigación E-QUID | _________________________ | ____ / ____ / ______ |
 | Coordinador/a del grupo | `[por confirmar]` | _________________________ | ____ / ____ / ______ |

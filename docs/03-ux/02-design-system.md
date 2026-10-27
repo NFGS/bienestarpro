@@ -205,6 +205,16 @@ components:
     typography: "{typography.label}"
     height: "64px"
     padding: "8px 16px"
+
+> **Alcance (2026-10-27).** Este documento define los tokens, los componentes y las reglas de voz y
+> tono, y es la fuente de verdad del prototipo. Los ejemplos que nombran la **entrega** de un
+> registro (filas con estado «Entregado», contadores de «entregas por enviar», el componente de lista
+> de asistencia) provienen del prototipo de la Fase 3, cuyo flujo quedó fuera del alcance del
+> proyecto (ADR-0018). Se conservan como evidencia del trabajo de diseño; los componentes
+> reutilizables para los flujos vigentes (tarjeta con insignia, chip con icono y texto, hoja de
+> confirmación con motivo obligatorio, banner de conexión, reflujo de tabla a tarjetas) están
+> enumerados en `03-wireframes-flujos-criticos.md` §12.
+
 ---
 
 # Design System: BienestarPro
@@ -223,7 +233,7 @@ components:
 
 La interfaz de BienestarPro se comporta como la buena señalética de un centro de formación: se lee de lejos, muestra siempre dónde se está y qué está pasando, y anuncia el siguiente paso con una sola indicación por vez. El tono es institucional y sereno, propio del SENA: confianza y claridad por encima de la expresión. Como anti-referencia explícita quedan registradas las muestras externas revisadas (`00-revision-muestras-diseno.md`): no se adopta su tema oscuro cinematográfico, su densidad alta ni su estética de entretenimiento, porque perjudican la legibilidad en aulas y patios con luz variable y elevan la carga cognitiva para personas con baja alfabetización digital (RNF-01, RNF-04).
 
-La densidad es cómoda y móvil primero: el aprendiz opera desde un celular económico con datos limitados, de pie en un patio o en la fila de la cafetería, con prisa durante la entrega de refrigerios (CU-14). Por eso cada pantalla tiene un propósito y una sola acción principal, con objetivos táctiles grandes. Los roles institucionales (coordinación, auxiliar, cafetería) trabajan en escritorio con listas, tablas simples e informes; el mismo sistema de tokens sirve a ambos mundos sin bifurcarse.
+La densidad es cómoda y móvil primero: el aprendiz opera desde un celular económico con datos limitados, de pie en un patio o en un pasillo del centro, con prisa durante el registro de la información de su ficha (CU-07). Por eso cada pantalla tiene un propósito y una sola acción principal, con objetivos táctiles grandes. Los roles institucionales (coordinación, auxiliar y responsable de la IA Local) trabajan en escritorio con listas, tablas simples e informes; el mismo sistema de tokens sirve a ambos mundos sin bifurcarse.
 
 El material es sobrio: tema claro único en v1, superficies planas separadas por bordes, sombras solo cuando algo flota o responde, movimiento breve (150 a 200 ms) y funcional. La identidad no depende de recursos pesados: cero fuentes descargadas, iconos SVG en línea, imágenes sobrias. La aplicación debe instalar, abrir y operar igual con datos limitados o sin conexión (RNF-02, RNF-12), y responder con agilidad en la operación de jornada (RNF-05).
 
@@ -232,7 +242,7 @@ El material es sobrio: tema claro único en v1, superficies planas separadas por
 | # | Principio | Qué significa | Qué lo funda |
 |---|---|---|---|
 | 1 | Una tarea por pantalla | Cada pantalla tiene un propósito y una sola acción principal; los flujos largos se parten en pasos (ver detalle del evento, confirmar, ver el resultado) | RNF-01 (80% de tareas clave sin ayuda, SUS 70 o más); baja alfabetización digital; prisa en la entrega (CU-14) |
-| 2 | Acciones grandes y visibles | Botones de 48 px en móvil, texto de 18 px, acción primaria visible sin desplazarse; nada de acciones ocultas tras gestos o menús | RNF-01, RNF-04; contexto físico (aulas, patios, cafetería) |
+| 2 | Acciones grandes y visibles | Botones de 48 px en móvil, texto de 18 px, acción primaria visible sin desplazarse; nada de acciones ocultas tras gestos o menús | RNF-01, RNF-04; contexto físico (aulas, patios, salas) |
 | 3 | El estado siempre es visible | Sin conexión, enviando, confirmado, entregado, plazo vencido: banners y chips con icono y texto; nunca incertidumbre | RNF-02 (offline-first); CU-14 FA-3; CU-16 FA-1 |
 | 4 | Español claro, cero jerga | Verbos directos, frases cortas, sin anglicismos ni tecnicismos ("Enviando...", no "sincronizando"; "Sin conexión", no "modo offline") | RNF-01; convención del proyecto (documentación y UI en español claro) |
 | 5 | Ligero y estable con datos limitados | Cero fuentes descargadas, tema claro único, movimiento mínimo; la red lenta o ausente nunca bloquea la operación crítica | RNF-02, RNF-05, RNF-12; contexto de datos limitados de los aprendices |
@@ -336,13 +346,13 @@ Ratios calculados con la fórmula de luminancia relativa de WCAG 2.1 y verificad
 **Body Font:** la misma pila nativa.
 **Label/Mono Font:** no existe familia distinta; las cifras de informes usan `font-variant-numeric: tabular-nums` sobre la misma pila.
 
-**Character:** sobria, institucional y de lectura cómoda a distancia (patios, cafetería, luz variable). La identidad tipográfica no viene de una familia decorativa sino de la escala, el peso y el color. Cero kilobytes de fuentes descargadas: la PWA instala y abre igual con datos limitados o sin conexión (RNF-02, RNF-12), y el render nativo (Roboto en Android económicos, Segoe UI en Windows de los funcionarios) es el más legible en cada dispositivo.
+**Character:** sobria, institucional y de lectura cómoda a distancia (patios, salas y corredores, luz variable). La identidad tipográfica no viene de una familia decorativa sino de la escala, el peso y el color. Cero kilobytes de fuentes descargadas: la PWA instala y abre igual con datos limitados o sin conexión (RNF-02, RNF-12), y el render nativo (Roboto en Android económicos, Segoe UI en Windows de los funcionarios) es el más legible en cada dispositivo.
 
 Contrapartida documentada: se evaluó Atkinson Hyperlegible (diseñada para baja visión, disponible en Google Fonts) como familia de cuerpo. Se pospone a la validación de usabilidad de Fase 0 (RNF-01): si en las pruebas con aprendices la pila nativa no alcanza los umbrales (80% sin ayuda, SUS 70), se adopta mediante ADR con subconjunto de pesos, `font-display: swap` y caché del service worker. Hoy gana la pila nativa por costo cero en datos y render familiar del dispositivo.
 
 ### Hierarchy
 
-- **Display** (700, 1.875rem / 30px, 1.2): título de la pantalla de QR y de estados vacíos; una o dos palabras ("Tu refrigerio de hoy").
+- **Display** (700, 1.875rem / 30px, 1.2): título de la pantalla de confirmación y de estados vacíos; una o dos palabras ("Tu próxima reunión").
 - **Headline** (700, 1.5rem / 24px, 1.25): título de pantalla en móvil y escritorio, y encabezado de informes.
 - **Title** (600, 1.25rem / 20px, 1.3): título de tarjeta de evento, título de sección, título de diálogo y de estado vacío.
 - **Body** (400, 1.125rem / 18px, 1.5): texto de lectura, mensaje de banner, texto de diálogo. Longitud máxima de 65 a 70 caracteres por línea en informes.
@@ -449,10 +459,10 @@ Cada componente declara forma, color, tamaños y estados. Reglas transversales: 
 
 ### Pantalla de QR del aprendiz (componente firma)
 
-- **Forma:** tarjeta blanca centrada, radio 16px, relleno 24px; título display (30px, peso 700), por ejemplo "Tu refrigerio de hoy"; QR de mínimo 240px con tinta negra sobre blanco y zona de silencio de 16px; debajo: nombre (body fuerte), documento y ficha (small), evento y fecha (small), chip de estado.
-- **Instrucción en español claro:** "Muéstralo en la cafetería" (body 18px).
+- **Forma:** tarjeta blanca centrada, radio 16px, relleno 24px; título display (30px, peso 700), por ejemplo "Tu próxima reunión"; código de confirmación de mínimo 240 px con tinta negra sobre blanco y zona de silencio de 16px; debajo: nombre (body fuerte), documento y ficha (small), evento y fecha (small), chip de estado.
+- **Instrucción en español claro:** "Muéstralo en el chat del área" (body 18px).
 - **Sin conexión:** el QR se guarda en el dispositivo y sigue mostrándose; un banner informa "Sin conexión. Tu código sigue válido." (RNF-02; CU-14 FA-3).
-- **Estados:** válido; sin evento activo (estado vacío: "No tienes refrigerios activos" con acción "Ver próximos eventos"); ventana cerrada (banner de advertencia "El plazo terminó", CU-12 FA-1); sin derecho (chip de advertencia con explicación breve); cargando (esqueleto de carga y texto "Cargando tu código...").
+- **Estados:** válido; sin evento activo (estado vacío: "No tienes avisos pendientes" con acción "Ver próximas reuniones"); ventana cerrada (banner de advertencia "El plazo terminó", CU-12 FA-1); sin derecho (chip de advertencia con explicación breve); cargando (esqueleto de carga y texto "Cargando tu código...").
 - **Accesibilidad:** el QR lleva texto alternativo descriptivo y el número de documento se muestra como texto, como respaldo si el escáner o la pantalla fallan (la entrega manual de CU-14 FA-4 busca por documento).
 
 ### Lista de asistencia del auxiliar (componente firma; la pantalla más usada en la entrega)
@@ -460,21 +470,21 @@ Cada componente declara forma, color, tamaños y estados. Reglas transversales: 
 - **Encabezado:** título del evento y contador "Entregados: 32 de 40" (body fuerte) con barra de progreso en verde oficial.
 - **Búsqueda fija** por nombre o documento, con sombra 1 al desplazar.
 - **Botón primario persistente "Escanear código"** (48px) que abre la cámara: el QR es el camino principal (CU-14); la búsqueda es el respaldo manual (FA-4) y exige motivo obligatorio.
-- **Filas:** mínimo 56px, relleno 12px 16px, divisor sutil; nombre (body fuerte 18px, peso 600) con ficha y jornada (small); chip de estado a la derecha. Tocar la fila abre la hoja de confirmación "¿Registrar entrega de [nombre]?" con campo de motivo obligatorio y botón primario "Registrar entrega"; si el aprendiz ya tiene una entrega registrada, la hoja muestra la advertencia y el botón pasa a estilo peligro (RF-18).
-- **Estados de fila:** pendiente (chip neutro); entregado (chip de éxito con hora visible, "Entregado 14:32"); rechazado (chip de error con motivo abreviado); por enviar (chip de información "Enviando..." cuando la entrega se registró sin conexión).
+- **Filas:** mínimo 56px, relleno 12px 16px, divisor sutil; nombre (body fuerte 18px, peso 600) con ficha y jornada (small); chip de estado a la derecha. Tocar la fila abre la hoja de confirmación "¿Registrar la [acción] de [nombre]?" con campo de motivo obligatorio y botón primario con la acción; si el aprendiz ya tiene una entrega registrada, la hoja muestra la advertencia y el botón pasa a estilo peligro (RF-18).
+- **Estados de fila:** pendiente (chip neutro); registrado (chip de éxito con hora visible, "Registrado 14:32"); rechazado (chip de error con motivo abreviado); por enviar (chip de información "Enviando..." cuando el registro quedó pendiente de conexión).
 - **Estados de pantalla:** cargando (esqueleto de carga y texto "Cargando lista..."); vacía por filtro ("No encontramos ese aprendiz" con acción "Registrar entrega manual"); sin aprendices (estado vacío); sin conexión (banner neutro persistente y contador local "3 entregas por enviar"); error de envío (banner de error con acción "Reintentar").
 - Todo registro local queda marcado visualmente hasta confirmarse como enviado (RNF-02: 100% de registros sincronizados sin pérdida ni duplicados).
 
 ### Tablas simples para informes
 
-- **Uso:** consolidado de cafetería (CU-15), planillas de entrega (CU-34) y tablero de indicadores (CU-36), en escritorio.
+- **Uso:** informe consolidado periódico (CU-35) y tablero de indicadores (CU-36), en escritorio.
 - **Forma:** encabezado con label 16px peso 600 sobre fondo alterno, fijo al desplazar; celdas small 16px; filas de 48px mínimo; números alineados a la derecha con `tabular-nums`; primera columna alineada a la izquierda; divisores sutiles, sin filas alternadas.
 - **En móvil (por debajo de 768px) la tabla no se muestra como tabla:** se transforma en tarjetas o lista (una ficha por jornada o evento con sus cantidades). Solo si una vista de planilla lo exige, se permite desplazamiento horizontal con primera columna fija y un degradado en el borde como pista, como excepción documentada.
 - **Estados:** con datos; vacía ("No hay eventos para este día", CU-15 FA-2); cargando (esqueleto de carga); error ("No pudimos cargar el informe" con acción "Reintentar").
 
 ### Navegación
 
-- **Móvil, barra inferior** (por debajo de 768px): máximo cinco destinos, cada uno con icono de 24px y etiqueta 16px peso 600 siempre visible (nunca solo iconos: baja alfabetización digital). Alto de 64px más área segura. Ejemplo para el aprendiz: Inicio, Refrigerios, Noticias, Ajustes. Cada rol ve sus propios destinos.
+- **Móvil, barra inferior** (por debajo de 768px): máximo cinco destinos, cada uno con icono de 24px y etiqueta 16px peso 600 siempre visible (nunca solo iconos: baja alfabetización digital). Alto de 64px más área segura. Ejemplo para el aprendiz: Inicio, Avisos, Reuniones, Ajustes. Cada rol ve sus propios destinos.
 - **Estados:** activo (icono y etiqueta en verde profundo con indicador de 3px arriba); inactivo (texto secundario); foco (doble anillo); presionado (fondo alterno).
 - **Escritorio, barra superior** (desde 768px): marca "BienestarPro", enlaces de sección (label 16px, peso 600) y menú de usuario con avatar de iniciales y nombre. Activo con subrayado de 2px en verde profundo (no solo color). Estados: reposo, hover (fondo alterno), foco, activo.
 - **Franja institucional:** línea de 4px (verde oficial y naranja) en el borde superior de la barra: identidad SENA, decorativa.
@@ -491,7 +501,7 @@ Cada componente declara forma, color, tamaños y estados. Reglas transversales: 
 ### Estados vacíos
 
 - **Patrón:** icono de 48px (verde oficial o texto secundario), título (title 20px, peso 600), una frase (body 18px) y una acción (botón secundario o terciario). Nunca un vacío sin salida.
-- **Ejemplos:** historial del aprendiz ("Aún no tienes refrigerios entregados" con acción "Ver próximos eventos", CU-17 FA-2); directorio del instructor ("No tienes fichas asignadas todavía", CU-08 FA-1); consolidado de cafetería ("No hay eventos para mañana", CU-15 FA-2); tablero ("No hay datos de este periodo", CU-36 FA-1).
+- **Ejemplos:** historial del aprendiz ("Aún no tienes avisos registrados" con acción "Ver próximas reuniones", CU-33 FA-2); directorio del instructor ("No tienes fichas asignadas todavía", CU-08 FA-1); informe consolidado ("No hay datos de este periodo", CU-35 FA-2); tablero ("No hay datos de este periodo", CU-36 FA-1).
 
 ## Do's and Don'ts
 
@@ -558,7 +568,7 @@ Reglas de microcopy en español:
 - Sin conexión: "Sin conexión. Guardamos tu confirmación y la enviamos cuando vuelva la conexión."
 
 **CU-14, registrar entrega (auxiliar):**
-- Escaneo exitoso: banner de éxito "Entrega registrada: [nombre], 14:32", breve, que devuelve solo el flujo al escáner para no frenar la fila.
+- Confirmación exitosa: banner de éxito "Registro guardado: [nombre], 14:32", breve, que devuelve al inicio del flujo para no frenar la atención.
 - Código ya usado (FA-1): banner de advertencia "Este código ya se usó hoy a las 9:15." con acción "Ver entregas".
 - Sin derecho o sin confirmación (FA-2): advertencia con el motivo concreto ("No confirmó asistencia.") y acción autorizada explícita "Registrar con autorización" (queda auditada con motivo).
 - Sin conexión (FA-3): registro local, chip "Enviando..." y contador "3 entregas por enviar".

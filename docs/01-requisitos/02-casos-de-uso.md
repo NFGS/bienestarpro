@@ -1,17 +1,21 @@
-# Casos de Uso — BienestarPro (Borrador v0.1)
+# Casos de Uso — BienestarPro (Borrador v0.2)
 
-**Estado:** Borrador v0.1 — derivado del ERS borrador v0.1 (`01-ers-borrador-v0.1.md`). Pendiente de validación con las sesiones de discovery (Fase 0).
+**Estado:** Borrador v0.2 — derivado del ERS borrador v0.2 (`01-ers-borrador-v0.1.md`). Pendiente de validación con las sesiones de discovery (Fase 0).
 
-**Fecha:** 2026-10-09
+**Fecha:** 2026-10-27
 
 **Convenciones:**
-- Numeración `CU-01` a `CU-36`, consecutiva, sin gaps. Los identificadores no se renumeran.
+- Numeración `CU-01` a `CU-40`. Los identificadores no se renumeran: los CU retirados dejan huecos (CU-10 a CU-17, CU-22 y CU-34) y los nuevos continúan la numeración en CU-37.
 - Naming: verbo en infinitivo + sustantivo (regla SENA).
 - Actores en sustantivo singular.
 - Cada CU referencia su RF (ERS §4) y su HU (`03-historias-usuario.md`).
 - Los CU de este borrador se derivan de documentos de proyecto (SPEC, ERS, matriz inicial); las sesiones de discovery pueden ajustar flujos y actores.
 
-**Totales del borrador:** 36 CU, 39 HU referenciadas.
+**Totales del borrador:** 30 CU, 31 HU referenciadas.
+
+**Módulos cubiertos:** M4 Administración, M9 Fichas por jornada, M2 Notificaciones, M10 Contactos de emergencia, M6 Noticias y campañas, M7 Encuestas, M8 Reuniones y agenda, M5 Informes y M11 IA Local.
+
+> **Nota de alcance (v0.2).** Tras la reunión con el área de Bienestar al Aprendiz (2026-10-27) se retiraron los CU del módulo de servicio de alimentación (CU-10 a CU-17), el de recordatorios de ese módulo (CU-22) y el de planilla de entrega (CU-34); se incorporan CU-37 a CU-40 para la aplicación de IA Local (M11). Los CU retirados se conservan congelados al final del documento.
 
 ---
 
@@ -103,7 +107,7 @@
 - **Módulo**: M4 Administración
 - **Precondiciones**:
   1. El usuario tiene sesión activa.
-  2. El rol del usuario exige TOTP (administración o portería).
+  2. El rol del usuario exige TOTP (administración).
 - **Flujo principal**:
   1. El usuario accede a la configuración de seguridad.
   2. El sistema muestra el código QR de enrolamiento.
@@ -203,178 +207,13 @@
 
 ---
 
-## M1 Refrigerios
-
-### CU-10: Crear evento de refrigerio
-- **Actor primario**: Coordinación Bienestar
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos sobre el centro.
-  2. Existen fichas activas con aprendices.
-- **Flujo principal**:
-  1. El actor crea un evento con fecha, jornada y fichas convocadas.
-  2. El sistema calcula los cupos según las reglas configuradas.
-  3. El actor revisa el consolidado de cupos y ajusta si es necesario.
-  4. El actor publica el evento.
-  5. El sistema activa el evento y dispara la convocatoria.
-- **Flujos alternos**:
-  - FA-1: Si no hay fichas seleccionadas, el sistema impide publicar el evento.
-  - FA-2: Si el cálculo de cupos no coincide con lo esperado, el actor ajusta cupos (CU-13) antes de publicar.
-- **Postcondiciones**:
-  1. Evento activo con cupos calculados y reglas registradas.
-  2. Convocatoria disparada.
-- **RF asociado**: RF-12, RF-13
-- **HU asociada**: HU-10, HU-11
-
-### CU-11: Convocar aprendices
-- **Actor primario**: Sistema
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. Existe un evento publicado.
-  2. Los aprendices convocados tienen consentimiento vigente.
-- **Flujo principal**:
-  1. El sistema identifica los aprendices de las fichas del evento.
-  2. El sistema genera la convocatoria con enlace o código de confirmación.
-  3. El sistema envía la convocatoria por el hub de notificaciones según preferencias.
-  4. El sistema registra convocados, notificados y confirmados.
-- **Flujos alternos**:
-  - FA-1: Si un canal falla, el hub aplica la cascada de fallback (CU-18).
-  - FA-2: Si un aprendiz no tiene consentimiento, el sistema lo excluye de la convocatoria y lo reporta.
-- **Postcondiciones**:
-  1. Convocatoria enviada y registrada.
-  2. Consolidado del evento actualizado.
-- **RF asociado**: RF-14
-- **HU asociada**: HU-12
-
-### CU-12: Confirmar asistencia
-- **Actor primario**: Aprendiz
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El aprendiz recibió la convocatoria.
-  2. La ventana de confirmación está abierta.
-- **Flujo principal**:
-  1. El aprendiz abre el enlace o ingresa el código de la convocatoria.
-  2. El sistema muestra el detalle del evento (fecha, jornada, lugar).
-  3. El aprendiz confirma o rechaza su asistencia.
-  4. El sistema registra la respuesta y actualiza el consolidado.
-- **Flujos alternos**:
-  - FA-1: Si la ventana de confirmación venció, el sistema informa que el plazo terminó.
-  - FA-2: Si el aprendiz cambia su respuesta dentro de la ventana, el sistema actualiza el registro.
-- **Postcondiciones**:
-  1. Respuesta registrada en el evento.
-  2. Consolidado actualizado en tiempo real.
-- **RF asociado**: RF-15
-- **HU asociada**: HU-13
-
-### CU-13: Ajustar cupos
-- **Actor primario**: Auxiliar Bienestar
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos de operación.
-  2. Existe un evento en borrador o activo.
-- **Flujo principal**:
-  1. El actor selecciona el evento y el ítem de cupo a ajustar.
-  2. El actor ingresa el nuevo valor y el motivo del ajuste.
-  3. El sistema valida el cambio y recalcula el consolidado.
-  4. El sistema registra el ajuste en la auditoría.
-- **Flujos alternos**:
-  - FA-1: Si el nuevo valor es menor a las entregas ya registradas, el sistema advierte y solicita confirmación.
-  - FA-2: Si el actor no tiene permiso, el sistema rechaza la operación.
-- **Postcondiciones**:
-  1. Cupo ajustado con motivo auditado.
-  2. Consolidado recalculado.
-- **RF asociado**: RF-16
-- **HU asociada**: HU-14
-
-### CU-14: Registrar entrega de refrigerio
-- **Actor primario**: Auxiliar Bienestar
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos de operación.
-  2. Existe un evento activo en la jornada actual.
-- **Flujo principal**:
-  1. El actor abre el modo de entrega del evento.
-  2. El actor escanea el QR del aprendiz.
-  3. El sistema valida el código, el derecho y el estado de confirmación.
-  4. El sistema registra la entrega y muestra la confirmación visual.
-  5. El actor repite el proceso con cada aprendiz.
-- **Flujos alternos**:
-  - FA-1: Si el QR ya fue usado en el evento, el sistema muestra el motivo del rechazo.
-  - FA-2: Si el aprendiz no tiene derecho o no confirmó, el sistema muestra la advertencia correspondiente y permite continuar solo con autorización.
-  - FA-3: Si no hay conexión, el sistema registra la entrega localmente y la sincroniza al recuperar la red.
-  - FA-4: Si el aprendiz no tiene QR disponible, el actor registra la entrega manual buscando por documento o nombre, con motivo obligatorio.
-- **Postcondiciones**:
-  1. Entrega registrada y auditada.
-  2. Consolidado del evento actualizado.
-- **RF asociado**: RF-17, RF-18
-- **HU asociada**: HU-15, HU-16
-
-### CU-15: Generar consolidado para cafetería
-- **Actor primario**: Cafetería
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa con rol de cafetería.
-  2. Existen eventos activos para el día siguiente.
-- **Flujo principal**:
-  1. El actor consulta el consolidado del día.
-  2. El sistema muestra las cantidades por jornada y evento, con los ajustes y confirmaciones vigentes.
-  3. El actor marca la preparación del consolidado.
-  4. El sistema registra la marca de preparación.
-- **Flujos alternos**:
-  - FA-1: Si el consolidado cambia después de marcado, el sistema notifica la actualización a la cafetería.
-  - FA-2: Si no hay eventos para el día, el sistema muestra el consolidado vacío.
-- **Postcondiciones**:
-  1. Consolidado consultado y preparación marcada.
-- **RF asociado**: RF-19
-- **HU asociada**: HU-17
-
-### CU-16: Cerrar evento de refrigerio
-- **Actor primario**: Coordinación Bienestar
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos sobre el centro.
-  2. El evento está activo y la jornada terminó.
-- **Flujo principal**:
-  1. El actor selecciona el evento y solicita el cierre.
-  2. El sistema calcula planificados, entregados, no reclamados y porcentaje de desperdicio.
-  3. El sistema genera el reporte de cierre.
-  4. El actor confirma el cierre.
-  5. El sistema bloquea nuevas entregas del evento.
-- **Flujos alternos**:
-  - FA-1: Si hay entregas pendientes de sincronización offline, el sistema espera la sincronización antes de cerrar.
-  - FA-2: Si el actor intenta cerrar un evento sin jornada terminada, el sistema advierte y solicita confirmación.
-- **Postcondiciones**:
-  1. Evento cerrado con reporte de cierre.
-  2. Datos disponibles para informes.
-- **RF asociado**: RF-20
-- **HU asociada**: HU-18
-
-### CU-17: Consultar historial de entregas
-- **Actor primario**: Aprendiz
-- **Módulo**: M1 Refrigerios
-- **Precondiciones**:
-  1. El actor tiene sesión activa.
-- **Flujo principal**:
-  1. El actor accede a su historial de entregas.
-  2. El sistema muestra los eventos con fecha, estado y resultado.
-  3. El actor consulta el detalle de una entrega.
-- **Flujos alternos**:
-  - FA-1: Si un rol autorizado consulta el historial de otro aprendiz, el sistema registra la lectura en la auditoría.
-  - FA-2: Si no hay entregas registradas, el sistema muestra el historial vacío.
-- **Postcondiciones**:
-  1. Historial consultado según el ámbito del rol.
-- **RF asociado**: RF-21
-- **HU asociada**: HU-19
-
----
-
 ## M2 Notificaciones
 
 ### CU-18: Enviar notificación multicanal
 - **Actor primario**: Sistema
 - **Módulo**: M2 Notificaciones
 - **Precondiciones**:
-  1. Existe un evento o publicación que dispara la notificación.
+  1. Existe un aviso, una publicación o una reunión que dispara la notificación.
   2. El destinatario tiene preferencias configuradas o valores por defecto.
 - **Flujo principal**:
   1. El sistema determina los destinatarios y el tipo de mensaje.
@@ -434,7 +273,7 @@
 - **Precondiciones**:
   1. El actor tiene sesión activa con permisos de comunicación.
 - **Flujo principal**:
-  1. El actor consulta el historial de notificaciones de un evento o publicación.
+  1. El actor consulta el historial de notificaciones de un aviso, una publicación o una reunión.
   2. El sistema muestra el estado de cada envío (enviado, entregado, leído, fallido).
   3. El actor filtra por estado o canal.
   4. El actor revisa el detalle de un envío fallido.
@@ -445,25 +284,6 @@
   1. Acuses consultados.
 - **RF asociado**: RF-26
 - **HU asociada**: HU-24
-
-### CU-22: Programar recordatorios de evento
-- **Actor primario**: Coordinación Bienestar
-- **Módulo**: M2 Notificaciones
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos sobre el evento.
-  2. Existe un evento activo con convocados sin confirmar.
-- **Flujo principal**:
-  1. El actor configura los momentos de recordatorio (por ejemplo, 24 horas y 2 horas antes).
-  2. El sistema programa los recordatorios.
-  3. En cada momento, el sistema identifica a los convocados sin confirmar.
-  4. El sistema envía el recordatorio y registra el envío.
-- **Flujos alternos**:
-  - FA-1: Si el evento se cancela, el sistema cancela los recordatorios pendientes.
-  - FA-2: Si un convocado confirma antes del recordatorio, el sistema lo excluye del envío.
-- **Postcondiciones**:
-  1. Recordatorios programados y enviados según configuración.
-- **RF asociado**: RF-27
-- **HU asociada**: HU-25
 
 ---
 
@@ -690,39 +510,20 @@
 
 ## M5 Informes
 
-### CU-34: Generar planilla de entrega exportable
-- **Actor primario**: Coordinación Bienestar
-- **Módulo**: M5 Informes
-- **Precondiciones**:
-  1. El actor tiene sesión activa con permisos de informes.
-  2. Existe un evento con datos de entrega.
-- **Flujo principal**:
-  1. El actor selecciona el evento.
-  2. El sistema genera la planilla (convocados, confirmados, entregados).
-  3. El actor exporta la planilla en PDF o Excel.
-  4. El sistema registra la exportación.
-- **Flujos alternos**:
-  - FA-1: Si el evento aún está activo, el sistema advierte que la planilla es preliminar.
-  - FA-2: Si no hay datos de entrega, el sistema genera la planilla con los convocados.
-- **Postcondiciones**:
-  1. Planilla exportada y consistente con los datos del evento.
-- **RF asociado**: RF-40
-- **HU asociada**: HU-37
-
 ### CU-35: Generar informe consolidado periódico
 - **Actor primario**: Coordinación Bienestar
 - **Módulo**: M5 Informes
 - **Precondiciones**:
   1. El actor tiene sesión activa con permisos de informes.
-  2. Existen eventos cerrados en el periodo.
+  2. Existen datos registrados en el periodo.
 - **Flujo principal**:
   1. El actor selecciona el periodo (semanal o mensual).
-  2. El sistema consolida eventos, entregas, no reclamados, desperdicio y participación.
+  2. El sistema consolida fichas, jornadas, participación de aprendices, publicaciones, encuestas y reuniones.
   3. El actor revisa el informe y lo exporta.
   4. El sistema registra la generación del informe.
 - **Flujos alternos**:
-  - FA-1: Si el periodo no tiene eventos cerrados, el sistema lo informa.
-  - FA-2: Si hay eventos sin cerrar en el periodo, el sistema los excluye y lo advierte.
+  - FA-1: Si el periodo no tiene datos registrados, el sistema lo informa.
+  - FA-2: Si hay actividades sin consolidar en el periodo, el sistema las excluye y lo advierte.
 - **Postcondiciones**:
   1. Informe consolidado generado sin doble digitación.
 - **RF asociado**: RF-41
@@ -735,7 +536,7 @@
   1. El actor tiene sesión activa con permisos de informes.
 - **Flujo principal**:
   1. El actor accede al tablero y selecciona el periodo.
-  2. El sistema muestra los indicadores operativos (entregas, no reclamados, desperdicio, participación por jornada).
+  2. El sistema muestra los indicadores operativos (participación por jornada, publicaciones, encuestas, reuniones y uso de la IA Local).
   3. El actor filtra por jornada o ficha.
   4. El sistema respeta el ámbito del rol en los datos mostrados.
 - **Flujos alternos**:
@@ -748,31 +549,138 @@
 
 ---
 
+## M11 IA Local
+
+### CU-37: Consultar la normativa del área con la IA Local
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M11 IA Local
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de uso de la IA Local.
+  2. La base documental del área está indexada en la infraestructura del área.
+- **Flujo principal**:
+  1. El actor escribe la consulta sobre la normativa o un manual del área.
+  2. El sistema ejecuta la consulta en la infraestructura del área, sin enviar la información a servicios externos.
+  3. El sistema recupera los fragmentos pertinentes de la base indexada.
+  4. El sistema redacta la respuesta con la referencia del documento y el fragmento de origen.
+  5. El actor valida la respuesta contra la fuente y decide si la aplica.
+  6. El sistema registra la consulta, la respuesta y la validación.
+- **Flujos alternos**:
+  - FA-1: Si la base indexada no contiene evidencia suficiente, el sistema lo indica y no redacta una respuesta afirmativa.
+  - FA-2: Si la consulta incluye datos personales, el sistema la rechaza y lo reporta.
+  - FA-3: Si el actor no tiene permisos, el sistema deniega el acceso y registra el intento.
+- **Postcondiciones**:
+  1. Respuesta citada a su fuente y validada por una persona del área.
+  2. Consulta registrada para trazabilidad.
+- **RF asociado**: RF-43
+- **HU asociada**: HU-40
+
+### CU-38: Clasificar un mensaje por tema y tono
+- **Actor primario**: Sistema
+- **Módulo**: M11 IA Local
+- **Precondiciones**:
+  1. Existe un mensaje entrante por clasificar.
+  2. El clasificador está disponible en la infraestructura del área.
+- **Flujo principal**:
+  1. El sistema recibe el mensaje y lo normaliza.
+  2. El sistema ejecuta la clasificación local por tema y por tono.
+  3. El sistema etiqueta el mensaje con el tema y el tono asignados.
+  4. El sistema guarda el mensaje clasificado junto con su resultado.
+  5. El sistema registra la clasificación para auditoría.
+- **Flujos alternos**:
+  - FA-1: Si el mensaje no encaja en ninguna categoría, el sistema lo marca como no clasificado y lo deja en revisión manual.
+  - FA-2: Si la inferencia local no está disponible, el sistema no envía el mensaje a servicios externos: lo deja pendiente y lo reporta.
+- **Postcondiciones**:
+  1. Mensaje con tema y tono, auditable y reproducible.
+  2. Sin salida de datos a servicios externos.
+- **RF asociado**: RF-44
+- **HU asociada**: HU-41
+
+### CU-39: Indexar la base documental local
+- **Actor primario**: Responsable de la IA Local
+- **Módulo**: M11 IA Local
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de administración de la IA Local.
+  2. Los documentos a indexar son manuales y normativa del área, sin datos personales.
+- **Flujo principal**:
+  1. El actor selecciona los documentos del área que se incorporarán al índice.
+  2. El sistema verifica que no contengan datos personales.
+  3. El sistema procesa los documentos en la infraestructura del área: fragmentación y vectores.
+  4. El sistema verifica que en ningún momento la información salió del equipo del área.
+  5. El sistema registra cada documento indexado con su versión y su fecha.
+- **Flujos alternos**:
+  - FA-1: Si un documento contiene datos personales, el sistema lo rechaza y lo reporta al responsable.
+  - FA-2: Si el procesamiento local no está disponible, el sistema detiene la indexación y lo informa; no se habilita un procesamiento remoto.
+  - FA-3: Si un documento ya está indexado en otra versión, el sistema lo reindexa y conserva el historial de versiones.
+- **Postcondiciones**:
+  1. Base documental indexada dentro de la infraestructura del área.
+  2. Registro de indexación auditable y sin datos personales.
+- **RF asociado**: RF-45
+- **HU asociada**: HU-42
+
+### CU-40: Supervisar la base de conocimiento de la IA Local
+- **Actor primario**: Responsable de la IA Local
+- **Módulo**: M11 IA Local
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de supervisión de la IA Local.
+  2. Existe al menos un documento indexado.
+- **Flujo principal**:
+  1. El actor abre la supervisión de la base de conocimiento.
+  2. El sistema muestra los documentos indexados, su versión, su fecha y el estado de sus fragmentos y vectores.
+  3. El actor revisa las consultas registradas y las respuestas dadas.
+  4. El actor retira o corrige los documentos que no correspondan al área o que contengan datos personales.
+  5. El sistema aplica el cambio y deja el registro de la intervención.
+- **Flujos alternos**:
+  - FA-1: Si se retira un documento, el sistema informa su efecto sobre las respuestas ya dadas y rehace el índice.
+  - FA-2: Si una respuesta no tiene respaldo en la fuente indexada, el actor la marca para revisión y el sistema la registra como tal.
+  - FA-3: Si el actor no tiene permisos, el sistema deniega el acceso y registra el intento.
+- **Postcondiciones**:
+  1. Base de conocimiento vigente, coherente con la normativa del área y sin datos personales.
+  2. Intervenciones registradas para trazabilidad.
+- **RF asociado**: RF-46
+- **HU asociada**: HU-43
+
+---
+
 ## Trazabilidad CU a RF (resumen)
 
 | CU | RF | CU | RF |
 |---|---|---|---|
 | CU-01 | RF-01 | CU-19 | RF-23 |
-| CU-02 | RF-02 | CU-20 | RF-24, RF-25 |
-| CU-03 | RF-03 | CU-21 | RF-26 |
-| CU-04 | RF-04 | CU-22 | RF-27 |
-| CU-05 | RF-05 | CU-23 | RF-28 |
-| CU-06 | RF-06, RF-07 | CU-24 | RF-29 |
-| CU-07 | RF-08, RF-09 | CU-25 | RF-30, RF-31 |
-| CU-08 | RF-10 | CU-26 | RF-32 |
-| CU-09 | RF-11 | CU-27 | RF-33 |
-| CU-10 | RF-12, RF-13 | CU-28 | RF-34 |
-| CU-11 | RF-14 | CU-29 | RF-35 |
-| CU-12 | RF-15 | CU-30 | RF-36 |
-| CU-13 | RF-16 | CU-31 | RF-37 |
-| CU-14 | RF-17, RF-18 | CU-32 | RF-38 |
-| CU-15 | RF-19 | CU-33 | RF-39 |
-| CU-16 | RF-20 | CU-34 | RF-40 |
-| CU-17 | RF-21 | CU-35 | RF-41 |
-| CU-18 | RF-22 | CU-36 | RF-42 |
+| CU-02 | RF-02 | CU-20 | RF-24 |
+| CU-03 | RF-03 | CU-21 | RF-25, RF-26 |
+| CU-04 | RF-04 | CU-23 | RF-28 |
+| CU-05 | RF-05 | CU-24 | RF-29 |
+| CU-06 | RF-06, RF-07 | CU-25 | RF-30 |
+| CU-07 | RF-08, RF-09 | CU-26 | RF-31, RF-32 |
+| CU-08 | RF-10 | CU-27 | RF-33 |
+| CU-09 | RF-11 | CU-28 | RF-34 |
+| CU-18 | RF-22 | CU-29 | RF-35 |
+| CU-30 | RF-36 | CU-31 | RF-37 |
+| CU-32 | RF-38 | CU-33 | RF-39 |
+| CU-35 | RF-41 | CU-36 | RF-42 |
+| CU-37 | RF-43 | CU-38 | RF-44 |
+| CU-39 | RF-45 | CU-40 | RF-46 |
+
+## Casos de uso fuera del alcance (congelados)
+
+Los siguientes casos de uso se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27). Se conservan con su título original para no perder la trazabilidad ni el histórico; **no se reimplementan ni se renumeran**.
+
+| CU retirado | Título original | Motivo del retiro |
+|---|---|---|
+| CU-10 | Crear evento de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-11 | Convocar aprendices | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-12 | Confirmar asistencia | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-13 | Ajustar cupos | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-14 | Registrar entrega de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-15 | Generar consolidado para cafetería | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-16 | Cerrar evento de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-17 | Consultar historial de entregas | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-22 | Programar recordatorios de evento | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+| CU-34 | Generar planilla de entrega exportable | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
 
 ## Registro de cambios
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-09 | Creación del borrador a partir del ERS v0.1 |
+| 0.2 | 2026-10-27 | Ajuste de alcance: se retiran CU-10 a CU-17, CU-22 y CU-34 (congelados) y se incorporan CU-37 a CU-40 para M11 IA Local. Actores y flujos de M4, M2 y M5 ajustados al alcance vigente. Totales: 30 CU y 31 HU referenciadas |
