@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P8 Diagnóstico inicial</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Panel de 1056x1080 que se coloca en x=1370 px de la ZC (7,45 in en la diapositiva). Alto completo (12 → 1068 px).
+   Cuatro tarjetas de igual alto con gap uniforme + pie. El estado va en su PROPIA línea (nunca sobre el texto). */
+html, body, .panel { width:1056px; }
+.thread { left:0; top:0; width:1056px; height:1080px; }
+.col { position:absolute; left:40px; top:12px; width:976px; height:1056px; display:flex; flex-direction:column; gap:14px; }
+.it { flex:1; min-height:0; padding:10px 28px; display:flex; flex-direction:column; justify-content:center; gap:2px; }
+.it .hd { display:flex; align-items:center; gap:16px; min-height:60px; }
+.it .ic { --s:60px; }
+.it h3 { font-size:48px; line-height:1.1; }
+.it p { font-size:40px; line-height:1.3; }
+.it .row { display:flex; justify-content:flex-end; padding-top:2px; }
+.it .status { padding:6px 20px 6px 10px; }
+.pie { flex:none; height:36px; font-size:30px; font-weight:600; line-height:1.3; display:flex; align-items:center; }
+</style></head><body>
+<main class="panel">
+  <svg class="deco thread" viewBox="0 0 1056 1080" aria-hidden="true"><line x1="104" y1="90" x2="104" y2="930" stroke="#007832" stroke-opacity=".4" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/></svg>
+  <div class="col">
+    <article class="card it" data-layer="1" data-id="inst-1-reunion"><div class="hd"><span class="ic solid">{{i:groups}}</span><h3>Reunión con el área</h3></div><p>Levantamiento de procesos, usuarios y necesidades de Bienestar al Aprendiz.</p><div class="row"><span class="status done" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:task-alt}}</svg>Realizada</span></div></article>
+    <article class="card it" data-layer="2" data-id="inst-2-entrevistas"><div class="hd"><span class="ic solid">{{i:voice-chat}}</span><h3>Entrevistas semiestructuradas</h3></div><p>Guion por actor: funcionarios, instructores, voceros y aprendices.</p><div class="row"><span class="status soft" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:description}}</svg>Instrumento elaborado</span></div></article>
+    <article class="card it" data-layer="3" data-id="inst-3-observacion"><div class="hd"><span class="ic solid">{{i:visibility}}</span><h3>Observación directa</h3></div><p>Ficha para registrar cómo opera el área en el día a día.</p><div class="row"><span class="status soft" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:description}}</svg>Instrumento elaborado</span></div></article>
+    <article class="card it" data-layer="4" data-id="inst-4-linea-base"><div class="hd"><span class="ic solid">{{i:monitoring}}</span><h3>Línea base de indicadores</h3></div><p>Comunicación, población y satisfacción; se mide antes del piloto.</p><div class="row"><span class="status live" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:hourglass}}</svg>Por medir</span></div></article>
+    <div class="pie" data-layer="5" data-id="pie" data-min="30">Elaboración propia a partir de la reunión con el área</div>
+  </div>
+</main></body></html>

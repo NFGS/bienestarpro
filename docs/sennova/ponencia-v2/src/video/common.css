@@ -1,0 +1,8 @@
+/* Fuentes locales comunes. Work Sans normal y DM Sans (normal e itálica) están instaladas en el sistema;
+   la cursiva real de Work Sans viaja con el repositorio (fonts/WorkSans-Italic.ttf, licencia OFL). */
+@font-face {
+  font-family: 'Work Sans Cursiva';
+  src: url('fonts/WorkSans-Italic.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 100 900;
+}

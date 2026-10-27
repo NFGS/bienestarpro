@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P14 Impactos</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Impactos: 3 hileras de 2 tarjetas con anchos en zigzag (4·8 / 8·4 / 4·8) —bordes izquierdo y derecho alineados, gap 24 igual en ambos ejes—.
+   Así los dos textos largos (Académico y Social) caben en 3 líneas a 40 px. Alto completo del panel (12 → 1068 px). */
+.rej { position:absolute; left:40px; top:12px; width:2346px; height:1056px; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.05fr); gap:24px; }
+.im { padding:22px 32px; display:flex; flex-direction:column; gap:12px; justify-content:center; }
+.im.a { grid-column:span 4; } .im.b { grid-column:span 8; }
+.im .hd { display:flex; align-items:center; gap:22px; }
+.im .big { --s:112px; }
+.im h3 { font-size:60px; }
+.im p { font-size:40px; line-height:1.3; }
+.im.navy h3, .im.deep h3 { color:var(--white); }
+</style></head><body>
+<main class="panel">
+  <div class="rej">
+    <article class="card navy im a" data-layer="1" data-id="institucional"><div class="hd"><span class="ic on-dark big">{{i:account-balance}}</span><h3>Institucional</h3></div><p>Gestión centralizada, con trazabilidad e indicadores para decidir.</p></article>
+    <article class="card im b" data-layer="2" data-id="academico"><div class="hd"><span class="ic solid big">{{i:school}}</span><h3>Académico</h3></div><p>El proyecto se desarrolla para dar solución a una problemática interna del Centro de Comercio y Turismo (CCYT), de acuerdo con lo visto en el programa de formación y con el uso de herramientas tecnológicas innovadoras.</p></article>
+    <article class="card im b" data-layer="3" data-id="social"><div class="hd"><span class="ic solid big">{{i:diversity}}</span><h3>Social</h3></div><p>Información oportuna, canales claros e interfaces simples, con formación en alfabetización digital al equipo de trabajo del área y a los aprendices, que da valor agregado a toda la comunidad SENA.</p></article>
+    <article class="card im a" data-layer="4" data-id="economico"><div class="hd"><span class="ic solid big">{{i:savings}}</span><h3>Económico</h3></div><p>Menos reprocesos y operación de costo directo mínimo.</p></article>
+    <article class="card im a" data-layer="5" data-id="tecnico"><div class="hd"><span class="ic solid big">{{i:memory}}</span><h3>Tecnológico</h3></div><p>Arquitectura modular, multi-tenant y documentada en ADR, diseñada para escalar.</p></article>
+    <article class="card deep im b" data-layer="6" data-id="ambiental"><div class="hd"><span class="ic on-dark big">{{i:eco}}</span><h3>Ambiental</h3></div><p>Menos papel en formularios y avisos.</p></article>
+  </div>
+</main></body></html>

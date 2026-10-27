@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P7 Metodología</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Metodología nueva (03-ajustes, diap. 7). Bloque de 12 a 1068 px (el título de la diapositiva es texto vivo y queda fuera del panel). */
+.col { position:absolute; left:40px; top:12px; width:2346px; height:1056px; display:flex; flex-direction:column; gap:30px; }
+.at { flex:1.05; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.atr { padding:22px 28px; display:flex; flex-direction:column; justify-content:flex-start; gap:8px; }
+.atr .rl { display:flex; align-items:center; gap:14px; }
+.atr .ic { --s:52px; }
+.atr .lbl { color:var(--green-deep); }
+.atr h3 { font-size:48px; line-height:1.12; }
+.atr h3 .k { font-size:72px; line-height:1; }
+.atr h3 .lite { font-weight:500; }
+.atr p { font-size:40px; line-height:1.3; text-align-last:left; margin-top:4px; }
+.tec { display:flex; align-items:center; gap:20px; }
+.tec .ic { --s:64px; }
+.tec h2 { font-size:56px; color:var(--navy-title); }
+.tec p { margin-left:auto; font-size:40px; line-height:1.3; }
+.st { flex:1.55; display:grid; grid-template-columns:1fr 24px 1fr 24px 1fr; grid-template-rows:auto 1fr; }
+.paso { grid-row:1 / span 2; display:grid; grid-template-rows:subgrid; padding:22px 22px; row-gap:14px; }
+.paso .hd { display:flex; align-items:center; gap:16px; }
+.paso .num { flex:none; width:88px; height:88px; border-radius:50%; background:var(--green-deep); color:var(--white); font:700 64px/88px "DM Sans",sans-serif; text-align:center; }
+.paso h3 { font-size:48px; line-height:1.08; }
+.paso h3 .lite { font-weight:500; }
+.paso p { font-size:44px; line-height:1.3; }
+.arr { grid-row:1 / span 2; align-self:center; justify-self:center; width:44px; height:44px; position:relative; z-index:2; box-shadow:0 0 0 5px var(--white); border-radius:50%; background:var(--green-deep); color:var(--white); display:grid; place-items:center; }
+.arr svg { width:30px; height:30px; }
+.mu { flex:.62; padding:14px 32px; display:flex; align-items:center; gap:22px; }
+.mu .ic { --s:80px; }
+.mu h3 { font-size:56px; flex:none; }
+.mu p { flex:1; font-size:40px; line-height:1.3; }
+</style></head><body>
+<main class="panel">
+ <div class="col">
+  <div class="at">
+    <article class="card atr" data-layer="1" data-id="atrib-tipo"><div class="rl"><span class="ic">{{i:science}}</span><span class="lbl" data-min="30">Tipo de investigación</span></div><h3><span class="k">Aplicada</span></h3><p>(Quezada Lucio, 2019)</p></article>
+    <article class="card atr" data-layer="2" data-id="atrib-metodo"><div class="rl"><span class="ic">{{i:troubleshoot}}</span><span class="lbl" data-min="30">Método</span></div><h3><span class="k">Inductivo</span></h3><p>(Genero Bocco et al., 2014)</p></article>
+    <article class="card atr" data-layer="3" data-id="atrib-enfoque"><div class="rl"><span class="ic">{{i:query-stats}}</span><span class="lbl" data-min="30">Enfoque</span></div><h3><span class="k">Mixto</span><span class="lite">, con variables cuantitativas y cualitativas</span></h3><p>(Jiménez Becerra, 2024)</p></article>
+  </div>
+  <div class="tec" data-layer="4" data-id="tecnicas-titulo"><span class="ic solid">{{i:assignment}}</span><h2>Técnicas de recolección de información</h2><p>(Hurtado de Barrera, 2015)</p></div>
+  <div class="st">
+    <article class="card paso" data-layer="5" data-id="paso-1-levantamiento"><div class="hd"><span class="num" data-min="64">1</span><h3>Levantamiento de la información <span class="lite">de acuerdo con los requerimientos</span></h3></div><p class="cap">Reuniones con el área de Bienestar al Aprendiz: procesos, usuarios y necesidades.</p></article>
+    <span class="arr" data-layer="6" data-id="flecha-1-2" aria-hidden="true">{{i:arrow-forward}}</span>
+    <article class="card paso" data-layer="7" data-id="paso-2-caracterizacion"><div class="hd"><span class="num" data-min="64">2</span><h3>Caracterización de la información</h3></div><p class="cap">Clasificación por proceso, actor y servicio; datos y reglas requeridas.</p></article>
+    <span class="arr" data-layer="8" data-id="flecha-2-3" aria-hidden="true">{{i:arrow-forward}}</span>
+    <article class="card paso" data-layer="9" data-id="paso-3-analisis"><div class="hd"><span class="num" data-min="64">3</span><h3>Técnicas de análisis</h3></div><p class="cap">Análisis descriptivo y temático; trazabilidad de requisitos a casos de uso y historias.</p></article>
+  </div>
+  <div class="card mu" data-layer="10" data-id="muestra"><span class="ic solid">{{i:groups}}</span><h3>Muestra</h3><p>La información representativa entregada por Bienestar al Aprendiz de 1-2 fichas para hacer el piloto.</p></div>
+ </div>
+</main></body></html>

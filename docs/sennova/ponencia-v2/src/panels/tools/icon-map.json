@@ -1,0 +1,318 @@
+{
+ "hub": [
+  "hub",
+  "Red de nodos conectados; centralización"
+ ],
+ "shield-lock": [
+  "shield_lock",
+  "Escudo con candado; datos protegidos"
+ ],
+ "ai-local": [
+  "psychology",
+  "Cabeza con engranaje; aplicación de IA Local"
+ ],
+ "robot": [
+  "smart_toy",
+  "Asistente de IA"
+ ],
+ "wifi-off": [
+  "wifi_off",
+  "Sin conexión a internet"
+ ],
+ "document-search": [
+  "document_search",
+  "Documento con lupa; búsqueda en documentos"
+ ],
+ "groups": [
+  "groups",
+  "Grupo de personas; fichas, voceros"
+ ],
+ "campaign": [
+  "campaign",
+  "Megáfono; noticias y campañas"
+ ],
+ "poll": [
+  "ballot",
+  "Encuesta; votación"
+ ],
+ "event": [
+  "event",
+  "Calendario; reuniones y agenda"
+ ],
+ "bar-chart": [
+  "bar_chart",
+  "Gráfico de barras; informes e indicadores"
+ ],
+ "admin-panel": [
+  "admin_panel_settings",
+  "Administración, roles y segundo factor"
+ ],
+ "contact-emergency": [
+  "contact_emergency",
+  "Contacto de emergencia"
+ ],
+ "notifications": [
+  "notifications",
+  "Campana; notificaciones y avisos"
+ ],
+ "notifications-active": [
+  "notifications_active",
+  "Campana con ondas; recordatorios"
+ ],
+ "school": [
+  "school",
+  "Birrete; académico, aprendices"
+ ],
+ "troubleshoot": [
+  "troubleshoot",
+  "Lupa sobre gráfico; diagnóstico"
+ ],
+ "account-tree": [
+  "account_tree",
+  "Árbol de nodos; arquitectura"
+ ],
+ "code": [
+  "code",
+  "Corchetes angulares; desarrollo"
+ ],
+ "fact-check": [
+  "fact_check",
+  "Lista con verificación; validación"
+ ],
+ "inventory": [
+  "inventory_2",
+  "Caja; entrega del sistema"
+ ],
+ "menu-book": [
+  "menu_book",
+  "Libro abierto; conocimiento y manuales"
+ ],
+ "account-balance": [
+  "account_balance",
+  "Edificio institucional"
+ ],
+ "science": [
+  "science",
+  "Matraz; investigación"
+ ],
+ "savings": [
+  "savings",
+  "Alcancía; economía"
+ ],
+ "apartment": [
+  "apartment",
+  "Edificio; institucional"
+ ],
+ "eco": [
+  "eco",
+  "Hoja; ambiental"
+ ],
+ "memory": [
+  "memory",
+  "Chip; técnico"
+ ],
+ "deployed-code": [
+  "deployed_code",
+  "Cubo de código; sistema desplegado"
+ ],
+ "checklist": [
+  "checklist",
+  "Lista de verificación; requisitos"
+ ],
+ "touch-app": [
+  "touch_app",
+  "Dedo tocando; usabilidad"
+ ],
+ "install-mobile": [
+  "install_mobile",
+  "Teléfono con descarga; PWA instalable"
+ ],
+ "gavel": [
+  "gavel",
+  "Mazo; marco legal"
+ ],
+ "balance": [
+  "balance",
+  "Balanza; ley y justicia"
+ ],
+ "database": [
+  "database",
+  "Base de datos"
+ ],
+ "dataset": [
+  "dataset",
+  "Conjunto de datos; índice"
+ ],
+ "view-agenda": [
+  "view_agenda",
+  "Bloques apilados; fragmentos de texto"
+ ],
+ "manage-search": [
+  "manage_search",
+  "Lista con lupa; recuperación"
+ ],
+ "forum": [
+  "forum",
+  "Burbujas de conversación"
+ ],
+ "chat": [
+  "chat",
+  "Burbuja de chat; pregunta"
+ ],
+ "format-quote": [
+  "format_quote",
+  "Comillas; cita de la fuente"
+ ],
+ "person-off": [
+  "person_off",
+  "Persona tachada; sin datos personales"
+ ],
+ "person-check": [
+  "how_to_reg",
+  "Persona con verificación; una persona revisa"
+ ],
+ "verified-user": [
+  "verified_user",
+  "Escudo verificado"
+ ],
+ "text-fields": [
+  "text_fields",
+  "Tamaño de texto"
+ ],
+ "ads-click": [
+  "ads_click",
+  "Un clic sobre diana; una acción principal"
+ ],
+ "smart-button": [
+  "smart_button",
+  "Botón; botones de 48 px"
+ ],
+ "accessibility": [
+  "accessibility_new",
+  "Persona con brazos abiertos; accesibilidad"
+ ],
+ "palette": [
+  "palette",
+  "Paleta; colores de marca"
+ ],
+ "hourglass": [
+  "hourglass_top",
+  "Reloj de arena; en curso"
+ ],
+ "warning": [
+  "warning",
+  "Advertencia; limitaciones"
+ ],
+ "flag": [
+  "flag",
+  "Bandera; hito"
+ ],
+ "rocket-launch": [
+  "rocket_launch",
+  "Cohete; lanzamiento, entrega"
+ ],
+ "handshake": [
+  "handshake",
+  "Apretón de manos; replicar, alianza"
+ ],
+ "lightbulb": [
+  "lightbulb",
+  "Bombilla; idea"
+ ],
+ "library-books": [
+  "library_books",
+  "Libros; documentación"
+ ],
+ "description": [
+  "description",
+  "Documento; documentos del área"
+ ],
+ "lock": [
+  "lock",
+  "Candado"
+ ],
+ "dns": [
+  "dns",
+  "Servidor; infraestructura del área"
+ ],
+ "paid-off": [
+  "money_off",
+  "Sin cobro"
+ ],
+ "mail": [
+  "mail",
+  "Correo electrónico"
+ ],
+ "play-circle": [
+  "play_circle",
+  "Reproducir; demostración"
+ ],
+ "query-stats": [
+  "query_stats",
+  "Lupa sobre gráfico; evaluación"
+ ],
+ "assignment": [
+  "assignment",
+  "Tablero con lista; instrumentos"
+ ],
+ "person-search": [
+  "person_search",
+  "Persona con lupa; población"
+ ],
+ "verified": [
+  "verified",
+  "Sello de verificación"
+ ],
+ "rule": [
+  "rule",
+  "Regla; criterios, cumplimiento"
+ ],
+ "diversity": [
+  "diversity_3",
+  "Personas diversas; social"
+ ],
+ "label": [
+  "label",
+  "Etiqueta; novedad"
+ ],
+ "arrow-forward": [
+  "arrow_forward",
+  "Flecha; flujo"
+ ],
+ "support": [
+  "support_agent",
+  "Persona de soporte"
+ ],
+ "design": [
+  "design_services",
+  "Diseño y arquitectura de UX"
+ ],
+ "task-alt": [
+  "task_alt",
+  "Tarea cumplida"
+ ],
+ "trending-up": [
+  "trending_up",
+  "Tendencia; indicadores"
+ ],
+ "smartphone": [
+  "smartphone",
+  "Teléfono móvil"
+ ],
+ "voice-chat": [
+  "voice_chat",
+  "Conversación con voz; entrevistas"
+ ],
+ "visibility": [
+  "visibility",
+  "Ojo; observación directa"
+ ],
+ "monitoring": [
+  "monitoring",
+  "Pulso sobre gráfico; línea base de indicadores"
+ ],
+ "autorenew": [
+  "autorenew",
+  "Flechas circulares; mejora continua"
+ ]
+}

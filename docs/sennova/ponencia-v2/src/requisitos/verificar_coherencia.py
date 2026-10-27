@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Verificador de coherencia documental del proyecto BienestarPro.
+
+Recorre la documentación (la que describe el alcance vigente) y comprueba:
+  1. que no aparezcan términos de módulos fuera de alcance, salvo en las secciones de
+     congelados / histórico y en los documentos que son registro de decisiones;
+  2. que las cifras declaradas (módulos, RF, CU, HU, RNF, ADR) coincidan con el conteo
+     real sobre los archivos de requisitos;
+  3. que no queden afirmaciones de «entregado» ni «en operación»;
+  4. que el nombre del semillero sea E-QUID (y no «semillero SENNOVA»).
+
+Sale con código 1 si algo no cuadra.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[5]
+REQ = ROOT / "docs/01-requisitos"
+
+# Documentos que son REGISTRO HISTÓRICO o describen software que se conserva:
+# no se reescriben (ADR tomados, auditorías, modelo de datos, threat model, plan de construcción,
+# el AS-IS archivado y el prototipo de la Fase 3).
+HISTORICOS = {
+    "docs/adr/ADR-0003-postgresql-rls-multi-tenant.md",
+    "docs/adr/ADR-0004-hub-notificaciones-outbox-bullmq.md",
+    "docs/adr/ADR-0005-automatizacion-en-codigo-sin-fair-code.md",
+    "docs/adr/ADR-0006-identidad-propia-puerto-federacion.md",
+    "docs/adr/ADR-0008-pwa-offline-first-kiosco.md",
+    "docs/adr/ADR-0013-alcance-piloto-orden-construccion.md",
+    "docs/sennova/03-auditoria-ponencia-encuentro-2026.md",
+    "docs/sennova/00-brief-reunion-sennova.md",
+    "docs/02-arquitectura/01-modelo-datos.md",
+    "docs/02-arquitectura/03-threat-model.md",
+    "docs/04-construccion/00-plan-construccion.md",
+    "docs/00-discovery/04-as-is-refrigerios.md",
+    "docs/03-ux/prototipo/index.html",
+}
+# Documentos que SÍ deben coincidir con el alcance vigente.
+VIGENTES = {
+    "docs/01-requisitos/00-matriz-trazabilidad-inicial.md",
+    "docs/01-requisitos/01-ers-borrador-v0.1.md",
+    "docs/01-requisitos/02-casos-de-uso.md",
+    "docs/01-requisitos/03-historias-usuario.md",
+    "docs/01-requisitos/04-diagrama-casos-de-uso.md",
+    "docs/00-discovery/00-plan-discovery.md",
+    "docs/00-discovery/01-guion-entrevistas.md",
+    "docs/00-discovery/02-plantilla-observacion.md",
+    "docs/00-discovery/03-inventario-documental.md",
+    "docs/00-discovery/05-baseline-metricas.md",
+    "docs/00-discovery/06-acta-hallazgos.md",
+    "docs/00-discovery/08-checklist-meta-whatsapp.md",
+    "docs/00-discovery/09-consentimiento-informado.md",
+    "docs/00-discovery/10-plan-contactos-y-reuniones.md",
+    "docs/00-discovery/12-ficha-registro-sesion.md",
+    "docs/00-discovery/13-borradores-comunicacion.md",
+    "docs/02-arquitectura/00-arquitectura-referencia.md",
+    "docs/sennova/01-protocolo-investigacion.md",
+    "docs/sennova/02-ficha-registro-proyecto.md",
+    "SPEC.md",
+    "README.md",
+}
+
+# Términos de módulos fuera de alcance. Se excluyen los falsos positivos: «fila» como fila de
+# tabla o de lista, «entrega» como acción genérica de registrar, «planilla» como documento.
+TERMINOS = re.compile(
+    r"refrigeri|cafeter|"
+    r"porter[ií]a|vigilante|visitante|"
+    r"port[aá]til|kiosco|"
+    r"planilla de entrega|"
+    r"desperdicio|sobreproducci|"
+    r"filas? de (?:espera|cafeter|del servicio)|"
+    r"\bfila de la cafeter",
+    re.I)
+# «entregado» / «entregada» es léxico legítimo (información entregada por el área, estado de
+# notificación enviado/entregado). La afirmación prohibida es la del SISTEMA: que esté entregado
+# o en operación.
+AFIRMACIONES = re.compile(
+    r"sistema\s+(?:ya\s+)?(?:fue\s+|ha\s+sido\s+)?entregado|"
+    r"plataforma\s+(?:ya\s+)?(?:fue\s+|ha\s+sido\s+)?entregada|"
+    r"(?:est[áa]\s+)?en\s+operaci[oó]n\s+en\s+el\s+[aá]rea|"
+    r"8 de 9 m[oó]dulos|42 RF|36 CU|39 HU|19 m[eé]tricas", re.I)
+# en una línea de registro de cambios, las cifras antiguas son historia legítima
+REGISTRO = re.compile(r"^\|\s*0\.\d\s*\|", re.M)
+# secciones de congelados / histórico dentro de un documento vigente
+CONGELADO = re.compile(r"congelad|fuera del alcance|retirad|obsoleto|quedan congelados|Fase 3|ADR-0018", re.I)
+
+fails: list[str] = []
+avisos: list[str] = []
+
+
+def fail(m):
+    fails.append(m)
+    print("  ✗", m)
+
+
+def aviso(m):
+    avisos.append(m)
+    print("  !", m)
+
+
+def lineas_congeladas(lineas: list[str]) -> set[int]:
+    dentro = set()
+    inseg = False
+    for i, l in enumerate(lineas):
+        if CONGELADO.search(l):
+            inseg = True
+        elif inseg and re.match(r"^#{1,3} ", l):
+            inseg = False
+        if inseg:
+            dentro.add(i)
+    return dentro
+
+
+def main() -> int:
+    print("[1] Términos de módulos fuera de alcance en la documentación vigente")
+    for rel in sorted(VIGENTES):
+        p = ROOT / rel
+        if not p.exists():
+            fail(f"falta el archivo {rel}")
+            continue
+        lineas = p.read_text(encoding="utf8").split("\n")
+        cong = lineas_congeladas(lineas)
+        hits = []
+        for i, l in enumerate(lineas):
+            if i in cong:
+                continue
+            if REGISTRO.match(l):      # línea de registro de cambios: historia
+                continue
+            if TERMINOS.search(l):
+                hits.append((i + 1, l.strip()))
+        if hits:
+            for i, l in hits[:4]:
+                fail(f"{rel} L{i}: {l[:118]}")
+    if not fails:
+        ok = True
+        print(f"  ✓ 0 coincidencias en {len(VIGENTES)} documentos vigentes")
+
+    print("\n[2] Cifras declaradas frente al conteo real")
+    ers = (REQ / "01-ers-borrador-v0.1.md").read_text(encoding="utf8")
+    real = {
+        "RF": len(re.findall(r"(?m)^### RF-\d+:", ers)),
+        "RNF": len(re.findall(r"(?m)^### RNF-\d+:", ers)),
+        "CU": len(re.findall(r"(?m)^### CU-\d+:", (REQ / "02-casos-de-uso.md").read_text(encoding="utf8"))),
+        "HU": len(re.findall(r"(?m)^### HU-\d+:", (REQ / "03-historias-usuario.md").read_text(encoding="utf8"))),
+    }
+    esperado = {"RF": 34, "RNF": 12, "CU": 30, "HU": 31}
+    for k, v in real.items():
+        if v != esperado[k]:
+            fail(f"conteo real de {k} = {v}; se esperaba {esperado[k]}")
+        else:
+            print(f"  ✓ {k} = {v}")
+    n_adr = len([p for p in (ROOT / "docs/adr").glob("ADR-0*.md") if "plantilla" not in p.name])
+    if n_adr != 14:
+        fail(f"ADR redactados = {n_adr}; se esperaban 14")
+    else:
+        print(f"  ✓ ADR redactados = {n_adr}")
+    m = re.search(r"\*\*Conteo de ADR[^:]*:\*\*\s*(\d+) numerados;\s*\*\*(\d+) redactados\*\*",
+                  (ROOT / "docs/adr/README.md").read_text(encoding="utf8"))
+    if not m or int(m.group(2)) != n_adr:
+        fail("el índice de ADR no declara los mismos ADR redactados que hay en el disco")
+    else:
+        print(f"  ✓ el índice declara {m.group(2)} ADR redactados")
+
+    print("\n[3] Afirmaciones de «entregado» / «en operación»")
+    for rel in sorted(VIGENTES):
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        lineas = p.read_text(encoding="utf8").split("\n")
+        cong = lineas_congeladas(lineas)
+        for i, l in enumerate(lineas):
+            if i in cong or REGISTRO.match(l):
+                continue
+            if AFIRMACIONES.search(l):
+                fail(f"{rel} L{i+1}: {l.strip()[:118]}")
+
+    print("\n[4] Nombre del semillero")
+    for rel in sorted(VIGENTES):
+        p = ROOT / rel
+        if not p.exists():
+            continue
+        t = p.read_text(encoding="utf8")
+        for m in re.finditer(r"[Ss]emillero(?: de investigación)? SENNOVA", t):
+            linea = t[:m.start()].count("\n") + 1
+            # se admite la mención histórica dentro de un registro de cambios
+            ctx = "\n".join(t.split("\n")[max(0, linea - 3):linea + 1])
+            if REGISTRO.search(ctx) or CONGELADO.search(ctx):
+                continue
+            fail(f"{rel} L{linea}: «semillero SENNOVA» debe ser «Semillero E-QUID»")
+    if not any("E-QUID" in f for f in fails):
+        print("  ✓ sin «semillero SENNOVA» en la documentación vigente")
+
+    print("\n" + "=" * 74)
+    if fails:
+        print(f"RESULTADO: {len(fails)} fallo(s), {len(avisos)} aviso(s)")
+        for f in fails:
+            print("  ✗", f)
+        return 1
+    print(f"RESULTADO: coherencia documental verificada ({len(avisos)} aviso(s))")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

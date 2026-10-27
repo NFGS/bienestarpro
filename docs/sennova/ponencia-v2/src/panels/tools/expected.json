@@ -1,0 +1,202 @@
+{
+ "_ausentes": {
+  "P4-objetivos": [
+   "Entregar el sistema con capacitación",
+   "Desarrollar y entregar"
+  ],
+  "P6-marco": [
+   "Las seis fases del proyecto",
+   "SENA (2022)",
+   "SENA (2026)",
+   "Aporta"
+  ],
+  "P9-modulos": [
+   "Nuevo"
+  ],
+  "P13-entregables": [
+   "operativa",
+   "técnica y de usuario"
+  ],
+  "P14-impactos": [
+   "Técnico"
+  ],
+  "P15-conclusiones": [
+   "DNDA",
+   "entregado al área"
+  ]
+ },
+ "P4-objetivos": [
+  "Objetivo general",
+  "Desarrollar una plataforma web progresiva y multicanal que centralice la gestión del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, incorporando una aplicación de IA Local que permita la consulta y conocimiento institucional.",
+  "Objetivos específicos",
+  "Diagnosticar el proceso actual con entrevistas, observación y una línea base de indicadores.",
+  "Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.",
+  "Integrar una aplicación de IA Local basada en RAG, con datos que no salen del equipo.",
+  "Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.",
+  "Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.",
+  "Información centralizada",
+  "Avisos oportunos",
+  "Conocimiento accesible",
+  "Datos protegidos"
+ ],
+ "P5-justificacion": [
+  "Técnica",
+  "Arquitectura modular y multi-tenant, con aislamiento de datos (RLS) si se llega a aplicar a otros centros de formación y automatización 100 % en código.",
+  "Social",
+  "Información oportuna y canales claros, con interfaces simples para baja alfabetización digital.",
+  "Institucional",
+  "Trazabilidad, indicadores y cumplimiento de la Ley 1581 de 2012; alineada con el PETIC (SENA, 2026).",
+  "Investigativa",
+  "Design Science Research (Hevner et al., 2004): un artefacto evaluado con evidencia, replicable en otros centros.",
+  "Económica",
+  "Costo directo mínimo en el piloto: capas gratuitas, componentes de código abierto e IA local sin cobro por consulta."
+ ],
+ "P6-marco": [
+  "Ciencia de Diseño (DSR)",
+  "Hevner et al. (2004); Peffers et al. (2007)",
+  "Ciclo de diseñar, construir y evaluar",
+  "Requisitos",
+  "Genero Bocco et al. (2014); Valacich y George (2024)",
+  "RF ↔ CU ↔ HU",
+  "Usabilidad y UX",
+  "Brooke (1996); Weichbroth (2020); Nudelman (2025)",
+  "Escala SUS; interfaz simple",
+  "PWA y transformación digital",
+  "Charland y Leroux (2011); Rivas (2026)",
+  "Frontend PWA",
+  "Recordatorios por mensajería",
+  "Moran et al. (2018); Kamaleswari (2024)",
+  "Hub de notificaciones y reuniones",
+  "IA Local y RAG",
+  "Lewis et al. (2020)",
+  "Asistente de IA Local",
+  "Marco legal",
+  "Ley 1581 de 2012; Decreto 1377 de 2013; Reglamento del Aprendiz SENA (Acuerdo 9 de 2024); PETIC SENA (2023-2026); CONPES 4144 de 2025",
+  "Consentimientos, RLS, auditoría y uso responsable de la IA",
+  "Fuentes",
+  "En el sistema"
+ ],
+ "P7-metodologia": [
+  "Tipo de investigación",
+  "Aplicada",
+  "(Quezada Lucio, 2019)",
+  "Método",
+  "Inductivo",
+  "(Genero Bocco et al., 2014)",
+  "Enfoque",
+  "Mixto, con variables cuantitativas y cualitativas",
+  "(Jiménez Becerra, 2024)",
+  "Técnicas de recolección de información",
+  "(Hurtado de Barrera, 2015)",
+  "Levantamiento de la información de acuerdo con los requerimientos",
+  "Reuniones con el área de Bienestar al Aprendiz: procesos, usuarios y necesidades.",
+  "Caracterización de la información",
+  "Clasificación por proceso, actor y servicio; datos y reglas requeridas.",
+  "Técnicas de análisis",
+  "Análisis descriptivo y temático; trazabilidad de requisitos a casos de uso y historias.",
+  "Muestra",
+  "La información representativa entregada por Bienestar al Aprendiz de 1-2 fichas para hacer el piloto."
+ ],
+ "P8-diagnostico": [
+  "Reunión con el área",
+  "Levantamiento de procesos, usuarios y necesidades de Bienestar al Aprendiz.",
+  "Realizada",
+  "Entrevistas semiestructuradas",
+  "Guion por actor: funcionarios, instructores, voceros y aprendices.",
+  "Instrumento elaborado",
+  "Observación directa",
+  "Ficha para registrar cómo opera el área en el día a día.",
+  "Línea base de indicadores",
+  "Comunicación, población y satisfacción; se mide antes del piloto.",
+  "Por medir",
+  "Elaboración propia a partir de la reunión con el área"
+ ],
+ "P9-modulos": [
+  "Administración",
+  "Usuarios, roles, centros, auditoría y segundo factor (TOTP)",
+  "Fichas por jornada",
+  "Programas, fichas, aprendices, instructores y consentimientos",
+  "Notificaciones",
+  "Hub multicanal: correo, WhatsApp y push, con preferencias, plantillas y acuses",
+  "Contactos de emergencia",
+  "Acceso restringido y lecturas auditadas",
+  "Noticias y campañas",
+  "Publicación segmentada y analítica básica",
+  "Encuestas",
+  "Anonimato por diseño y resultados agregados",
+  "Reuniones y agenda",
+  "Convocatoria, confirmación (RSVP), recordatorios y actas",
+  "Informes",
+  "Informes consolidados periódicos y tablero de indicadores",
+  "IA Local",
+  "Preguntas sobre la normativa y los manuales del área, con citas; clasificación de mensajes",
+  "8 módulos de gestión + IA Local"
+ ],
+ "P10-pilares": [
+  "Qué hace",
+  "Responde preguntas sobre manuales y normativa del área, con citas a la fuente.",
+  "Clasifica mensajes por tema y tono.",
+  "Tus datos no salen del equipo",
+  "Sin cobro por consulta",
+  "Funciona sin internet"
+ ],
+ "P11-rag": [
+  "Documentos del área",
+  "Fragmentos y embeddings locales",
+  "Índice en pgvector",
+  "Pregunta de la persona",
+  "Recuperación de los fragmentos más relevantes",
+  "Modelo local (Ollama) redacta con citas",
+  "Todo ocurre dentro de la infraestructura del área",
+  "Cita su fuente",
+  "Una persona revisa",
+  "Sin datos personales en el índice",
+  "Se declara que es IA",
+  "RAG: Lewis et al. (2020)"
+ ],
+ "P12-ux": [
+  "Texto base de 18 px",
+  "Botones de 48 px",
+  "Una acción principal por pantalla",
+  "Accesibilidad WCAG 2.1 AA",
+  "Colores de la marca SENA"
+ ],
+ "P13-entregables": [
+  "Plataforma amigable para todos",
+  "Interfaz simple y accesible, diseñada con y para funcionarios, instructores y aprendices con baja alfabetización digital: texto base de 18 px, botones de 48 px y una acción principal por pantalla.",
+  "IA Local en desarrollo para consultar manuales y normativa",
+  "Documentación técnica del sistema",
+  "Evaluación en curso: SUS y comparación pre/post (1–2 fichas)"
+ ],
+ "P14-impactos": [
+  "Institucional",
+  "Gestión centralizada, con trazabilidad e indicadores para decidir.",
+  "Académico",
+  "El proyecto se desarrolla para dar solución a una problemática interna del Centro de Comercio y Turismo (CCYT), de acuerdo con lo visto en el programa de formación y con el uso de herramientas tecnológicas innovadoras.",
+  "Social",
+  "Información oportuna, canales claros e interfaces simples, con formación en alfabetización digital al equipo de trabajo del área y a los aprendices, que da valor agregado a toda la comunidad SENA.",
+  "Económico",
+  "Menos reprocesos y operación de costo directo mínimo.",
+  "Tecnológico",
+  "Arquitectura modular, multi-tenant y documentada en ADR, diseñada para escalar.",
+  "Ambiental",
+  "Menos papel en formularios y avisos."
+ ],
+ "P15-conclusiones": [
+  "La plataforma reemplaza hojas de cálculo y formularios en papel por un sistema único, con trazabilidad.",
+  "La IA Local permite consultar el conocimiento del área con citas, sin sacar datos del equipo.",
+  "La Ciencia de Diseño permitió llevar un problema real hasta una plataforma en desarrollo, lista para su piloto.",
+  "Limitaciones",
+  "Caso único · 1–2 fichas · sin grupo de control · resultados descriptivos",
+  "Próximos pasos",
+  "Completar SUS y pre/post",
+  "Ampliar la base de conocimiento de la IA",
+  "Capacitar al personal",
+  "Mejora continua según los requerimientos y necesidades de funcionarios, instructores y aprendices",
+  "Replicar en otros centros"
+ ],
+ "_variante_P4_cinco": {
+  "nota": "El 5.º objetivo está propuesto (node tools/gen-p4.mjs --con5) pero NO está en el guion literal (03-ajustes §Diap. 4) y el autor aún no confirma 4 o 5. Default = 4.",
+  "objetivo": "Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área."
+ }
+}

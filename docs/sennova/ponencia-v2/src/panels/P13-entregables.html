@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P13 Entregables</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* La franja superior 2426x500 queda libre (video V5 con las seis cifras). El bloque de tarjetas va de y=540 a y=960
+   y la pastilla ámbar al pie (y=984). Anchos desiguales: la tarjeta con el texto largo (sistema) y la del título largo
+   (ia-local) reciben más ancho; documentacion, de título corto, menos. */
+.row { position:absolute; left:40px; top:540px; width:2346px; height:420px; display:grid; grid-template-columns:repeat(12,1fr); grid-template-rows:minmax(0,420px); gap:24px; }
+.e { padding:26px 32px; display:flex; flex-direction:column; gap:14px; }
+.e.a { grid-column:span 7; } .e.b { grid-column:span 3; } .e.c { grid-column:span 2; }
+.e .ic { --s:96px; }
+.e .hd { display:flex; align-items:center; gap:22px; }
+.e h3 { font-size:48px; line-height:1.22; }
+.e p { font-size:40px; line-height:1.3; }
+.state { position:absolute; left:40px; top:984px; height:84px; padding:8px 40px 8px 10px; font-size:40px; font-weight:700; line-height:1.1; }
+.state .ic { --s:64px; }
+</style></head><body>
+<main class="panel">
+  <div class="row">
+    <article class="card e a" data-layer="1" data-id="sistema"><div class="hd"><span class="ic solid">{{i:touch-app}}</span><h3>Plataforma amigable para todos</h3></div><p>Interfaz simple y accesible, diseñada con y para funcionarios, instructores y aprendices con baja alfabetización digital: texto base de 18 px, botones de 48 px y una acción principal por pantalla.</p></article>
+    <article class="card e b" data-layer="2" data-id="ia-local"><span class="ic solid">{{i:ai-local}}</span><h3>IA Local en desarrollo para consultar manuales y normativa</h3></article>
+    <article class="card e c" data-layer="3" data-id="documentacion"><span class="ic solid">{{i:library-books}}</span><h3>Documentación técnica del sistema</h3></article>
+  </div>
+  <div class="chip amber state" data-layer="4" data-id="evaluacion-en-curso"><span class="ic on-amber">{{i:hourglass}}</span><span class="tx">Evaluación en curso: SUS y comparación pre/post (1–2 fichas)</span></div>
+</main></body></html>

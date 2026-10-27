@@ -1,0 +1,20 @@
+{
+ "P6-marco": {
+  "titulo": "Columna «Aporta» (no se dibuja en el panel; va en las notas del orador)",
+  "items": [
+   "Ciencia de Diseño (DSR): Construir y evaluar un artefacto",
+   "Requisitos: Especificar con trazabilidad",
+   "Usabilidad y UX: Medir la facilidad de uso y diseñar con IA",
+   "PWA y transformación digital: Una sola aplicación instalable",
+   "Recordatorios por mensajería: Los recordatorios favorecen la asistencia y la adherencia",
+   "IA Local y RAG: Responder desde documentos propios, con citas",
+   "Marco legal: Protección de datos, propiedad intelectual y transformación digital"
+  ]
+ },
+ "P7-metodologia": {
+  "titulo": "Texto de apoyo de la diapositiva 7 que no se dibuja en el panel",
+  "items": [
+   "Técnicas de recolección de información: cómo se recopiló la información (pasos)."
+  ]
+ }
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P9 Módulos</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Rejilla 3x3 de celdas iguales (gap 24 en ambos ejes) + leyenda debajo. Numeración por hileras. Alto completo del panel (12 → 1068 px).
+   El módulo 9 (IA Local) es una tarjeta idéntica a las otras ocho. */
+.rej { position:absolute; left:40px; top:12px; width:2346px; height:1056px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,minmax(0,1fr)) 76px; gap:24px; }
+.mod { padding:26px 28px; display:flex; flex-direction:column; justify-content:flex-start; gap:12px; }
+.mod .hd { display:flex; align-items:center; gap:16px; min-height:72px; }
+.mod .ic { --s:72px; }
+.mod h3 { font-size:48px; line-height:1.08; flex:1; }
+.mod .n { position:absolute; top:16px; right:20px; width:40px; height:40px; border-radius:50%; background:var(--green-deep); color:var(--white); font:700 30px/40px "DM Sans",sans-serif; text-align:center; }
+.mod p { font-size:40px; line-height:1.3; }
+.leg { grid-column:1 / -1; display:flex; align-items:center; gap:26px; padding:0 36px; border-radius:999px; background:var(--surface); border:2px solid var(--hair); font-size:40px; font-weight:600; line-height:1.1; }
+.leg .dots { display:flex; gap:10px; }
+.leg i { width:22px; height:22px; border-radius:50%; background:var(--green-deep); display:block; }
+.leg i.ia { background:var(--white); border:5px solid var(--green-deep); margin-left:8px; }
+</style></head><body>
+<main class="panel">
+  <div class="rej">
+    <article class="card mod" data-layer="1" data-id="mod-1-admin"><div class="hd"><span class="ic solid">{{i:admin-panel}}</span><h3>Administración</h3><span class="n" data-min="30">1</span></div><p>Usuarios, roles, centros, auditoría y segundo factor (TOTP)</p></article>
+    <article class="card mod" data-layer="2" data-id="mod-2-fichas"><div class="hd"><span class="ic solid">{{i:groups}}</span><h3>Fichas por jornada</h3><span class="n" data-min="30">2</span></div><p>Programas, fichas, aprendices, instructores y consentimientos</p></article>
+    <article class="card mod" data-layer="3" data-id="mod-3-notificaciones"><div class="hd"><span class="ic solid">{{i:notifications}}</span><h3>Notificaciones</h3><span class="n" data-min="30">3</span></div><p>Hub multicanal: correo, WhatsApp y push, con preferencias, plantillas y acuses</p></article>
+    <article class="card mod" data-layer="4" data-id="mod-4-contactos"><div class="hd"><span class="ic solid">{{i:contact-emergency}}</span><h3>Contactos de emergencia</h3><span class="n" data-min="30">4</span></div><p>Acceso restringido y lecturas auditadas</p></article>
+    <article class="card mod" data-layer="5" data-id="mod-5-noticias"><div class="hd"><span class="ic solid">{{i:campaign}}</span><h3>Noticias y campañas</h3><span class="n" data-min="30">5</span></div><p>Publicación segmentada y analítica básica</p></article>
+    <article class="card mod" data-layer="6" data-id="mod-6-encuestas"><div class="hd"><span class="ic solid">{{i:poll}}</span><h3>Encuestas</h3><span class="n" data-min="30">6</span></div><p>Anonimato por diseño y resultados agregados</p></article>
+    <article class="card mod" data-layer="7" data-id="mod-7-reuniones"><div class="hd"><span class="ic solid">{{i:event}}</span><h3>Reuniones y agenda</h3><span class="n" data-min="30">7</span></div><p>Convocatoria, confirmación (RSVP), recordatorios y actas</p></article>
+    <article class="card mod" data-layer="8" data-id="mod-8-informes"><div class="hd"><span class="ic solid">{{i:bar-chart}}</span><h3>Informes</h3><span class="n" data-min="30">8</span></div><p>Informes consolidados periódicos y tablero de indicadores</p></article>
+    <article class="card mod" data-layer="9" data-id="mod-9-ia-local"><div class="hd"><span class="ic solid">{{i:ai-local}}</span><h3>IA Local</h3><span class="n" data-min="30">9</span></div><p>Preguntas sobre la normativa y los manuales del área, con citas; clasificación de mensajes</p></article>
+
+    <div class="leg" data-layer="10" data-id="leyenda"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="ia"></i></span>8 módulos de gestión + IA Local</div>
+  </div>
+</main></body></html>

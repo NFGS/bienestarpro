@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P12 Experiencia de usuario</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Cuatro capturas reales (datos sintéticos) en marcos de celular de tono tinta; paleta común, sin navy ni cian. Alto completo (12 → 1068 px). */
+.thread { left:0; top:0; width:2426px; height:1080px; }
+.phones { position:absolute; left:40px; top:0; width:2346px; height:880px; }
+.phone { position:absolute; width:508px; height:790px; margin:0; padding:38px 14px 14px; background:var(--ink); border-radius:68px; box-shadow:0 2px 10px rgba(0,0,0,.25); }
+.phone::before { content:""; position:absolute; top:13px; left:50%; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:#3d493a; }
+.scr { width:480px; height:738px; border-radius:50px; overflow:hidden; background:var(--white); }
+.scr img { display:block; width:480px; height:738px; object-fit:cover; object-position:top; }
+.badge { --s:92px; position:absolute; left:-24px; bottom:-20px; box-shadow:0 0 0 8px var(--white); }
+.chips { position:absolute; left:40px; width:2346px; display:flex; gap:20px; list-style:none; }
+.chips.r1 { top:892px; } .chips.r2 { top:984px; }
+.chips .chip { height:76px; padding:8px 28px 8px 8px; font-size:36px; line-height:1.1; white-space:nowrap; }
+.chips .chip .ic { --s:60px; }
+</style></head><body>
+<main class="panel">
+  <svg class="deco thread" viewBox="0 0 2426 1080" aria-hidden="true"><path d="M60 480 C 500 400, 800 560, 1213 450 S 1950 410, 2366 480" fill="none" stroke="#007832" stroke-opacity=".5" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round"/></svg>
+  <div class="phones">
+    <figure class="phone" style="left:0px;top:12px" data-layer="1" data-id="celular-1-fichas"><div class="scr"><img src="{{cap:rebanada-2-fichas.png}}" alt=""></div><span class="ic solid badge">{{i:groups}}</span></figure>
+    <figure class="phone" style="left:613px;top:72px" data-layer="2" data-id="celular-2-preferencias"><div class="scr"><img src="{{cap:rebanada-4-preferencias.png}}" alt=""></div><span class="ic solid badge">{{i:notifications}}</span></figure>
+    <figure class="phone" style="left:1225px;top:12px" data-layer="3" data-id="celular-3-noticias"><div class="scr"><img src="{{cap:rebanada-6-noticias.png}}" alt=""></div><span class="ic solid badge">{{i:campaign}}</span></figure>
+    <figure class="phone" style="left:1838px;top:72px" data-layer="4" data-id="celular-4-reuniones"><div class="scr"><img src="{{cap:rebanada-8-gestion.png}}" alt=""></div><span class="ic solid badge">{{i:event}}</span></figure>
+  </div>
+  <ul class="chips r1" data-min="36">
+    <li class="chip" data-layer="5" data-id="principio-texto"><span class="ic solid">{{i:text-fields}}</span><span class="tx">Texto base de 18 px</span></li>
+    <li class="chip" data-layer="5" data-id="principio-botones"><span class="ic solid">{{i:touch-app}}</span><span class="tx">Botones de 48 px</span></li>
+    <li class="chip" data-layer="5" data-id="principio-accion"><span class="ic solid">{{i:ads-click}}</span><span class="tx">Una acción principal por pantalla</span></li>
+  </ul>
+  <ul class="chips r2" data-min="36">
+    <li class="chip" data-layer="5" data-id="principio-wcag"><span class="ic solid">{{i:accessibility}}</span><span class="tx">Accesibilidad WCAG 2.1 AA</span></li>
+    <li class="chip" data-layer="5" data-id="principio-colores"><span class="ic solid">{{i:palette}}</span><span class="tx">Colores de la marca SENA</span></li>
+  </ul>
+</main></body></html>

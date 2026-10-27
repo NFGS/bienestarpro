@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P10 Pilares de la IA Local</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Panel de 1040x1080 que se coloca en x=1386 px de la ZC, junto al video V4. Paleta común: tarjetas claras, acento verde.
+   Alto completo (12 → 1068 px). */
+html, body, .panel { width:1040px; }
+.thread { left:0; top:0; width:1040px; height:1080px; }
+.que { position:absolute; left:40px; top:4px; width:960px; height:370px; }
+.que h2 { font-size:66px; color:var(--navy-title); height:78px; line-height:1.15; }
+.que h2 span { color:var(--green-deep); }
+.que .box { position:absolute; left:0; top:92px; width:960px; height:278px; padding:28px 36px; display:flex; flex-direction:column; justify-content:flex-start; gap:16px; }
+.que .box p { font-size:44px; line-height:1.3; }
+.pil { position:absolute; left:40px; width:960px; height:206px; padding:20px 36px 20px 30px; display:flex; align-items:center; gap:28px; }
+.pil .ic { --s:112px; }
+.pil h3 { font-size:52px; line-height:1.12; }
+</style></head><body>
+<main class="panel">
+  <svg class="deco thread" viewBox="0 0 1040 1080" aria-hidden="true">
+    <line x1="126" y1="489" x2="126" y2="949" stroke="#007832" stroke-opacity=".5" stroke-width="5" stroke-dasharray="1 14" stroke-linecap="round"/>
+  </svg>
+  <section class="que" data-layer="1" data-id="que-hace" aria-label="Qué hace">
+    <h2>Qué <span>hace</span></h2>
+    <div class="card box">
+      <p>Responde preguntas sobre manuales y normativa del área, con citas a la fuente.</p>
+      <p>Clasifica mensajes por tema y tono.</p>
+    </div>
+  </section>
+  <article class="card pil" style="top:386px" data-layer="2" data-id="pilar-datos"><span class="ic solid">{{i:shield-lock}}</span><h3>Tus datos no salen del equipo</h3></article>
+  <article class="card pil" style="top:616px" data-layer="3" data-id="pilar-cobro"><span class="ic solid">{{i:paid-off}}</span><h3>Sin cobro por consulta</h3></article>
+  <article class="card pil" style="top:846px" data-layer="4" data-id="pilar-internet"><span class="ic solid">{{i:wifi-off}}</span><h3>Funciona sin internet</h3></article>
+</main></body></html>

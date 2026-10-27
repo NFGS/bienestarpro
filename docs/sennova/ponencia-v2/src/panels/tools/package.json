@@ -1,0 +1,9 @@
+{
+  "name": "paneles-bienestarpro-tools",
+  "private": true,
+  "type": "module",
+  "description": "Herramientas de build de los paneles (guionado es). Aislado del monorepo.",
+  "dependencies": {
+    "hyphen": "^1.14.1"
+  }
+}

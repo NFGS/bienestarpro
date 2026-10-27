@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-CO"><head><meta charset="utf-8"><title>P7 Metodología</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Contenido solo entre y=90 y y=760; el resto del panel queda transparente (el pie y el encabezado son texto vivo). */
+.thread { left:0; top:0; width:2426px; height:1080px; }
+.ph { box-shadow:none; position:absolute; width:695px; height:314px; padding:16px 26px 16px; display:flex; flex-direction:column; gap:6px; }
+.ph .hd { display:flex; align-items:center; gap:18px; min-height:108px; }
+.ph .num { flex:none; width:100px; height:100px; border-radius:50%; background:var(--navy); color:var(--white); font:700 64px/100px "DM Sans",sans-serif; text-align:center; }
+.ph.live .num { background:var(--amber); color:var(--ink); }
+.ph h3 { font-size:48px; line-height:1.1; }
+.ph p { font-size:40px; line-height:1.3; }
+.ph .status { margin-top:auto; align-self:flex-start; }
+.arr { position:absolute; width:44px; height:44px; border-radius:50%; background:var(--green-deep); color:var(--white); display:grid; place-items:center; }
+.arr svg { width:30px; height:30px; }
+</style></head><body>
+<main class="panel">
+  <svg class="deco thread" viewBox="0 0 2426 1080" aria-hidden="true">
+    <g fill="none" stroke="#007832" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14">
+      <path d="M735 247 H775"/><path d="M1470 247 H1510"/><path d="M735 603 H775"/><path d="M1470 603 H1510"/>
+      <path d="M1857 404 V425 H387 V424"/>
+    </g>
+  </svg>
+  <article class="card ph done" style="left:40px;top:90px" data-layer="1" data-id="fase-1-identificacion"><div class="hd"><span class="num" data-min="64">1</span><h3>Identificación del problema</h3></div><p>Levantamiento y línea base</p><span class="status done" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:task-alt}}</svg>Ejecutada</span></article>
+  <article class="card ph done" style="left:775px;top:90px" data-layer="2" data-id="fase-2-objetivos"><div class="hd"><span class="num" data-min="64">2</span><h3>Definición de objetivos</h3></div><p>Requisitos, casos de uso e historias trazables</p><span class="status done" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:task-alt}}</svg>Ejecutada</span></article>
+  <article class="card ph done" style="left:1510px;top:90px" data-layer="3" data-id="fase-3-diseno"><div class="hd"><span class="num" data-min="64">3</span><h3>Diseño y desarrollo</h3></div><p>Arquitectura, ADR, UX, módulos e IA Local</p><span class="status done" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:task-alt}}</svg>Ejecutada</span></article>
+  <article class="card ph done" style="left:40px;top:446px" data-layer="4" data-id="fase-4-demostracion"><div class="hd"><span class="num" data-min="64">4</span><h3>Demostración</h3></div><p>Entrega del sistema al área; piloto con 1–2 fichas</p><span class="status done" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:task-alt}}</svg>Ejecutada</span></article>
+  <article class="card ph live" style="left:775px;top:446px" data-layer="5" data-id="fase-5-evaluacion"><div class="hd"><span class="num" data-min="64">5</span><h3>Evaluación</h3></div><p>SUS y comparación pre/post</p><span class="status live" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:hourglass}}</svg>En curso</span></article>
+  <article class="card ph live" style="left:1510px;top:446px" data-layer="6" data-id="fase-6-comunicacion"><div class="hd"><span class="num" data-min="64">6</span><h3>Comunicación</h3></div><p>Ponencia, artículo y apropiación social</p><span class="status live" data-min="30"><svg viewBox="0 -960 960 960" fill="currentColor">{{p:hourglass}}</svg>En curso</span></article>
+  <span class="arr" style="left:733px;top:225px" data-layer="2" data-id="flecha-1-2">{{i:arrow-forward}}</span>
+  <span class="arr" style="left:1468px;top:225px" data-layer="3" data-id="flecha-2-3">{{i:arrow-forward}}</span>
+  <span class="arr" style="left:365px;top:424px" data-layer="4" data-id="flecha-3-4">{{i:arrow-forward}}</span>
+  <span class="arr" style="left:733px;top:581px" data-layer="5" data-id="flecha-4-5">{{i:arrow-forward}}</span>
+  <span class="arr" style="left:1468px;top:581px" data-layer="6" data-id="flecha-5-6">{{i:arrow-forward}}</span>
+</main></body></html>

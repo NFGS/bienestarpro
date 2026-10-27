@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P15 Conclusiones</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Conclusiones (3 numeradas) + Limitaciones + línea de 5 próximos pasos.
+   Los 5 hitos reparten el ancho de forma desigual: los de texto corto (1, 3, 5) son estrechos y los de texto largo (2, 4) anchos,
+   para que ningún texto alcance la caja del vecino. */
+.cons { position:absolute; left:40px; top:12px; width:1560px; height:600px; display:grid; grid-template-rows:repeat(3,1fr); gap:20px; list-style:none; }
+.cc { display:flex; align-items:center; gap:30px; padding:14px 32px 14px 24px; }
+.cc .num { flex:none; width:104px; height:104px; border-radius:50%; background:var(--green-deep); color:var(--white); font:700 64px/104px "DM Sans",sans-serif; text-align:center; }
+.cc p { font-size:44px; line-height:1.3; font-weight:500; }
+.lim { position:absolute; left:1630px; top:12px; width:756px; height:600px; padding:30px 40px; display:flex; flex-direction:column; gap:22px; }
+.lim .hd { display:flex; align-items:center; gap:22px; }
+.lim .ic { --s:88px; }
+.lim h3 { font-size:54px; color:var(--white); }
+.lim p { font-size:58px; line-height:1.3; font-weight:600; }
+.nxt { position:absolute; left:40px; top:636px; display:flex; align-items:center; gap:20px; }
+.nxt .ic { --s:76px; }
+.nxt h3 { font-size:54px; }
+.steps { position:absolute; left:40px; top:740px; width:2346px; display:grid; grid-template-columns:330px 480px 300px 860px 280px; gap:24px; list-style:none; }
+.steps .wire { position:absolute; left:50px; top:44px; width:2246px; height:8px; }
+.hito { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+.hito .ic { --s:96px; box-shadow:0 0 0 8px var(--white); }
+.hito p { font-size:40px; line-height:1.3; font-weight:600; padding-right:28px; }   /* aire visible entre el texto de un hito y la caja del vecino (28 px + 24 de gap) */
+</style></head><body>
+<main class="panel">
+  <ol class="cons">
+    <li class="card cc" data-layer="1" data-id="conclusion-1"><span class="num" data-min="64">1</span><p>La plataforma reemplaza hojas de cálculo y formularios en papel por un sistema único, con trazabilidad.</p></li>
+    <li class="card cc" data-layer="2" data-id="conclusion-2"><span class="num" data-min="64">2</span><p>La IA Local permite consultar el conocimiento del área con citas, sin sacar datos del equipo.</p></li>
+    <li class="card cc" data-layer="3" data-id="conclusion-3"><span class="num" data-min="64">3</span><p>La Ciencia de Diseño permitió llevar un problema real hasta una plataforma en desarrollo, lista para su piloto.</p></li>
+  </ol>
+  <section class="card navy lim" data-layer="4" data-id="limitaciones">
+    <div class="hd"><span class="ic on-dark">{{i:warning}}</span><h3>Limitaciones</h3></div>
+    <p>Caso único · 1–2 fichas · sin grupo de control · resultados descriptivos</p>
+  </section>
+  <div class="nxt" data-layer="5" data-id="proximos-pasos"><span class="ic solid">{{i:flag}}</span><h3>Próximos pasos</h3></div>
+  <ol class="steps">
+    <svg class="wire deco" viewBox="0 0 2246 8" aria-hidden="true"><line x1="4" y1="4" x2="2242" y2="4" stroke="#007832" stroke-opacity=".5" stroke-width="6" stroke-dasharray="1 14" stroke-linecap="round"/></svg>
+    <li class="hito" data-layer="6" data-id="hito-1-sus"><span class="ic solid">{{i:hourglass}}</span><p class="cap">Completar SUS y pre/post</p></li>
+    <li class="hito" data-layer="7" data-id="hito-2-base"><span class="ic solid">{{i:menu-book}}</span><p>Ampliar la base de conocimiento de la IA</p></li>
+    <li class="hito" data-layer="8" data-id="hito-3-capacitar"><span class="ic solid">{{i:school}}</span><p class="cap">Capacitar al personal</p></li>
+    <li class="hito" data-layer="9" data-id="hito-4-mejora"><span class="ic solid">{{i:autorenew}}</span><p>Mejora continua según los requerimientos y necesidades de funcionarios, instructores y aprendices</p></li>
+    <li class="hito" data-layer="10" data-id="hito-5-replicar"><span class="ic solid">{{i:hub}}</span><p class="cap">Replicar en otros centros</p></li>
+  </ol>
+</main></body></html>

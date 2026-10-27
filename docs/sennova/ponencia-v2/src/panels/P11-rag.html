@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>P11 IA Local por dentro (RAG)</title>
+<link rel="stylesheet" href="{{css}}">
+<style>
+/* Panel transparente (la diapositiva aporta el fondo claro con onda). Tarjetas claras estándar, acento verde. Alto completo (12 → 1068 px).
+   Los rótulos de los pasos son frases cortas de 1–2 líneas: se alinean a la izquierda (p.cap); justificarlos abriría espacios enormes. */
+.shell { position:absolute; left:40px; top:12px; width:2346px; height:814px; border-radius:36px; background:rgba(57,169,0,.05); border:3px dashed rgba(0,120,50,.55); }
+.pipe { position:absolute; left:72px; width:2282px; height:296px; display:grid; grid-template-columns:1fr 44px 1fr 44px 1fr; align-items:stretch; list-style:none; }
+.p1 { top:44px; } .p2 { top:364px; }
+.st { padding:24px 28px; display:flex; flex-direction:column; gap:10px; }
+.st .top { display:flex; justify-content:space-between; align-items:center; height:104px; }
+.st .ic { --s:104px; }
+.st .n { font:700 72px/1 "DM Sans",sans-serif; color:var(--green-deep); }
+.st p { margin-top:auto; font-size:44px; line-height:1.3; font-weight:500; }
+.ar { display:grid; place-items:center; }
+.ar span, .elbowar { width:44px; height:44px; border-radius:50%; background:var(--green-deep); color:var(--white); display:grid; place-items:center; }
+.ar span { margin:0 -2px; }
+.ar svg, .elbowar svg { width:30px; height:30px; }
+.elbow { left:0; top:0; width:2426px; height:1080px; }
+.elbowar { position:absolute; left:416px; top:342px; }
+.elbowar svg { transform:rotate(90deg); }
+.local { position:absolute; left:72px; top:684px; width:2282px; height:98px; display:flex; align-items:center; gap:24px; padding:0 30px; border-radius:999px; background:rgba(57,169,0,.16); border:2px solid rgba(0,120,50,.35); font:700 46px/1.1 "DM Sans",sans-serif; color:var(--ink); }
+.local .ic { --s:68px; }
+.prin { position:absolute; left:40px; top:858px; width:2346px; height:120px; display:grid; grid-template-columns:repeat(4,1fr); gap:24px; list-style:none; }
+.prin .chip { height:120px; font-size:40px; padding:10px 24px 10px 14px; line-height:1.15; }
+.prin .chip .ic { --s:88px; }
+.cita { position:absolute; left:40px; top:1002px; height:56px; display:flex; align-items:center; gap:16px; font-size:40px; font-weight:600; line-height:1.3; }
+.cita svg { width:44px; height:44px; color:var(--green-deep); }
+</style></head><body>
+<main class="panel">
+  <div class="shell" data-layer="1" data-id="marco-local" aria-hidden="true"></div>
+  <svg class="deco elbow" viewBox="0 0 2426 1080" aria-hidden="true" data-layer="5" data-id="hilo-3-4"><path d="M1988 340 V352 H438 V364" fill="none" stroke="#007832" stroke-opacity=".7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14"/></svg>
+  <ol class="pipe p1">
+    <li class="card st" data-layer="2" data-id="paso-1-doc"><div class="top"><span class="ic solid">{{i:description}}</span><span class="n" data-min="64">1</span></div><p class="cap">Documentos del área</p></li>
+    <li class="ar" aria-hidden="true" data-layer="3" data-id="flecha-1-2"><span>{{i:arrow-forward}}</span></li>
+    <li class="card st" data-layer="3" data-id="paso-2-fragmentos"><div class="top"><span class="ic solid">{{i:view-agenda}}</span><span class="n" data-min="64">2</span></div><p class="cap">Fragmentos y embeddings locales</p></li>
+    <li class="ar" aria-hidden="true" data-layer="4" data-id="flecha-2-3"><span>{{i:arrow-forward}}</span></li>
+    <li class="card st" data-layer="4" data-id="paso-3-indice"><div class="top"><span class="ic solid">{{i:database}}</span><span class="n" data-min="64">3</span></div><p class="cap">Índice en pgvector</p></li>
+  </ol>
+  <ol class="pipe p2">
+    <li class="card st" data-layer="5" data-id="paso-4-pregunta"><div class="top"><span class="ic solid">{{i:chat}}</span><span class="n" data-min="64">4</span></div><p class="cap">Pregunta de la persona</p></li>
+    <li class="ar" aria-hidden="true" data-layer="6" data-id="flecha-4-5"><span>{{i:arrow-forward}}</span></li>
+    <li class="card st" data-layer="6" data-id="paso-5-recuperacion"><div class="top"><span class="ic solid">{{i:manage-search}}</span><span class="n" data-min="64">5</span></div><p class="cap">Recuperación de los fragmentos más relevantes</p></li>
+    <li class="ar" aria-hidden="true" data-layer="7" data-id="flecha-5-6"><span>{{i:arrow-forward}}</span></li>
+    <li class="card st" data-layer="7" data-id="paso-6-modelo"><div class="top"><span class="ic solid">{{i:ai-local}}</span><span class="n" data-min="64">6</span></div><p class="cap">Modelo local (Ollama) redacta con citas</p></li>
+  </ol>
+  <span class="elbowar" aria-hidden="true" data-layer="5" data-id="flecha-3-4">{{i:arrow-forward}}</span>
+  <div class="local" data-layer="8" data-id="franja-local"><span class="ic solid">{{i:dns}}</span><span class="tx">Todo ocurre dentro de la infraestructura del área</span></div>
+  <ul class="prin">
+    <li class="chip" data-layer="9" data-id="principio-cita"><span class="ic solid">{{i:format-quote}}</span><span class="tx">Cita su fuente</span></li>
+    <li class="chip" data-layer="9" data-id="principio-persona"><span class="ic solid">{{i:person-check}}</span><span class="tx">Una persona revisa</span></li>
+    <li class="chip" data-layer="9" data-id="principio-datos"><span class="ic solid">{{i:person-off}}</span><span class="tx">Sin datos personales en el índice</span></li>
+    <li class="chip" data-layer="9" data-id="principio-ia"><span class="ic solid">{{i:robot}}</span><span class="tx">Se declara que es IA</span></li>
+  </ul>
+  <p class="cita" data-layer="10" data-id="cita-rag"><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">{{p:menu-book}}</svg><span class="tx">RAG: Lewis et al. (2020)</span></p>
+</main></body></html>
