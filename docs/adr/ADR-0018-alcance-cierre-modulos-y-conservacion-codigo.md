@@ -65,4 +65,13 @@ Si en el futuro se decide retirar también el software de los módulos fuera de 
 | Coordinación del área de Bienestar al Aprendiz (Centro de Comercio y Turismo) | — | Participó en la reunión de alcance (2026-10-27) | 2026-10-27 |
 | Líder del Semillero de investigación E-QUID | — | **Pendiente de firma** en la presentación del encuentro | — |
 
-La firma del líder del semillero queda registrada en la presentación del encuentro; al firmarla, el estado de este ADR pasa de «Aceptada (pendiente de firma)» a «Aceptada y firmada», y se actualiza la fila correspondiente de este bloque y el índice `docs/adr/README.md`.
+La firma del líder del semillero queda registrada en la presentación del encuentro. Para dejar constancia
+en la documentación, una vez firmada se ejecuta:
+
+```bash
+python3 docs/adr/firmar_adr_0018.py --nombre "Nombre completo" --fecha AAAA-MM-DD
+```
+
+El script cambia el estado de este ADR a «Aceptada y firmada», rellena la fila anterior, actualiza la fila
+y la bitácora del índice `docs/adr/README.md` y comprueba que no quede ninguna referencia a la firma
+pendiente. No firma en nombre de nadie: exige el nombre explícito de quien firma.
