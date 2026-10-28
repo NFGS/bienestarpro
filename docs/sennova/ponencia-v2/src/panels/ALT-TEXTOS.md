@@ -6,7 +6,7 @@ Para el ensamblador: copiar **Texto alternativo** al campo `descr` de la imagen 
 
 **Texto alternativo**
 
-Panel de objetivos. Arriba, una banda azul oscuro a todo el ancho con el objetivo general y una ilustración de cinco nodos (documento, chat, calendario, contacto de emergencia y campana) que convergen en un nodo verde central. Debajo, un bloque verde con los cinco objetivos específicos: dos tarjetas arriba (diagnóstico; diseño y desarrollo) y tres abajo (IA Local, validación y piloto), cada una con ícono en círculo y número. Al pie, cuatro resultados esperados unidos por un hilo punteado.
+Panel de objetivos. Arriba, una banda azul oscuro a todo el ancho con el objetivo general y una ilustración de cinco nodos (documento, chat, calendario, contacto de emergencia y campana) que convergen en un nodo verde central. Debajo, un bloque verde con los cuatro objetivos específicos en rejilla de dos por dos: arriba, diagnóstico y diseño; abajo, IA Local y piloto, cada uno con ícono en círculo y número. Al pie, cuatro resultados esperados unidos por un hilo punteado.
 
 **Texto íntegro del panel (orden de lectura)**
 
@@ -14,9 +14,8 @@ Panel de objetivos. Arriba, una banda azul oscuro a todo el ancho con el objetiv
 - Desarrollar una plataforma web progresiva y multicanal que centralice la gestión del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, incorporando una aplicación de IA Local que permita la consulta y conocimiento institucional.
 - Objetivos específicos
 - Diagnosticar el proceso actual con entrevistas, observación y una línea base de indicadores.
-- Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.
+- Diseñar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.
 - Integrar una aplicación de IA Local basada en RAG, con datos que no salen del equipo.
-- Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.
 - Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.
 - Información centralizada
 - Avisos oportunos

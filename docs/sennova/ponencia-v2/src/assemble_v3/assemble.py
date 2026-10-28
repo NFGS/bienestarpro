@@ -26,6 +26,10 @@ Cambios (los 13 de la líder):
      «Técnico» → «Tecnológico».
  13. Conclusiones parciales: sin «Registrar el software (DNDA)»; entra «Mejora continua».
 
+Ajuste posterior del autor (2026-10-27), tras el cambio 6:
+  · Objetivo específico 2: «Diseñar la arquitectura…» (sin «y desarrollar»).
+  · Fuera el objetivo de validación (SUS y pre/post): quedan 4 específicos en rejilla 2×2.
+
 Salidas (raíz del repo):
     Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx
     Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3) (sin animaciones).pptx
@@ -70,7 +74,7 @@ VIDEO_SLIDE = {1: "V1-hero-portada", 2: "V2-caos-a-sistema", 9: "V3-arquitectura
                11: "V4-ia-local-demo", 14: "V5-cifras", 18: "V6-cierre"}
 # grupo de animación (un clic por grupo) por panel
 PANEL_GROUPS = {
-    "P4": [["obj-general"], ["obj-especificos", "esp-1", "esp-2", "esp-3", "esp-4", "esp-5"],
+    "P4": [["obj-general"], ["obj-especificos", "esp-1", "esp-2", "esp-3", "esp-4"],
            ["chip-centralizada", "chip-avisos", "chip-conocimiento", "chip-datos"]],
     "P5": [["tecnica"], ["social"], ["institucional"], ["investigativa"], ["economica"]],
     "P6": [["dsr"], ["requisitos"], ["usabilidad"], ["pwa"], ["recordatorios"], ["ia-rag"], ["legal"]],

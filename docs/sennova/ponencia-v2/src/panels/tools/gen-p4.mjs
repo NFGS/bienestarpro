@@ -1,7 +1,7 @@
-// Genera P4-objetivos.html. Para añadir el 5.º objetivo específico (decisión pendiente del autor) basta con agregar
-// un elemento más al arreglo ESPECIFICOS: la rejilla pasa sola de 2×2 (4) a 3 + 2 (5).
+// Genera P4-objetivos.html. Para volver a 5 objetivos específicos basta con agregar un elemento más al arreglo
+// ESPECIFICOS: la rejilla pasa sola de 2×2 (4) a 5+7 arriba y 4+4+4 abajo (5).
 // Uso: node tools/gen-p4.mjs            -> escribe ../P4-objetivos.html
-//      node tools/gen-p4.mjs --con5   -> escribe ../_P4-prueba-5.html (5 tarjetas, solo para revisar la rejilla; no se compila)
+//      node tools/gen-p4.mjs --con4   -> escribe ../_P4-prueba-4.html (solo para revisar la rejilla; no se compila)
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,15 +12,14 @@ const GENERAL = 'Desarrollar una plataforma web progresiva y multicanal que cent
 
 const ESPECIFICOS = [
   { icon: 'troubleshoot', text: 'Diagnosticar el proceso actual con entrevistas, observación y una línea base de indicadores.' },
-  { icon: 'design', text: 'Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.' },
+  { icon: 'design', text: 'Diseñar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.' },
   { icon: 'ai-local', text: 'Integrar una aplicación de IA Local basada en RAG, con datos que no salen del equipo.' },
-  { icon: 'fact-check', text: 'Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.' },
 ];
-// El 5.º objetivo es el del piloto: el autor pidió «solo 5 objetivos específicos», unificar 2 y 3 y eliminar el 6
-// («Entregar el sistema…»). Unificar 2+3 y borrar el 6 deja 4, así que el quinto es el piloto, coherente con el resto
-// de sus cambios (la plataforma sigue en desarrollo y el piloto de 1–2 fichas aún no ha empezado).
-//   node tools/gen-p4.mjs          -> ../P4-objetivos.html con 5 objetivos (3+3 arriba, 2+2+2 abajo)   [compilado]
-//   node tools/gen-p4.mjs --con4   -> ../_P4-prueba-4.html con 4 objetivos (2x2)   [solo revisión; no se compila]
+// El 4.º objetivo es el del piloto. El autor pidió (2026-10-27) quitar «y desarrollar» del objetivo 2 («Diseñar la
+// arquitectura…») y eliminar el objetivo de validación («Validar con el área: pruebas de usabilidad (SUS)…»), así que
+// quedan 4 objetivos en rejilla 2×2 y el panel baja de 8 a 7 capas de animación.
+//   node tools/gen-p4.mjs          -> ../P4-objetivos.html con 4 objetivos (2x2)   [compilado]
+//   node tools/gen-p4.mjs --con4   -> ../_P4-prueba-4.html con la misma rejilla   [solo revisión; no se compila]
 ESPECIFICOS.push({ icon: 'science', text: 'Aplicar la solución en el piloto de 1\u20132 fichas con la información representativa entregada por el área.' });
 
 const CHIPS = [['hub', 'Información centralizada', 'centralizada'], ['notifications', 'Avisos oportunos', 'avisos'], ['menu-book', 'Conocimiento accesible', 'conocimiento'], ['shield-lock', 'Datos protegidos', 'datos']];
@@ -102,6 +101,6 @@ ${chips}
   </div>
 </main></body></html>
 `;
-const out = process.argv.includes('--con4') ? '_P4-prueba-4.html' : 'P4-objetivos.html';   // la variante de 5 NUNCA sobrescribe el panel
+const out = process.argv.includes('--con4') ? '_P4-prueba-4.html' : 'P4-objetivos.html';   // la variante de prueba nunca sobrescribe el panel
 fs.writeFileSync(path.join(here, '..', out), html);
 console.log(`escrito ${out} con ${N} objetivos específicos`);

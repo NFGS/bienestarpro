@@ -11,9 +11,8 @@ PANEL_TEXT = {
 Desarrollar una plataforma web progresiva y multicanal que centralice la gestión del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, incorporando una aplicación de IA Local que permita la consulta y conocimiento institucional.
 Objetivos específicos
 Diagnosticar el proceso actual con entrevistas, observación y una línea base de indicadores.
-Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.
+Diseñar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.
 Integrar una aplicación de IA Local basada en RAG, con datos que no salen del equipo.
-Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.
 Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.
 Información centralizada
 Avisos oportunos
@@ -171,7 +170,7 @@ NOTES: dict[int, str] = {
     1: """[0:30] Saludo y presentación. Presentarse como estudiante del Tecnólogo en Análisis y Desarrollo de Software (ADSO) y del Semillero E-QUID. Anunciar el título: «BienestarPro: plataforma web progresiva y multicanal para la gestión del área de Bienestar al Aprendiz, con aplicación de IA Local». Mensaje: el sistema está en desarrollo; el piloto en 1–2 fichas es el siguiente paso.""",
     2: """[0:45] Contexto: el área acompaña a una población numerosa de aprendices con noticias, encuestas, reuniones y contactos de emergencia. Antes se operaba con hojas de cálculo, formularios en papel y mensajería dispersa: información fragmentada y avisos tardíos. El proyecto centraliza esa operación e incorpora IA Local para consultar el conocimiento del área sin sacar datos del equipo. Cerrar con la frase de énfasis.""",
     3: """[0:45] Recorrer los cuatro cuellos de botella: información dispersa, avisos tardíos, gestión manual y conocimiento sin organizar. Subrayar el condicionante de la baja alfabetización digital. Cerrar leyendo la pregunta de investigación tal como aparece en la lámina.""",
-    4: """[0:45] Leer el objetivo general. Los cinco objetivos específicos son: diagnóstico, diseño y desarrollo, IA Local, validación y aplicación en el piloto. No leerlos uno por uno: son las fases del cronograma.""",
+    4: """[0:45] Leer el objetivo general. Los cuatro objetivos específicos son: diagnóstico, diseño, IA Local y aplicación en el piloto. No leerlos uno por uno: son las fases del cronograma.""",
     5: """[0:45] Cinco justificaciones: técnica, social, institucional, investigativa y económica. En la técnica, detenerse en el aislamiento de datos por centro (RLS) como condición para replicar a otros centros. En la económica, decir «costo directo mínimo».""",
     6: """[1:00] Siete ejes; cada uno se conecta con una decisión real del sistema. En el marco legal, destacar el Acuerdo 9 de 2024 (Reglamento del Aprendiz: beneficios del plan nacional integral de bienestar al aprendiz), la Ley 1581 y el CONPES 4144 de 2025 sobre IA.""",
     7: """[1:00] Metodología: investigación aplicada, método inductivo y enfoque mixto, con variables cuantitativas y cualitativas. Las técnicas de recolección tienen tres pasos: levantamiento de la información de acuerdo con los requerimientos, caracterización de la información y técnicas de análisis. La muestra es la información representativa entregada por el área para 1–2 fichas del piloto.""",
