@@ -317,13 +317,18 @@ El detector anti-patrones (plugin local de impeccable, ejecutado automáticament
 
 **Objetivo:** validar los tres flujos críticos antes de la implementación.
 
-> **Alcance:** esta sesión de validación se ejecutó sobre los flujos A, B y C aquí documentados, que
-> corresponden a módulos hoy fuera del alcance (ADR-0018). Sus resultados son evidencia de usabilidad
-> de la Fase 3 y se conservan; la validación de los flujos vigentes (§12) queda pendiente.
-**Umbrales (RNF-01):** 80 % o más de las tareas clave completadas **sin ayuda**; SUS ≥ 70.
-**Participantes:** 3 a 5 aprendices (flujo A; muestra mínima de usabilidad) y, como los flujos B y C no pueden ejecutarse con rol de aprendiz, 1 auxiliar de Bienestar (flujo B) y 1 persona de la cafetería (flujo C). Si aparecen hallazgos críticos, repetir con 3 participantes más.
+**Guion vigente (flujos del alcance vigente, A′/B′/C′):** es el que se ejecuta en la sesión de
+validación del piloto. El guion de la Fase 3 (flujos A, B y C) se conserva al final de esta sección
+como evidencia de lo ya hecho, y su formato de campo es el mismo.
 
-**Materiales:** prototipo abierto en un celular (flujos A y B) y en celular y computador (flujo C); guion del moderador; formato de observación y hoja resumen (`04-instrumento-validacion.md`); cuestionario SUS.
+**Umbrales (RNF-01):** 80 % o más de las tareas clave completadas **sin ayuda**; SUS ≥ 70.
+**Participantes:** 3 a 5 personas con rol de Instructor (flujo A′; muestra mínima de usabilidad) y 3 a 5
+personas del área de Bienestar al Aprendiz (flujos B′ y C′). Si aparecen hallazgos críticos, repetir con
+3 participantes más.
+
+**Materiales:** prototipo del alcance vigente `docs/03-ux/prototipo-v2/index.html` abierto en el
+dispositivo de la sesión (A′ en celular o computador; B′ y C′ en computador); guion del moderador;
+formato de observación y hoja resumen (`04-instrumento-validacion.md` v0.2); cuestionario SUS.
 
 **Procedimiento por sesión (20 a 30 minutos):**
 1. Consentimiento verbal: la sesión es para mejorar la interfaz; se registran solo observaciones anónimas (Ley 1581 de 2012; datos mínimos, sin identificación).
@@ -332,6 +337,25 @@ El detector anti-patrones (plugin local de impeccable, ejecutado automáticament
 4. Cierre: preguntas abiertas («¿Qué cambiarías?»).
 
 **Tareas por flujo:**
+
+| # | Tarea (consigna al participante) | Camino esperado | Se mide |
+|---|---|---|---|
+| A′-1 | «Muéstrame las fichas de los grupos que tienes asignados.» | A1 | Finalización sin ayuda; toques; tiempo |
+| A′-2 | «Necesito ver solo las de la jornada de la tarde. ¿Cómo lo haces?» | A1 → A2 → A1 | Uso de los filtros (jornada y programa) |
+| A′-3 | «No veo ninguna ficha. ¿Qué significa?» | A3 | Comprensión del estado «sin fichas asignadas» |
+| B′-1 | «Crea una plantilla de convocatoria que incluya el nombre del aprendiz y la jornada.» | B1 → B2 | Finalización sin ayuda; uso de las variables |
+| B′-2 | «Publica esa plantilla. ¿Qué impide publicarla y cómo lo corriges?» | B2 | Comprensión del error de variable no reconocida |
+| B′-3 | «Quiero dejar de recibir avisos por la noche, pero que me lleguen los críticos.» | B1 → B3 | Configuración del horario silencioso y de los canales |
+| B′-4 | «¿A quién le llegó el aviso de jornada y a quién no?» | B1 → B4 | Lectura de los acuses (4 estados) |
+| B′-5 | «Un envío falló. ¿Qué pasó y qué puedo hacer?» | B4 → B5 | Comprensión del motivo y del canal alternativo |
+| C′-1 | «¿Cuál es el procedimiento para reportar la ausencia de un aprendiz?» | C1 | Lectura de la respuesta y de las citas (señaladas, no solo el archivo) |
+| C′-2 | «Clasifica este mensaje por tema y tono.» | C2 | Finalización sin ayuda; lectura de la confianza |
+| C′-3 | «La clasificación no te parece correcta. Corrígela y deja constancia.» | C2 → C3 | Revisión humana y registro de la corrección |
+
+### Guion de la Fase 3 (flujos fuera del alcance) — evidencia histórica
+
+Se conserva tal como se ejecutó, con los flujos que hoy están fuera del alcance (ADR-0018). Sus
+resultados son evidencia de usabilidad de la Fase 3 y no se repiten.
 
 | # | Tarea (consigna al participante) | Camino esperado | Se mide |
 |---|---|---|---|
@@ -360,33 +384,53 @@ El detector anti-patrones (plugin local de impeccable, ejecutado automáticament
 9. Me sentí muy seguro usando el sistema.
 10. Necesitaría aprender muchas cosas antes de usar este sistema.
 
-**Criterios de éxito y plan si no se cumplen:** 80 % de tareas sin ayuda (global y por flujo), SUS ≥ 70, y cero confusiones no recuperadas en los estados críticos (plazo vencido, sin conexión, rechazo con motivo). Si no se cumple: iterar el prototipo (microcopy, jerarquía, tamaños de objetivo), corregir y repetir solo las tareas fallidas con 3 participantes nuevos; registrar hallazgos y versión en este documento.
+**Criterios de éxito y plan si no se cumplen:** 80 % de tareas sin ayuda (global y por flujo), SUS ≥ 70, y cero confusiones no recuperadas en los estados críticos (variable no reconocida en una plantilla, aviso crítico en horario silencioso, envío fallido sin canal alternativo, clasificación ambigua). Si no se cumple: iterar el prototipo (microcopy, jerarquía, tamaños de objetivo), corregir y repetir solo las tareas fallidas con 3 participantes nuevos; registrar hallazgos y versión en este documento.
 
 ## 10. Evidencias
 
-- **Capturas de pantalla:** generadas el 2026-10-13 con Playwright (Chromium headless) en `docs/03-ux/evidencias/`: 13 capturas de viewport real (390x844, `pantalla-<id>.png`) y 13 de página completa (`pantalla-<id>-completa.png`, para revisar todo el contenido; en estas últimas la barra fija inferior puede aparecer a mitad de imagen, artefacto conocido de la captura de página completa). Queda pendiente para la Fase 4 la auditoría axe/Lighthouse sobre la implementación real.
-- **Verificación de contraste:** ejecutada por script (sección 8.1): 28/28 pares cumplen.
+- **Capturas de pantalla de los flujos de la Fase 3:** generadas el 2026-10-13 con Playwright (Chromium headless) en `docs/03-ux/evidencias/`: 13 capturas de viewport real (390x844, `pantalla-<id>.png`) y 13 de página completa (`pantalla-<id>-completa.png`, para revisar todo el contenido; en estas últimas la barra fija inferior puede aparecer a mitad de imagen, artefacto conocido de la captura de página completa).
+- **Capturas de pantalla de los flujos vigentes:** generadas el 2026-10-28 con Chromium headless en `docs/03-ux/evidencias/prototipo-v2/`: 11 capturas de escritorio (1280 px) y 1 de móvil (420 px) que evidencia el reflujo de la tabla de acuses a tarjetas. Queda pendiente para la Fase 4 la auditoría axe/Lighthouse sobre la implementación real.
+- **Verificación de contraste:** ejecutada por script (sección 8.1): 28/28 pares cumplen. Para los flujos vigentes, el verificador permanente `docs/03-ux/prototipo-v2/verificar_contraste.py` recalcula los 28 pares sobre los tokens del prototipo, comprueba que todo estado de color usado en el markup está cubierto por un par medido, y valida el reflujo (WCAG 1.4.10) y la construcción accesible: **28/28 pares cumplen, 0 problemas**.
 - **Detector anti-patrones:** ejecutado por el hook local de impeccable tras cada edición; hallazgos y excepciones en 8.4.
 
 ## 11. Trazabilidad
 
 | Pantalla | CU | RF | HU | Verificación asociada |
 |---|---|---|---|---|
-| A1–A4 | CU-12 (incluye FA-1) | RF-15 | HU-13 | Tareas A-1 a A-3 del guion; contraste 8.1 |
-| B1–B5 | CU-14 (incluye FA-1 a FA-4) | RF-17, RF-18 | HU-15, HU-16 | Tareas B-1 a B-4; contraste 8.1 |
-| C1–C3 | CU-15 (incluye FA-1) | RF-19 | HU-17 | Tareas C-1 a C-3; contraste 8.1 |
+| A1–A4 (Fase 3, fuera de alcance) | CU-12 (incluye FA-1) | RF-15 | HU-13 | Tareas A-1 a A-3 del guion histórico; contraste 8.1 |
+| B1–B5 (Fase 3, fuera de alcance) | CU-14 (incluye FA-1 a FA-4) | RF-17, RF-18 | HU-15, HU-16 | Tareas B-1 a B-4; contraste 8.1 |
+| C1–C3 (Fase 3, fuera de alcance) | CU-15 (incluye FA-1) | RF-19 | HU-17 | Tareas C-1 a C-3; contraste 8.1 |
+| A′1–A′3 (vigente) | CU-08 | RF-10 | HU-08 | Tareas A′-1 a A′-3 del guion; contraste 8.1 y `verificar_contraste.py` |
+| B′1–B′5 (vigente) | CU-19, CU-20, CU-21 | RF-23, RF-24, RF-26 | HU-21, HU-22, HU-24 | Tareas B′-1 a B′-5; contraste 8.1 y `verificar_contraste.py` |
+| C′1–C′3 (vigente) | CU-37, CU-38 | RF-43, RF-44 | HU-40, HU-41 | Tareas C′-1 a C′-3; contraste 8.1 y `verificar_contraste.py` |
 | Transversal | — | RNF-01, RNF-02, RNF-04, RNF-05, RNF-12 | — | Gate del guion (RNF-01); verificación 8.1–8.3 (RNF-04); estados sin conexión (RNF-02) |
 
-## 12. Flujos críticos del alcance vigente (pendiente de prototipado)
+## 12. Flujos críticos del alcance vigente
 
 Tras el ajuste de alcance (ADR-0018), los flujos a validar en el piloto son los que se derivan de
-los casos de uso vigentes de `02-casos-de-uso.md` v0.2:
+los casos de uso vigentes de `02-casos-de-uso.md` v0.2. Los roles y las historias son los de la
+fuente, no una atribución provisional:
 
 | Flujo | Rol · dispositivo | CU | RF | HU | Propósito | Estado |
 |---|---|---|---|---|---|---|
-| A′ | Aprendiz · móvil | CU-08, CU-24 | RF-10, RF-29 | HU-08, HU-27 | Consultar el directorio de su ficha y los contactos de emergencia del centro | Pendiente de prototipado |
-| B′ | Coordinación de Bienestar · escritorio | CU-19, CU-20, CU-21 | RF-23, RF-24, RF-26 | HU-21, HU-22, HU-24 | Configurar plantillas y preferencias de notificación y consultar los acuses de entrega | Pendiente de prototipado |
-| C′ | Responsable de la IA Local · escritorio | CU-37, CU-38 | RF-43, RF-44 | HU-40, HU-41 | Consultar la normativa del área con respuesta citada y clasificar un mensaje por tema y tono | Pendiente de prototipado |
+| A′ | Instructor · escritorio y móvil | CU-08 | RF-10 | HU-08 | Consultar el directorio de fichas con filtros por jornada y programa | Prototipado |
+| B′ | Coordinación de Bienestar · escritorio | CU-19, CU-20, CU-21 | RF-23, RF-24, RF-26 | HU-21, HU-22, HU-24 | Gestionar plantillas de mensajes, configurar preferencias de notificación y consultar los acuses de entrega | Prototipado |
+| C′ | Coordinación de Bienestar · escritorio | CU-37, CU-38 | RF-43, RF-44 | HU-40, HU-41 | Consultar la normativa del área con respuesta citada y clasificar un mensaje por tema y tono | Prototipado |
+
+**Corrección de la v0.2 (roles y casos de uso):** la tabla de esta versión atribúa el flujo A′ al
+Aprendiz e incluye CU-24 (contactos de emergencia, actor Coordinación de Bienestar), y atribuye el
+flujo C′ al «Responsable de la IA Local». Los roles correctos, según `02-casos-de-uso.md` v0.2 y
+`03-historias-usuario.md` v0.2, son: el directorio de fichas es del **Instructor** (HU-08); las
+plantillas, las preferencias, los acuses, la consulta a la IA Local y la clasificación de mensajes
+son de **Coordinación de Bienestar** (HU-21, HU-22, HU-24, HU-40, HU-41); y HU-22 tiene actor
+«usuario de la plataforma», que en el piloto se resuelve con las preferencias de cada persona del
+área. La consulta de contactos de emergencia (CU-24, RF-29, HU-27) queda **fuera de los tres flujos
+a validar** porque su criterio de aceptación es de acceso restringido y auditoría, no de usabilidad
+de tarea; se valida con pruebas de seguridad, no con participantes.
+
+**Prototipo:** `docs/03-ux/prototipo-v2/index.html` (autocontenido, sin CDN ni fuentes externas),
+con los mismos tokens de `02-design-system.md` v0.2. Los flujos A, B y C de la Fase 3 se conservan
+sin cambios en `docs/03-ux/prototipo/index.html` como evidencia de diseño ya validado.
 
 **Patrones heredables de la Fase 3 (ya validados y reutilizables tal cual):** tarjeta con insignia de
 estado, chip con icono y texto, hoja de confirmación con sombra y motivo obligatorio, banner neutro
@@ -394,7 +438,7 @@ persistente para el trabajo sin conexión, reflujo de tabla a tarjetas en móvil
 vigencia con fecha y hora, y navegación inferior en móvil / barra superior en escritorio.
 
 **Criterio de la sesión de validación de los flujos vigentes:** el mismo del §9 (80 % de las tareas
-clave sin ayuda, SUS ≥ 70, RNF-01), con aprendices para A′ y personal del área para B′ y C′.
+clave sin ayuda, SUS ≥ 70, RNF-01), con un instructor para A′ y personal del área para B′ y C′.
 
 ## Registro de cambios
 
@@ -403,3 +447,4 @@ clave sin ayuda, SUS ≥ 70, RNF-01), con aprendices para A′ y personal del á
 | 0.1 | 2026-10-12 | Creación del prototipo (12 pantallas + índice) y de este documento, con verificación de contraste por script (28/28) y revisión del detector anti-patrones (hallazgos corregidos; franja institucional como excepción justificada). |
 
 | 0.2 | 2026-10-27 | Alcance ajustado tras la reunión con el área (ADR-0018): los flujos A, B y C documentados aquí pertenecen a módulos fuera del alcance y se conservan como evidencia de la Fase 3; se añade §12 con los flujos críticos del alcance vigente, pendientes de prototipado. |
+| 0.3 | 2026-10-28 | Prototipado de los flujos del alcance vigente: `docs/03-ux/prototipo-v2/index.html` (12 pantallas), generado por `docs/03-ux/prototipo-v2/generar.py` y verificado por `docs/03-ux/prototipo-v2/verificar_contraste.py` (28/28 pares AA, reflujo WCAG 1.4.10 y construcción accesible, 0 problemas). Se corrigen los roles y casos de uso de la tabla de §12 (el directorio de fichas es del Instructor; la consulta a la IA Local y la clasificación de mensajes son de Coordinación; los contactos de emergencia quedan fuera por ser un caso de acceso restringido y auditoría). El §9 pasa a traer el guion de los flujos vigentes, conservando el guion de la Fase 3 como evidencia histórica, y el instrumento de validación (`04-instrumento-validacion.md` v0.2) se migra a A′/B′/C′. |

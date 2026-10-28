@@ -1,17 +1,20 @@
-# Instrumento de Validación del Prototipo — BienestarPro (v0.1)
+# Instrumento de Validación del Prototipo — BienestarPro (v0.2)
 
-**Estado:** Listo para campo — Fase 3 (UX). El guion completo (objetivo, umbrales, tareas, SUS y criterios de éxito) está en `03-wireframes-flujos-criticos.md` §9; este archivo es el **formato de campo** para registrar los resultados.
+**Estado:** Listo para campo — Fase 3 (UX), **para los flujos del alcance vigente** (A′ directorio de fichas, B′ notificaciones, C′ IA Local). El guion completo (objetivo, umbrales, tareas, SUS y criterios de éxito) está en `03-wireframes-flujos-criticos.md` §9; este archivo es el **formato de campo** para registrar los resultados.
 
-**Fecha:** 2026-10-13
+**Fecha:** 2026-10-13 (creación) · 2026-10-28 (v0.2, migrado a los flujos del alcance vigente)
 
-**Umbrales del gate (RNF-01):** 80 % o más de tareas clave sin ayuda (global y por flujo) · SUS ≥ 70 · cero confusiones no recuperadas en estados críticos (plazo vencido, sin conexión, rechazo con motivo).
+**Prototipo a probar:** `docs/03-ux/prototipo-v2/index.html` (autocontenido, sin conexión; se abre con doble clic). El prototipo de la Fase 3 sobre los flujos que quedaron fuera del alcance (`docs/03-ux/prototipo/index.html`) se conserva como evidencia de diseño, pero **no se usa en la sesión de validación**.
+
+**Umbrales del gate (RNF-01):** 80 % o más de tareas clave sin ayuda (global y por flujo) · SUS ≥ 70 · cero confusiones no recuperadas en estados críticos (variable no reconocida en una plantilla, aviso crítico en horario silencioso, envío fallido sin canal alternativo, clasificación ambigua).
 
 ---
 
 ## 1. Checklist de preparación (antes de cada sesión)
 
-- [ ] Prototipo abierto en celular (flujos A y B) y en celular y computador (flujo C).
-- [ ] Guion (`03-wireframes-flujos-criticos.md` §9) a la vista del facilitador.
+- [ ] Prototipo abierto en el dispositivo de la sesión (`docs/03-ux/prototipo-v2/index.html`): A′ en celular o computador, B′ y C′ en computador.
+- [ ] Verificar que la pantalla de inicio cargó y que los tres flujos están en el índice.
+- [ ] Guion (`03-wireframes-flujos-criticos.md` §9 y §12) a la vista del facilitador.
 - [ ] Este instrumento impreso: una ficha por participante + una hoja resumen por sesión.
 - [ ] Texto de consentimiento verbal a mano (sección 2).
 - [ ] Cronómetro (el reloj del celular sirve).
@@ -26,7 +29,7 @@
 ## 3. Ficha de observación por participante
 
 **Código:** P____ (solo el código; nunca el nombre)
-**Rol:** Aprendiz (flujo A) · Auxiliar de Bienestar (flujo B) · Coordinación de Bienestar (flujo C)
+**Rol:** Instructor (flujo A′) · Coordinación de Bienestar (flujos B′ y C′)
 **Jornada:** ____________ **Fecha:** ____/____/______ **Facilitador:** ____________
 **Dispositivo usado:** ____________
 
@@ -34,16 +37,17 @@
 
 | Tarea | ¿Completó sin ayuda? (S/N) | Tiempo (s) | Toques hasta la meta | Errores de navegación | Comentarios y verbalizaciones |
 |---|---|---|---|---|---|
-| A-1 Confirmar asistencia | | | | | |
-| A-2 Cancelar asistencia | | | | | |
-| A-3 Evento con plazo vencido | | | | | |
-| B-1 Registrar entrega con código | | | | | |
-| B-2 Aprendiz con entrega ya registrada | | | | | |
-| B-3 Entrega sin conexión | | | | | |
-| B-4 Entrega manual sin código | | | | | |
-| C-1 Leer cantidades del consolidado | | | | | |
-| C-2 Marcar preparación | | | | | |
-| C-3 Entender el aviso de actualización | | | | | |
+| A′-1 Ver el directorio de fichas asignadas | | | | | |
+| A′-2 Filtrar por jornada y programa | | | | | |
+| A′-3 Entender que no hay fichas asignadas | | | | | |
+| B′-1 Publicar una plantilla con variables | | | | | |
+| B′-2 Publicar una plantilla con una variable inexistente | | | | | |
+| B′-3 Activar canales y horario silencioso | | | | | |
+| B′-4 Revisar los acuses de entrega | | | | | |
+| B′-5 Actuar sobre un envío fallido | | | | | |
+| C′-1 Consultar la normativa y leer la cita | | | | | |
+| C′-2 Clasificar un mensaje por tema y tono | | | | | |
+| C′-3 Corregir una clasificación ambigua | | | | | |
 
 ### 3.2 Cuestionario SUS (respondido por el participante; 1 = totalmente en desacuerdo, 5 = totalmente de acuerdo)
 
@@ -74,23 +78,24 @@
 
 | Tarea | Participantes | Sin ayuda (n) | % sin ayuda | Tiempo medio (s) | Observaciones recurrentes |
 |---|---|---|---|---|---|
-| A-1 | | | | | |
-| A-2 | | | | | |
-| A-3 | | | | | |
-| B-1 | | | | | |
-| B-2 | | | | | |
-| B-3 | | | | | |
-| B-4 | | | | | |
-| C-1 | | | | | |
-| C-2 | | | | | |
-| C-3 | | | | | |
+| A′-1 | | | | | |
+| A′-2 | | | | | |
+| A′-3 | | | | | |
+| B′-1 | | | | | |
+| B′-2 | | | | | |
+| B′-3 | | | | | |
+| B′-4 | | | | | |
+| B′-5 | | | | | |
+| C′-1 | | | | | |
+| C′-2 | | | | | |
+| C′-3 | | | | | |
 
 ### 4.2 Resultados globales
 
 | Indicador | Meta | Resultado | ¿Cumple? |
 |---|---|---|---|
 | Tareas sin ayuda (global) | ≥ 80 % | | |
-| Tareas sin ayuda por flujo (A, B, C) | ≥ 80 % | | |
+| Tareas sin ayuda por flujo (A′, B′, C′) | ≥ 80 % | | |
 | SUS promedio (n = ____) | ≥ 70 | | |
 | Confusiones no recuperadas en estados críticos | 0 | | |
 
@@ -101,7 +106,7 @@
 
 | Sesión | Fecha | Lugar | Participantes (códigos) | Duración | Versión del prototipo |
 |---|---|---|---|---|---|
-| 1 | | | | | v0.1 |
+| 1 | | | | | prototipo-v2 v0.1 |
 | 2 | | | | | |
 | 3 | | | | | |
 
@@ -116,4 +121,5 @@
 
 | Versión | Fecha | Cambio |
 |---|---|---|
-| 0.1 | 2026-10-13 | Creación del formato de campo |
+| 0.1 | 2026-10-13 | Creación del formato de campo (flujos de la Fase 3) |
+| 0.2 | 2026-10-28 | Migración a los flujos del alcance vigente (ADR-0018): tareas, roles, estados críticos y versión del prototipo pasan a A′ (directorio de fichas, Instructor), B′ (notificaciones, Coordinación) y C′ (IA Local, Coordinación). El prototipo de la Fase 3 queda como evidencia y no se usa en la sesión. |

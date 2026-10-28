@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<!-- BienestarPro — Prototipo de los flujos críticos del alcance vigente (A′, B′, C′).
+     Tokens: docs/03-ux/02-design-system.md v0.2. Casos de uso: CU-08, CU-19, CU-20,
+     CU-21, CU-37, CU-38. Datos sintéticos de ejemplo. Archivo autocontenido: sin CDN,
+     sin fuentes externas. Generado por docs/03-ux/prototipo-v2/generar.py. -->
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Prototipo estático de baja-media fidelidad de los tres flujos críticos del alcance vigente de BienestarPro: directorio de fichas (Instructor), notificaciones (Coordinación) e IA Local (Coordinación).">
+<meta name="color-scheme" content="light">
+<title>BienestarPro — Prototipo de los flujos del alcance vigente</title>
+<style>
+
+/* ============ Tokens (docs/03-ux/02-design-system.md v0.1, bloque CSS 1:1) ============ */
+:root {
+  /* Color */
+  --color-primary: #2B7A00;
+  --color-primary-hover: #236300;
+  --color-primary-pressed: #1C4E00;
+  --color-on-primary: #FFFFFF;
+  --color-brand-green: #39A900;   /* solo gráficos */
+  --color-accent-orange: #FF7B00;  /* solo decorativo */
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F3F6F0;
+  --color-text-primary: #202A19;
+  --color-text-secondary: #55654B;
+  --color-text-disabled: #8A9683;
+  --color-border-input: #76856E;
+  --color-border-subtle: #D5DFCE;
+  --color-success: #157347;
+  --color-success-tint: #E5F3E8;
+  --color-warning: #8F5B00;
+  --color-warning-tint: #FDF3DC;
+  --color-error: #B3261E;
+  --color-error-tint: #FBECEA;
+  --color-info: #0F5CA8;
+  --color-info-tint: #E8F1FA;
+  --color-neutral-tint: #EDF1EB;
+  --color-focus-ring: #1C4E00;
+  --color-qr-ink: #000000;
+
+  /* Tipografía */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-display: 700 1.875rem/1.2 var(--font-sans);
+  --text-headline: 700 1.5rem/1.25 var(--font-sans);
+  --text-title: 600 1.25rem/1.3 var(--font-sans);
+  --text-body: 400 1.125rem/1.5 var(--font-sans);
+  --text-body-strong: 600 1.125rem/1.5 var(--font-sans);
+  --text-label: 600 1rem/1.45 var(--font-sans);
+  --text-small: 400 1rem/1.45 var(--font-sans);
+
+  /* Espaciado */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Radios */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Sombra y foco */
+  --shadow-1: 0 2px 6px rgba(32, 42, 25, 0.10);
+  --shadow-2: 0 8px 24px rgba(32, 42, 25, 0.16);
+  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #1C4E00;
+
+  /* Toque y movimiento */
+  --touch-min: 44px;
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* Nota de implementación: cada rol tipográfico se aplica con su token
+   --text-* del design system y se repite en font-size longhand con el mismo
+   valor, para que la jerarquía sea verificable de forma estática. Si un token
+   cambia en el design system, cambiar también el literal aquí (same commit). */
+
+/* ============ Base ============ */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: var(--text-body);
+  font-size: 1.125rem;
+  color: var(--color-text-primary);
+  background: var(--color-surface-alt);
+  min-height: 100vh;
+}
+h1, h2, h3, p, dl, dt, dd, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--color-primary); }
+svg { display: block; }
+::selection { background: var(--color-success-tint); color: var(--color-text-primary); }
+
+/* Iconos SVG en línea: trazo 2 px, extremos redondeados (design system, Componentes) */
+.ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ============ Sistema de pantallas (navegación por fragmentos, sin scripts) ============ */
+.screen { display: none; }
+.screen:target { display: block; }
+#inicio { display: block; }
+body:has(.screen:target) #inicio:not(:target) { display: none; }
+
+/* ============ Utilidades ============ */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+.section-title { font: var(--text-title); font-size: 1.25rem; }
+.actions { display: grid; gap: var(--space-3); }
+
+/* ============ Foco visible (doble anillo, design system: Elevación) ============ */
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* ============ Botones (design system: Botones) ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 12px 24px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  font: var(--text-body-strong);
+  font-size: 1.125rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.btn .ic { width: 24px; height: 24px; flex: none; }
+.btn--primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn--primary:hover { background: var(--color-primary-hover); }
+.btn--primary:active { background: var(--color-primary-pressed); }
+.btn--secondary { background: var(--color-surface); color: var(--color-primary); border-color: var(--color-primary); }
+.btn--secondary:hover { background: var(--color-surface-alt); }
+.btn--tertiary { background: var(--color-surface); color: var(--color-primary); border-color: transparent; padding: 12px 16px; }
+.btn--tertiary:hover { background: var(--color-surface-alt); }
+.btn--danger { background: var(--color-surface); color: var(--color-error); border-color: var(--color-error); }
+.btn--danger:hover { background: var(--color-error-tint); }
+.btn--block { display: flex; width: 100%; }
+
+/* ============ Chips de estado (design system: Chips; siempre icono y texto) ============ */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font: var(--text-label);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.chip .ic { width: 16px; height: 16px; flex: none; }
+.chip--success { background: var(--color-success-tint); color: var(--color-success); }
+.chip--warning { background: var(--color-warning-tint); color: var(--color-warning); }
+.chip--error { background: var(--color-error-tint); color: var(--color-error); }
+.chip--info { background: var(--color-info-tint); color: var(--color-info); }
+.chip--neutral { background: var(--color-neutral-tint); color: var(--color-text-secondary); }
+
+/* ============ Banners de estado (design system: Banners) ============ */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  min-height: 48px;
+  font: var(--text-body);
+  font-size: 1.125rem;
+}
+.banner > .ic { width: 24px; height: 24px; flex: none; margin-top: 3px; }
+.banner__body { display: grid; gap: var(--space-1); }
+.banner__lead { font: var(--text-body-strong); font-size: 1.125rem; }
+.banner__text { color: var(--color-text-primary); }
+.banner__body .btn { margin-top: var(--space-2); justify-self: start; }
+.banner--success { background: var(--color-success-tint); }
+.banner--success > .ic, .banner--success .banner__lead { color: var(--color-success); }
+.banner--warning { background: var(--color-warning-tint); }
+.banner--warning > .ic, .banner--warning .banner__lead { color: var(--color-warning); }
+.banner--error { background: var(--color-error-tint); }
+.banner--error > .ic, .banner--error .banner__lead { color: var(--color-error); }
+.banner--info { background: var(--color-info-tint); }
+.banner--info > .ic, .banner--info .banner__lead { color: var(--color-info); }
+.banner--neutral { background: var(--color-neutral-tint); }
+.banner--neutral > .ic, .banner--neutral .banner__lead { color: var(--color-text-primary); }
+
+/* ============ Tarjetas ============ */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+/* Tarjeta de evento (design system: Tarjeta de evento con insignia de estado) */
+.event-card { display: grid; gap: var(--space-3); }
+.event-card__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
+.event-card__title { font: var(--text-title); font-size: 1.25rem; }
+.event-card__meta { display: grid; gap: var(--space-2); }
+.event-card__status { font: var(--text-body); font-size: 1.125rem; }
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small);
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+.meta .ic { width: 20px; height: 20px; flex: none; }
+
+/* Encabezado de evento en pantallas de detalle */
+.event-head { display: grid; gap: var(--space-2); }
+.event-head__title { font: var(--text-title); font-size: 1.25rem; }
+
+/* Lista de datos (detalle del evento) */
+.details { display: grid; }
+.details__row { display: grid; gap: var(--space-1); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border-subtle); }
+.details__row:first-child { padding-top: 0; }
+.details__row:last-child { border-bottom: none; padding-bottom: 0; }
+.details dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small);
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+.details dt .ic { width: 20px; height: 20px; flex: none; }
+.details dd { font: var(--text-body); font-size: 1.125rem; }
+
+/* ============ Contadores y progreso (design system: Lista de asistencia del auxiliar) ============ */
+.stats-card { display: grid; gap: var(--space-4); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.stat { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+.stat dd { order: 1; font: 600 1.25rem/1.3 var(--font-sans); font-variant-numeric: tabular-nums; }
+.stat dt { order: 2; font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+.progress { display: grid; gap: var(--space-2); }
+.progress__text { font: var(--text-body-strong); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.progress__track {
+  height: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.progress__bar { height: 100%; background: var(--color-brand-green); border-radius: var(--radius-full); }
+
+/* Contador local sin conexión */
+.pending-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  font: var(--text-body-strong);
+  font-size: 1.125rem;
+}
+.pending-strip .ic { width: 24px; height: 24px; flex: none; color: var(--color-info); }
+
+/* ============ Filas de lista (design system: Lista de asistencia, filas de 56 px) ============ */
+.list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.list-row:last-child { border-bottom: none; }
+.list-row__id { display: grid; gap: var(--space-1); }
+.list-row__name { font: var(--text-body-strong); font-size: 1.125rem; }
+.list-row__meta { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+.list-row__chip { flex: none; }
+
+/* ============ Campos de formulario (design system: Campos; etiqueta siempre visible) ============ */
+.field { display: grid; gap: var(--space-2); }
+.field__label { font: var(--text-label); font-size: 1rem; letter-spacing: 0.01em; }
+.field__input {
+  width: 100%;
+  height: 52px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: var(--text-body);
+  font-size: 1.125rem;
+  font-family: var(--font-sans);
+}
+.field__input::placeholder { color: var(--color-text-secondary); opacity: 1; }
+.field__help { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+.field--error .field__input { border: 2px solid var(--color-error); }
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font: var(--text-small);
+  font-size: 1rem;
+  color: var(--color-error);
+}
+.field__error .ic { width: 16px; height: 16px; flex: none; margin-top: 3px; }
+.search { display: flex; gap: var(--space-2); }
+.search .field__input { flex: 1; min-width: 0; }
+.search .btn { min-height: 52px; }
+
+/* ============ Hoja de confirmación (design system: Sombra 2, radio 16) ============ */
+/* Hoja de confirmación (design system: Sombra 2, radio 16). Sin borde:
+   la sombra es la señal de flotación; el borde es para superficies en reposo. */
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  padding: var(--space-5);
+}
+.sheet__title { font: var(--text-title); font-size: 1.25rem; }
+.sheet__text { font: var(--text-body); font-size: 1.125rem; }
+
+/* Resultado de escaneo correcto */
+.result-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  text-align: center;
+  padding: var(--space-5);
+}
+.result-card__icon { width: 48px; height: 48px; color: var(--color-success); }
+.result-card__name { font: var(--text-title); font-size: 1.25rem; }
+.result-card__meta { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+
+/* ============ Variantes de estado (bloques de documentación del prototipo) ============ */
+.variant { display: grid; gap: var(--space-3); padding-top: var(--space-5); border-top: 1px solid var(--color-border-subtle); }
+.variant__title { font: var(--text-title); font-size: 1.25rem; color: var(--color-text-secondary); }
+
+/* ============ Barra superior de pantalla (móvil) ============ */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.appbar__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+}
+.appbar__back .ic { width: 24px; height: 24px; }
+.appbar__title { font: var(--text-headline); font-size: 1.5rem; }
+.appbar--stack { flex-direction: column; align-items: stretch; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-3); }
+.appbar__row { display: flex; align-items: center; gap: var(--space-3); }
+.appbar__subtitle { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+
+/* ============ Navegación inferior (móvil, design system: Navegación) ============ */
+.bottomnav {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--color-surface);
+  padding-top: 4px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottomnav::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-brand-green) 0 50%, var(--color-accent-orange) 50% 100%);
+}
+.bottomnav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  font: var(--text-label);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.bottomnav__item .ic { width: 24px; height: 24px; }
+.bottomnav__item:active { background: var(--color-surface-alt); }
+.bottomnav__item--active { color: var(--color-primary); }
+.bottomnav__item--active::before {
+  content: "";
+  position: absolute;
+  top: 0; left: var(--space-4); right: var(--space-4);
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+/* ============ Barra superior de escritorio (design system: Navegación, desde 768 px) ============ */
+.topbar { display: none; }
+@media (min-width: 768px) {
+  .bottomnav { display: none; }
+  .appbar--mobile-only { display: none; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .topbar::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--color-brand-green) 0 50%, var(--color-accent-orange) 50% 100%);
+  }
+  .topbar__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 var(--space-5);
+    min-height: 64px;
+  }
+  .topbar__brand { font: var(--text-title); font-size: 1.25rem; color: var(--color-text-primary); }
+  .topbar__links { display: flex; gap: var(--space-4); }
+  .topbar__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 64px;
+    padding: 0 var(--space-1);
+    font: var(--text-label);
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+  }
+  .topbar__link:hover { background: var(--color-surface-alt); }
+  .topbar__link--active { color: var(--color-primary); }
+  .topbar__link--active::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--color-primary);
+  }
+  .topbar__user { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+  .avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
+    color: var(--color-text-secondary);
+    font: var(--text-label);
+    font-size: 1rem;
+  }
+  .topbar__username { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+  .app-wide .btn--block { display: inline-flex; width: auto; }
+}
+
+/* ============ Tabla de informes (design system: Tablas simples; en móvil se vuelve lista) ============ */
+.table-wrap {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  overflow: hidden;
+}
+.tabla { width: 100%; border-collapse: collapse; }
+.tabla th {
+  font: var(--text-label);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-alt);
+  color: var(--color-text-primary);
+}
+.tabla td {
+  font: var(--text-small);
+  font-size: 1rem;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla tfoot td {
+  font: var(--text-label);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  background: var(--color-surface-alt);
+  border-top: 2px solid var(--color-border-subtle);
+}
+.evt-name { display: block; font: var(--text-body-strong); font-size: 1.125rem; }
+.table-note { display: block; margin-top: var(--space-1); font: var(--text-small); font-size: 1rem; color: var(--color-info); }
+
+@media (max-width: 767.98px) {
+  .tabla thead { display: none; }
+  .tabla, .tabla tbody, .tabla tfoot, .tabla tr { display: block; width: 100%; }
+  .tabla tbody tr, .tabla tfoot tr { padding: var(--space-4); border-top: 1px solid var(--color-border-subtle); }
+  .tabla tbody tr:first-child { border-top: none; }
+  .tabla td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border: none;
+  }
+  .tabla td::before {
+    content: attr(data-label);
+    font: var(--text-label);
+    font-size: 1rem;
+    letter-spacing: 0.01em;
+    color: var(--color-text-secondary);
+    text-align: left;
+  }
+  .tabla td.num { font: var(--text-body-strong); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+  .tabla .td-evento { display: block; }
+  .tabla .td-evento::before { display: block; margin-bottom: var(--space-1); }
+  .tabla tfoot tr { background: var(--color-surface-alt); border-top: 2px solid var(--color-border-subtle); }
+  .tabla tfoot td:first-child { display: block; font: var(--text-body-strong); font-size: 1.125rem; }
+}
+
+/* Total del día (flujo C) */
+.total-line { font: var(--text-body); font-size: 1.125rem; }
+.total-line strong { font: var(--text-body-strong); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.total-line__delta { display: block; margin-top: var(--space-1); font: var(--text-small); font-size: 1rem; color: var(--color-info); }
+
+/* ============ Marcos de pantalla ============ */
+/* Flujos A y B: presentación de teléfono (móvil primero), centrada en pantallas grandes */
+.phone {
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--color-surface-alt);
+}
+.phone__content {
+  flex: 1;
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  padding: var(--space-4);
+}
+@media (min-width: 480px) {
+  .phone { border-left: 1px solid var(--color-border-subtle); border-right: 1px solid var(--color-border-subtle); }
+}
+
+/* Flujo C: aplicación responsiva real (móvil a escritorio) */
+.app-wide { display: flex; flex-direction: column; min-height: 100vh; }
+.container {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+@media (min-width: 768px) { .container { padding: var(--space-5); } }
+@media (min-width: 1280px) { .container { padding: var(--space-6); } }
+
+/* Encabezado de página (flujo C) */
+.page-head { display: grid; gap: var(--space-2); }
+.page-head__row { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.page-head__title { font: var(--text-headline); font-size: 1.5rem; }
+.page-head__sub { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+
+/* ============ Pie de navegación del prototipo (no es parte del producto) ============ */
+.proto {
+  display: grid;
+  gap: var(--space-2);
+  background: var(--color-neutral-tint);
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+.proto__label { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+.proto__nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.proto__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font: var(--text-label);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+.proto__link:hover { background: var(--color-surface-alt); }
+
+/* ============ Índice del prototipo (pantalla de inicio) ============ */
+.doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+  display: grid;
+  gap: var(--space-5);
+}
+.doc__title { font: var(--text-display); font-size: 1.875rem; }
+.doc__intro { font: var(--text-body); font-size: 1.125rem; }
+.doc__notes {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+.doc__notes li {
+  position: relative;
+  padding-left: var(--space-4);
+  font: var(--text-small);
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+}
+.doc__notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.flow-card { display: grid; gap: var(--space-3); }
+.flow-card__title { font: var(--text-title); font-size: 1.25rem; }
+.flow-card__meta { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+.flow-links { display: grid; gap: var(--space-1); }
+.flow-links a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+.flow-links a:hover { background: var(--color-surface-alt); }
+.flow-links__code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-neutral-tint);
+  color: var(--color-text-secondary);
+  font: var(--text-label);
+  font-size: 1rem;
+}
+.flow-links__name { flex: 1; color: var(--color-primary); font: var(--text-label); font-size: 1rem; letter-spacing: 0.01em; }
+.flow-links__chev { width: 20px; height: 20px; flex: none; color: var(--color-text-secondary); }
+.doc__sources { font: var(--text-small); font-size: 1rem; color: var(--color-text-secondary); }
+
+/* ============ Movimiento (design system: Regla del Movimiento Breve) ============ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- citas de la IA Local (complemento del design system) ---- */
+.citas { text-align: left; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.citas li { border-left: 3px solid var(--color-success); padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2); font: var(--text-small); color: var(--color-text-secondary); }
+.citas strong { color: var(--color-text-primary); }
+</style>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4z"/><path d="M12 10v4M12 17.2v.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M2.5 9.5C8.5 4.5 15.5 4.5 21.5 9.5"/><path d="M6 13c3.5-3 8.5-3 12 0"/><path d="M9.5 16.5c1.5-1.2 3.5-1.2 5 0"/><path d="M12 20h.01"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h3v3h-3z"/><path d="M20 14h.01M14 20h.01M20 20h.01"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8z"/><path d="M16 9h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M4 21h13"/></symbol>
+    <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h4M7 17h4M14 9h4M14 13h4M14 17h4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h8M18 8h2M4 16h2M12 16h8"/><circle cx="15" cy="8" r="2"/><circle cx="8" cy="16" r="2"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4a3 3 0 0 1 6 0v1"/><path d="M9 14l2 2 4-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.4 1.8-2 3-2s2.4.6 3 2"/><path d="M14 9h5M14 13h5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  </defs>
+</svg>
+
+  <!-- ==================== ÍNDICE DEL PROTOTIPO ==================== -->
+  <section class="screen" id="inicio">
+    <div class="doc">
+      <header class="doc__header">
+        <h1 class="doc__title">BienestarPro</h1>
+        <p class="doc__intro">Prototipo de los flujos críticos del <strong>alcance vigente</strong> (nueve módulos), para la validación con usuarios en el piloto. Baja-media fidelidad, en un solo archivo: funciona sin conexión y sin instalación.</p>
+      </header>
+      <ul class="doc__notes">
+        <li>Los nombres, documentos, fichas y mensajes son datos sintéticos de ejemplo.</li>
+        <li>La franja gris del final de cada pantalla es navegación del prototipo; no es parte del producto.</li>
+        <li>Los destinos del menú que no tienen pantalla en este prototipo no cambian de pantalla.</li>
+        <li>En la implementación las acciones serán botones; en este prototipo toda interacción navega con enlaces.</li>
+        <li>El prototipo de la Fase 3, sobre los flujos que quedaron fuera del alcance, se conserva en <code>docs/03-ux/prototipo/index.html</code> como evidencia de diseño ya validado; estos tres flujos son los del alcance vigente.</li>
+      </ul>
+
+      <section class="card flow-card" aria-labelledby="flujo-a">
+        <h2 class="flow-card__title" id="flujo-a">Flujo A′ — Consultar el directorio de fichas</h2>
+        <p class="flow-card__meta">Rol: Instructor · Caso de uso CU-08 · Historia HU-08 · Escritorio y móvil</p>
+        <ul class="flow-links">
+          <li><a href="#a1"><span class="flow-links__code">A1</span><span class="flow-links__name">Directorio de fichas</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#a2"><span class="flow-links__code">A2</span><span class="flow-links__name">Filtros por jornada y programa</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#a3"><span class="flow-links__code">A3</span><span class="flow-links__name">Sin fichas asignadas</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+        </ul>
+      </section>
+
+      <section class="card flow-card" aria-labelledby="flujo-b">
+        <h2 class="flow-card__title" id="flujo-b">Flujo B′ — Notificaciones: plantillas, preferencias y acuses</h2>
+        <p class="flow-card__meta">Rol: Coordinación de Bienestar · Casos de uso CU-19, CU-20, CU-21 · Historias HU-21, HU-22, HU-24 · Escritorio</p>
+        <ul class="flow-links">
+          <li><a href="#b1"><span class="flow-links__code">B1</span><span class="flow-links__name">Plantillas de mensajes</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#b2"><span class="flow-links__code">B2</span><span class="flow-links__name">Editor de plantilla con variables</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#b3"><span class="flow-links__code">B3</span><span class="flow-links__name">Preferencias y horario silencioso</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#b4"><span class="flow-links__code">B4</span><span class="flow-links__name">Acuses de entrega</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#b5"><span class="flow-links__code">B5</span><span class="flow-links__name">Detalle de un envío fallido</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+        </ul>
+      </section>
+
+      <section class="card flow-card" aria-labelledby="flujo-c">
+        <h2 class="flow-card__title" id="flujo-c">Flujo C′ — IA Local: normativa y clasificación de mensajes</h2>
+        <p class="flow-card__meta">Rol: Coordinación de Bienestar · Casos de uso CU-37, CU-38 · Historias HU-40, HU-41 · Escritorio</p>
+        <ul class="flow-links">
+          <li><a href="#c1"><span class="flow-links__code">C1</span><span class="flow-links__name">Consulta a la IA Local con citas</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#c2"><span class="flow-links__code">C2</span><span class="flow-links__name">Clasificación por tema y tono</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+          <li><a href="#c3"><span class="flow-links__code">C3</span><span class="flow-links__name">Revisión de una clasificación ambigua</span><svg class="ic flow-links__chev" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
+        </ul>
+      </section>
+
+      <p class="doc__sources">Design system: <a href="../02-design-system.md">docs/03-ux/02-design-system.md</a> (v0.2) · Casos de uso: <a href="../../01-requisitos/02-casos-de-uso.md">docs/01-requisitos/02-casos-de-uso.md</a> (CU-08, CU-19, CU-20, CU-21, CU-37, CU-38) · Generado por <code>docs/03-ux/prototipo-v2/generar.py</code></p>
+    </div>
+  </section>
+
+  <!-- ==================== FLUJO A′ — INSTRUCTOR (CU-08) ==================== -->
+
+  <!-- A1: Directorio de fichas -->
+  <section class="screen" id="a1">
+    <div class="container">
+      <header class="topbar">
+        <h1 class="page-head__title">Directorio de fichas</h1>
+      </header>
+      <div class="page-head">
+        <div class="page-head__row">
+          <p class="page-head__sub">Fichas de los grupos asignados a Instructor de Ejemplo 1</p>
+          <a class="btn btn--secondary" href="#a2"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Filtrar</a>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stats-card"><span class="stat">6</span><span class="meta">Fichas asignadas</span></div>
+        <div class="stats-card"><span class="stat">2</span><span class="meta">Jornadas</span></div>
+        <div class="stats-card"><span class="stat">3</span><span class="meta">Programas</span></div>
+      </div>
+      <ul class="list">
+            <li class="list-row">
+              <span class="list-row__id">2847012</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 1</span>
+              <span class="list-row__meta">Tecnología en Gestión de Empresas · Jornada Mañana</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__id">2847013</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 2</span>
+              <span class="list-row__meta">Tecnología en Gestión de Empresas · Jornada Mañana</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__id">2847021</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 3</span>
+              <span class="list-row__meta">Técnico en Electromecánica · Jornada Tarde</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__id">2847034</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 4</span>
+              <span class="list-row__meta">Técnico en Electromecánica · Jornada Tarde</span>
+              <span class="chip chip--neutral"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Inactivo</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__id">2847050</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 5</span>
+              <span class="list-row__meta">Tecnología en Gestión de Empresas · Jornada Mañana</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__id">2847063</span>
+              <span class="list-row__name">Aprendiz de Ejemplo 6</span>
+              <span class="list-row__meta">Técnico en Gestión de Servicios · Jornada Tarde</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+            </li>
+      </ul>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo A′ (Instructor) · Pantalla A1 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#inicio">Índice</a>
+          <a class="proto__link" href="#a2">A2 · Filtros →</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- A2: Filtros por jornada y programa -->
+  <section class="screen" id="a2">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#a1" aria-label="Volver al directorio"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Filtrar fichas</h1>
+      </header>
+      <div class="phone__content">
+        <div class="field">
+          <label class="field__label" for="f-jornada">Jornada</label>
+          <select class="field__input" id="f-jornada">
+            <option>Todas las jornadas</option>
+            <option selected>Mañana</option>
+            <option>Tarde</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-programa">Programa</label>
+          <select class="field__input" id="f-programa">
+            <option>Todos los programas</option>
+            <option selected>Tecnología en Gestión de Empresas</option>
+            <option>Técnico en Electromecánica</option>
+            <option>Técnico en Gestión de Servicios</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="f-buscar">Buscar por nombre o ficha</label>
+          <input class="field__input" id="f-buscar" type="search" placeholder="Nombre o número de ficha" autocomplete="off">
+          <p class="field__help">Solo se muestran las fichas de los grupos asignados a Instructor de Ejemplo 1.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#a1">Ver 3 fichas</a>
+          <a class="btn btn--tertiary btn--block" href="#a1">Limpiar filtros</a>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo A′ (Instructor) · Pantalla A2 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#a1">← A1 · Directorio</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+          <a class="proto__link" href="#a3">A3 · Sin fichas →</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- A3: Sin fichas asignadas -->
+  <section class="screen" id="a3">
+    <div class="container">
+      <header class="topbar">
+        <h1 class="page-head__title">Directorio de fichas</h1>
+      </header>
+      <div class="doc">
+        <div class="banner banner--neutral" role="status">
+          <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">No tienes fichas asignadas</p>
+            <p class="banner__text">Cuando te asignen un grupo, sus fichas aparecerán aquí. Si crees que falta algo, comunícate con la coordinación del área de Bienestar al Aprendiz.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--secondary" href="#a1">Volver al directorio</a>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo A′ (Instructor) · Pantalla A3 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#a2">← A2 · Filtros</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== FLUJO B′ — COORDINACIÓN (CU-19, CU-20, CU-21) ==================== -->
+
+  <!-- B1: Plantillas de mensajes -->
+  <section class="screen" id="b1">
+    <div class="container">
+      <header class="topbar">
+        <h1 class="page-head__title">Notificaciones</h1>
+      </header>
+      <div class="page-head">
+        <div class="page-head__row">
+          <p class="page-head__sub">Plantillas, preferencias y acuses de entrega</p>
+          <a class="btn btn--primary" href="#b2"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>Nueva plantilla</a>
+        </div>
+      </div>
+      <ul class="list">
+            <li class="list-row">
+              <span class="list-row__name">Convocatoria a reunión</span>
+              <span class="list-row__meta">Versión v3 · 2 usages</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>En uso</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__name">Aviso de cierre de jornada</span>
+              <span class="list-row__meta">Versión v2 · 1 uso</span>
+              <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>En uso</span>
+            </li>
+            <li class="list-row">
+              <span class="list-row__name">Recordatorio de encuesta</span>
+              <span class="list-row__meta">Versión v1 · —</span>
+              <span class="chip chip--warning"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Borrador</span>
+            </li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn--secondary" href="#b3"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Preferencias de notificación</a>
+        <a class="btn btn--tertiary" href="#b4"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Acuses de entrega</a>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo B′ (Coordinación) · Pantalla B1 de 5 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#inicio">Índice</a>
+          <a class="proto__link" href="#b2">B2 · Editor →</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- B2: Editor de plantilla con variables -->
+  <section class="screen" id="b2">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#b1" aria-label="Volver a plantillas"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Editar plantilla</h1>
+      </header>
+      <div class="phone__content">
+        <div class="field">
+          <label class="field__label" for="t-nombre">Nombre de la plantilla</label>
+          <input class="field__input" id="t-nombre" type="text" value="Convocatoria a reunión">
+        </div>
+        <div class="field">
+          <label class="field__label" for="t-asunto">Asunto</label>
+          <input class="field__input" id="t-asunto" type="text" value="Reunión de cierre de trimestre — {jornada}">
+        </div>
+        <div class="field">
+          <label class="field__label" for="t-cuerpo">Mensaje</label>
+          <textarea class="field__input" id="t-cuerpo" rows="6">Estimado aprendiz, nos reunimos el {fecha} a las {hora} para el cierre de trimestre. Su asistencia es importante.</textarea>
+          <p class="field__help">Variables disponibles: <code>{nombre}</code>, <code>{jornada}</code>, <code>{fecha}</code>, <code>{hora}</code>, <code>{ficha}</code>.</p>
+        </div>
+        <div class="banner banner--error" role="alert">
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">No se puede publicar todavía</p>
+            <p class="banner__text">La variable <code>{reunion}</code> no existe. Revise el mensaje o use una de las variables disponibles.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#b1">Publicar como versión 4</a>
+          <a class="btn btn--secondary btn--block" href="#b1">Guardar como borrador</a>
+        </div>
+        <p class="meta"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Al publicar se crea una versión nueva; los envíos ya realizados no cambian.</p>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo B′ (Coordinación) · Pantalla B2 de 5 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#b1">← B1 · Plantillas</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- B3: Preferencias y horario silencioso -->
+  <section class="screen" id="b3">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#b1" aria-label="Volver a notificaciones"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Preferencias de notificación</h1>
+      </header>
+      <div class="phone__content">
+        <div class="banner banner--info" role="status">
+          <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">Canales por los que recibes avisos</p>
+            <p class="banner__text">Los avisos críticos se envían siempre, aunque los desactives.</p>
+          </div>
+        </div>
+        <ul class="list">
+          <li class="list-row">
+            <span class="list-row__name">Correo electrónico</span>
+            <span class="list-row__meta">coordinacion@ejemplo.edu</span>
+            <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+          </li>
+          <li class="list-row">
+            <span class="list-row__name">WhatsApp</span>
+            <span class="list-row__meta">+57 300 000 0000</span>
+            <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Activo</span>
+          </li>
+          <li class="list-row">
+            <span class="list-row__name">Notificación en la plataforma</span>
+            <span class="list-row__meta">Push</span>
+            <span class="chip chip--neutral"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>Desactivado</span>
+          </li>
+        </ul>
+        <div class="field">
+          <label class="field__label" for="p-silencioso">Horario silencioso</label>
+          <select class="field__input" id="p-silencioso">
+            <option selected>Sin horario silencioso</option>
+            <option>20:00 a 6:00</option>
+            <option>22:00 a 5:00</option>
+          </select>
+          <p class="field__help">En el horario silencioso no se envían avisos no críticos. Los críticos sí llegan.</p>
+        </div>
+        <div class="banner banner--warning" role="alert">
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">No recibirá avisos no críticos</p>
+            <p class="banner__text">Con los canales desactivados solo recibirá avisos críticos, como el bloqueo de una ficha o una alerta de seguridad.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#b1">Guardar preferencias</a>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo B′ (Coordinación) · Pantalla B3 de 5 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#b1">← B1 · Notificaciones</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- B4: Acuses de entrega -->
+  <section class="screen" id="b4">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#b1" aria-label="Volver a notificaciones"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Acuses de entrega</h1>
+      </header>
+      <div class="page-head">
+        <div class="page-head__row">
+          <p class="page-head__sub">6 envíos del 12 de octubre de 2026</p>
+          <a class="btn btn--secondary" href="#b1"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Filtrar</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="tabla">
+          <caption class="sr-only">Estado de entrega de las notificaciones enviadas el 12 de octubre de 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Notificación</th>
+              <th scope="col">Canal</th>
+              <th scope="col">Fecha y hora</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+              <tr>
+                <td data-label="Notificación">Reunión de cierre de trimestre</td>
+                <td data-label="Canal">Correo</td>
+                <td data-label="Fecha y hora">12 oct, 9:14</td>
+                <td data-label="Estado"><span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entregado</span></td>
+              </tr>
+              <tr>
+                <td data-label="Notificación">Reunión de cierre de trimestre</td>
+                <td data-label="Canal">WhatsApp</td>
+                <td data-label="Fecha y hora">12 oct, 9:16</td>
+                <td data-label="Estado"><span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entregado</span></td>
+              </tr>
+              <tr>
+                <td data-label="Notificación">Aviso de jornada</td>
+                <td data-label="Canal">Correo</td>
+                <td data-label="Fecha y hora">12 oct, 10:02</td>
+                <td data-label="Estado"><span class="chip chip--error"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Fallido</span></td>
+              </tr>
+              <tr>
+                <td data-label="Notificación">Convocatoria a encuesta de bienestar</td>
+                <td data-label="Canal">Correo</td>
+                <td data-label="Fecha y hora">12 oct, 11:30</td>
+                <td data-label="Estado"><span class="chip chip--warning"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>Pendiente</span></td>
+              </tr>
+              <tr>
+                <td data-label="Notificación">Recordatorio de encuesta</td>
+                <td data-label="Canal">Push</td>
+                <td data-label="Fecha y hora">12 oct, 13:45</td>
+                <td data-label="Estado"><span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Entregado</span></td>
+              </tr>
+              <tr>
+                <td data-label="Notificación">Aviso de jornada</td>
+                <td data-label="Canal">WhatsApp</td>
+                <td data-label="Fecha y hora">12 oct, 15:10</td>
+                <td data-label="Estado"><span class="chip chip--info"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Reintentado</span></td>
+              </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">En pantallas estrechas la tabla se convierte en tarjetas, una por envío (WCAG 1.4.10).</p>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo B′ (Coordinación) · Pantalla B4 de 5 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#b1">← B1 · Notificaciones</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+          <a class="proto__link" href="#b5">B5 · Envío fallido →</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- B5: Detalle de un envío fallido -->
+  <section class="screen" id="b5">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#b4" aria-label="Volver a los acuses"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Detalle del envío</h1>
+      </header>
+      <div class="phone__content">
+        <div class="event-head">
+          <span class="chip chip--error"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Fallido</span>
+          <h2 class="event-head__title">Aviso de jornada</h2>
+        </div>
+        <dl class="details">
+          <div class="details__row">
+            <dt><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Canal</dt>
+            <dd>Correo electrónico</dd>
+          </div>
+          <div class="details__row">
+            <dt><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Enviado</dt>
+            <dd>12 de octubre de 2026, 10:02</dd>
+          </div>
+          <div class="details__row">
+            <dt><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>Motivo del fallo</dt>
+            <dd>La dirección de correo no existe (error 550 del servidor de correo).</dd>
+          </div>
+          <div class="details__row">
+            <dt><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg>Destinatarios</dt>
+            <dd>18 fichas de la jornada Tarde</dd>
+          </div>
+        </dl>
+        <div class="banner banner--info" role="status">
+          <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">Canal alternativo sugerido</p>
+            <p class="banner__text">16 de esos 18 aprendices tienen WhatsApp verificado. Puede reenviar por ese canal.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#b4">Reenviar por WhatsApp</a>
+          <a class="btn btn--secondary btn--block" href="#b4">Ver los 18 destinatarios</a>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo B′ (Coordinación) · Pantalla B5 de 5 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#b4">← B4 · Acuses</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ==================== FLUJO C′ — IA LOCAL (CU-37, CU-38) ==================== -->
+
+  <!-- C1: Consulta a la IA Local con citas -->
+  <section class="screen" id="c1">
+    <div class="container">
+      <header class="topbar">
+        <h1 class="page-head__title">IA Local — Consulta</h1>
+      </header>
+      <div class="page-head">
+        <div class="page-head__row">
+          <p class="page-head__sub">Normativa y manuales del área, indexados en este equipo</p>
+          <span class="chip chip--success"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Ejecución local</span>
+        </div>
+      </div>
+      <div class="phone__content">
+        <div class="field">
+          <label class="field__label" for="q-pregunta">Escriba su pregunta</label>
+          <textarea class="field__input" id="q-pregunta" rows="3">¿Cuál es el procedimiento para reportar la ausencia de un aprendiz?</textarea>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#c1">Consultar</a>
+        </div>
+        <article class="card result-card" aria-labelledby="c1-resp">
+          <h2 class="result-card__name" id="c1-resp">La ausencia se reporta a la coordinación del área el mismo día, con el motivo y la evidencia.</h2>
+          <p class="result-card__meta">Respuesta de la IA Local · 3 documentos consultados</p>
+          <ul class="citas">
+            <li><strong>Manual de procedimiento del área</strong>, sección 3.2 «Reportes de inasistencia» — «La inasistencia se informa por el canal institucional el mismo día en que se detecta.»</li>
+            <li><strong>Reglamento del Aprendiz</strong> (Acuerdo 9 de 2024), artículo 14 — «Las justificaciones se presentan dentro de los cinco (5) días hábiles siguientes.»</li>
+            <li><strong>Manual de Convivencia del centro</strong>, capítulo 2 — «El reporte debe incluir la ficha, la jornada y el motivo.»</li>
+          </ul>
+        </article>
+        <div class="banner banner--neutral" role="status">
+          <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+          <div class="banner__body">
+            <p class="banner__text">Ni la pregunta ni la respuesta salen de este equipo: la IA Local se ejecuta en la infraestructura del área.</p>
+          </div>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo C′ (Coordinación) · Pantalla C1 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#inicio">Índice</a>
+          <a class="proto__link" href="#c2">C2 · Clasificación →</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- C2: Clasificación por tema y tono -->
+  <section class="screen" id="c2">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#c1" aria-label="Volver a la consulta"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Clasificación de mensajes</h1>
+      </header>
+      <div class="phone__content">
+        <article class="card event-card" aria-labelledby="c2-msg">
+          <div class="event-card__head">
+            <h3 class="event-card__title" id="c2-msg">Mensaje recibido</h3>
+            <span class="chip chip--info"><svg class="ic" aria-hidden="true"><use href="#i-news"/></svg>Sin clasificar</span>
+          </div>
+          <p class="event-card__status">«Buenos días. Queda lista la limpieza del salón de computadores. Hace días reporté el equipo que llegó plegado y sigue ahí en la sala. Alguien debería recogerlo.»</p>
+        </article>
+        <div class="field">
+          <label class="field__label" for="cl-tema">Tema</label>
+          <select class="field__input" id="cl-tema">
+            <option selected>Operación del área</option>
+            <option>Convocatorias y reuniones</option>
+            <option>Bienestar y beneficios</option>
+            <option>Reclamos y seguimiento</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="cl-tono">Tono</label>
+          <select class="field__input" id="cl-tono">
+            <option selected>Informativo</option>
+            <option>Solicitud</option>
+            <option>Reclamo</option>
+            <option>Agradecimiento</option>
+          </select>
+        </div>
+        <div class="banner banner--warning" role="alert">
+          <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">Clasificación ambigua</p>
+            <p class="banner__text">La confianza del modelo es baja (0,42). Queda pendiente de revisión humana; no se asigna por defecto.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#c3">Revisar y confirmar</a>
+        </div>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo C′ (Coordinación) · Pantalla C2 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#c1">← C1 · Consulta</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+  <!-- C3: Revisión de una clasificación ambigua -->
+  <section class="screen" id="c3">
+    <div class="container">
+      <header class="topbar">
+        <a class="appbar__back" href="#c2" aria-label="Volver a la clasificación"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></a>
+        <h1 class="page-head__title">Revisión de la clasificación</h1>
+      </header>
+      <div class="phone__content">
+        <div class="banner banner--info" role="status">
+          <svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>
+          <div class="banner__body">
+            <p class="banner__lead">Propuesta del modelo</p>
+            <p class="banner__text">Tema «Operación del área» · Tono «Informativo» · Confianza 0,42.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="r-tema">Tema confirmado</label>
+          <select class="field__input" id="r-tema">
+            <option>Operación del área</option>
+            <option selected>Reclamos y seguimiento</option>
+            <option>Convocatorias y reuniones</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="r-tono">Tono confirmado</label>
+          <select class="field__input" id="r-tono">
+            <option selected>Reclamo</option>
+            <option>Informativo</option>
+            <option>Solicitud</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="r-nota">Nota de la corrección (opcional)</label>
+          <textarea class="field__input" id="r-nota" rows="2">El mensaje reporta un AIA Fold plegado, no un problema de limpieza. Se clasifica como reclamo.</textarea>
+        </div>
+        <div class="actions">
+          <a class="btn btn--primary btn--block" href="#c2">Guardar la corrección</a>
+        </div>
+        <p class="meta"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>La corrección queda registrada para poder auditarla.</p>
+      </div>
+      <footer class="proto">
+        <p class="proto__label">Prototipo · Flujo C′ (Coordinación) · Pantalla C3 de 3 · datos de ejemplo</p>
+        <nav class="proto__nav" aria-label="Navegación del prototipo">
+          <a class="proto__link" href="#c2">← C2 · Clasificación</a>
+          <a class="proto__link" href="#inicio">Índice</a>
+        </nav>
+      </footer>
+    </div>
+  </section>
+
+</body>
+</html>

@@ -37,6 +37,7 @@ HISTORICOS = {
     "docs/04-construccion/00-plan-construccion.md",
     "docs/00-discovery/04-as-is-refrigerios.md",
     "docs/03-ux/prototipo/index.html",
+    "docs/03-ux/evidencias/prototipo-v2/",
 }
 # Documentos que SÍ deben coincidir con el alcance vigente.
 VIGENTES = {
@@ -250,6 +251,35 @@ def main() -> int:
                     ok(f"la lámina y los instrumentos declaran {n_lamina} objetivos específicos")
         except Exception as exc:
             aviso(f"no se pudo comparar la lámina con los instrumentos: {type(exc).__name__}: {exc}")
+
+    print("\n[6] Prototipo de los flujos vigentes")
+    # El documento de wireframes afirma que los flujos A′/B′/C′ están prototipados.
+    # La afirmación debe ser verificable: el prototipo tiene que existir, cubrir los tres
+    # flujos y no contener términos de módulos fuera de alcance.
+    doc_ux = ROOT / "docs/03-ux/03-wireframes-flujos-criticos.md"
+    proto = ROOT / "docs/03-ux/prototipo-v2/index.html"
+    if doc_ux.exists() and "Prototipado" in doc_ux.read_text(encoding="utf8"):
+        if not proto.exists():
+            fail("el documento de wireframes afirma que los flujos vigentes están prototipados, "
+                 "pero falta docs/03-ux/prototipo-v2/index.html")
+        else:
+            html = proto.read_text(encoding="utf8")
+            pantallas = re.findall(r'<section class="screen" id="([^"]+)"', html)
+            for prefijo, minimo in (("a", 3), ("b", 5), ("c", 3)):
+                n = len([p for p in pantallas if re.fullmatch(rf"{prefijo}\d+", p)])
+                if n < minimo:
+                    fail(f"el prototipo vigente tiene {n} pantallas del flujo {prefijo.upper()}′; "
+                         f"se esperaban al menos {minimo}")
+            if not fails:
+                ok(f"el prototipo vigente existe con {len(pantallas)} pantallas (A′ {3}, B′ {5}, C′ {3})")
+            prohibidos = re.compile(r"refrigeri|cafeter|porter[ií]a|vigilante|port[aá]til|kiosco", re.I)
+            m = prohibidos.search(html)
+            if m:
+                fail(f"el prototipo vigente menciona «{m.group(0)}», término de un módulo fuera de alcance")
+            else:
+                ok("el prototipo vigente no menciona términos de módulos fuera de alcance")
+    else:
+        ok("el documento de wireframes no afirma un prototipado pendiente de verificar")
 
     print("\n" + "=" * 74)
     if fails:
