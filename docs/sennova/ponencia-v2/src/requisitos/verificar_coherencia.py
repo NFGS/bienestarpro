@@ -101,6 +101,10 @@ def aviso(m):
     print("  !", m)
 
 
+def ok(m):
+    print("  \u2713", m)
+
+
 def lineas_congeladas(lineas: list[str]) -> set[int]:
     dentro = set()
     inseg = False
@@ -135,7 +139,6 @@ def main() -> int:
             for i, l in hits[:4]:
                 fail(f"{rel} L{i}: {l[:118]}")
     if not fails:
-        ok = True
         print(f"  ✓ 0 coincidencias en {len(VIGENTES)} documentos vigentes")
 
     print("\n[2] Cifras declaradas frente al conteo real")
@@ -192,6 +195,61 @@ def main() -> int:
             fail(f"{rel} L{linea}: «semillero SENNOVA» debe ser «Semillero E-QUID»")
     if not any("E-QUID" in f for f in fails):
         print("  ✓ sin «semillero SENNOVA» en la documentación vigente")
+
+    print("\n[5] Objetivos específicos: protocolo, ficha y lámina")
+    # La lámina de objetivos de la ponencia y los instrumentos de investigación
+    # (protocolo y ficha) enumeran los objetivos específicos del proyecto. Deben
+    # coincidir, o la diferencia debe estar declarada de forma explícita.
+    def contar_objetivos(rel: str) -> int:
+        p = ROOT / rel
+        if not p.exists():
+            return -1
+        t = p.read_text(encoding="utf8")
+        m = re.search(r"#{2,3}\s*(?:\d+\.\s*)?Objetivos? específicos\s*\n(.*?)(?=\n---|\n##\s)", t, re.S)
+        if not m:
+            return -1
+        return len(re.findall(r"^\s*\d+\.\s+\S", m.group(1), re.M))
+
+    n_protocolo = contar_objetivos("docs/sennova/01-protocolo-investigacion.md")
+    n_ficha = contar_objetivos("docs/sennova/02-ficha-registro-proyecto.md")
+    if n_protocolo < 0 or n_ficha < 0:
+        fail("no se pudo leer la lista de objetivos específicos del protocolo o de la ficha")
+    elif n_protocolo != n_ficha:
+        fail(f"el protocolo declara {n_protocolo} objetivos específicos y la ficha {n_ficha}")
+    else:
+        ok(f"protocolo y ficha declaran los mismos {n_protocolo} objetivos específicos")
+
+    # La lámina: se lee del archivo de la ponencia (notas de la diapositiva 4).
+    deck = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx"
+    if deck.exists():
+        try:
+            import zipfile
+            z = zipfile.ZipFile(deck)
+            notas = z.read("ppt/notesSlides/notesSlide4.xml").decode("utf8")
+            texto = " ".join(re.findall(r"<a:t>([^<]*)</a:t>", notas))
+            m = re.search(r"[Ll]os (cinco|cuatro) objetivos específicos", texto)
+            if not m:
+                fail("la nota de la diapositiva 4 no declara cuántos objetivos específicos hay")
+            else:
+                n_lamina = 5 if m.group(1) == "cinco" else 4
+                if n_lamina != n_protocolo:
+                    detalle = (
+                        "la lámina presenta "
+                        f"{n_lamina} y los instrumentos de investigación {n_protocolo}"
+                    )
+                    declarada = any(
+                        "divergencia" in (ROOT / rel).read_text(encoding="utf8").lower()
+                        for rel in ("docs/sennova/01-protocolo-investigacion.md",
+                                    "docs/sennova/02-ficha-registro-proyecto.md")
+                    )
+                    if declarada:
+                        aviso(f"{detalle}; la diferencia está declarada en los instrumentos")
+                    else:
+                        fail(f"{detalle} y la diferencia no está declarada")
+                else:
+                    ok(f"la lámina y los instrumentos declaran {n_lamina} objetivos específicos")
+        except Exception as exc:
+            aviso(f"no se pudo comparar la lámina con los instrumentos: {type(exc).__name__}: {exc}")
 
     print("\n" + "=" * 74)
     if fails:

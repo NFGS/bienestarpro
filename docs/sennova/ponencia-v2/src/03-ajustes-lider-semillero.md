@@ -38,15 +38,20 @@ desde `assemble.py`**: se edita una copia, in situ, conservando lo que el autor 
 ### Diap. 4 · Objetivos
 - **General:** «Desarrollar una plataforma web progresiva y multicanal que centralice la gestión del área de Bienestar al
   Aprendiz del Centro de Comercio y Turismo, incorporando una aplicación de IA Local que permita la consulta y conocimiento institucional.»
-- **Específicos (5, decisión resuelta):** el autor pidió «solo 5», unificar 2 y 3 y eliminar el 6. Unificar 2+3 y
-  borrar el 6 deja 4, así que el quinto es el **piloto**, coherente con el resto de sus cambios (la plataforma sigue en
-  desarrollo y el piloto de 1–2 fichas aún no empieza; en Conclusiones se retira «Registrar el software (DNDA)»):
+- **Específicos (4, ajuste posterior del autor del 2026-10-27):** la líder pidió «solo 5», unificar 2 y 3 y
+  eliminar el 6. Unificar 2+3 y borrar el 6 dejaba 4, y el quinto llegó a ser el **piloto**. El autor ajustó
+  después (2026-10-27, tarde): fuera el objetivo de validación y abrevia el 2, con lo que quedan **cuatro**
+  específicos en rejilla 2×2 (más legible que la rejilla asimétrica de cinco):
   1. «Diagnosticar el proceso actual con entrevistas, observación y una línea base de indicadores.»
-  2. «Diseñar y desarrollar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.»
+  2. «Diseñar la arquitectura, la experiencia de usuario para baja alfabetización digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes.»
   3. «Integrar una aplicación de IA Local basada en *RAG*, con datos que no salen del equipo.»  *(sigla sin paréntesis: sin cursiva)*
-  4. «Validar con el área: pruebas de usabilidad *(SUS)* y comparación pre/post de indicadores.»
-  5. «Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.»
-  - Rejilla de P4 con 5: dos tarjetas anchas arriba (1 y 2) + tres abajo (3, 4 y 5).- Chips al pie (sin cambio): Información centralizada · Avisos oportunos · Conocimiento accesible · Datos protegidos.
+  4. «Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.»
+  - Rejilla de P4 con 4: dos tarjetas arriba (1 y 2) + dos abajo (3 y 4). - Chips al pie (sin cambio): Información centralizada · Avisos oportunos · Conocimiento accesible · Datos protegidos.
+  - **Divergencia registrada:** el protocolo de investigación y la ficha de registro del semillero mantienen **cinco**
+    objetivos específicos (el quinto es el de validación con el área). La lámina presenta cuatro de ellos. La
+    evaluación con el área (SUS y comparación pre/post) sigue descrita en la diapositiva 14 como evaluación en
+    curso, y la actividad de validación permanece en el alcance del piloto. La unificación definitiva de la
+    lista de objetivos entre protocolo, ficha y lámina es una decisión pendiente del autor.
 
 ### Diap. 5 · Justificación
 - **Técnica:** «Arquitectura modular y multi-tenant, con aislamiento de datos *(RLS)* si se llega a aplicar a otros centros de formación y automatización 100 % en código.»

@@ -14,7 +14,7 @@ Cambios (los 13 de la líder):
      del panel de módulos deja de ser especial y pierde la etiqueta «Nuevo».
   4. «Semillero SENNOVA» → «Semillero E-QUID».
   5. Objetivo general: «Desarrollar» y «… IA Local que permita la consulta y conocimiento institucional».
-  6. Cinco objetivos específicos (2 y 3 unificados; el 6 sustituido por el del piloto).
+  6. Objetivos específicos (2 y 3 unificados; el 6 sustituido por el del piloto).
   7. Justificación · Técnica: «…, con aislamiento de datos (RLS) si se llega a aplicar a otros centros
      de formación y automatización 100 % en código».
   8. Marco teórico: fuera «SENA (2022)»; «SENA (2026)» → «PETIC SENA (2023-2026)»; entran el Acuerdo 9

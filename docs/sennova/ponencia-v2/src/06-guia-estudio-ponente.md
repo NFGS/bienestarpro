@@ -68,9 +68,13 @@ debes poder decir sin leer; el resto fluye de la lámina.
 
 ### P4 · Objetivos [0:45]
 - Leer el objetivo general una vez, en voz alta y con calma.
-- Los 5 específicos (diagnóstico → diseño y desarrollo → IA Local → validación →
-  piloto) **no se leen uno por uno**: dilo como fases del cronograma.
-- **Frase ancla:** «Los cinco objetivos específicos son las fases del cronograma.»
+- Los 4 específicos (diagnóstico → diseño → IA Local → piloto) **no se leen uno por
+  uno**: dilo como fases del cronograma.
+- **Frase ancla:** «Los cuatro objetivos específicos son las fases del cronograma.»
+- Si el jurado pregunta por la validación con el área: el objetivo específico de
+  validación (SUS y comparación pre/post de indicadores) está en el protocolo de
+  investigación y se ejecuta en el piloto, junto con la evaluación que ya aparece
+  como «en curso» en la diapositiva de resultados parciales.
 
 ### P5 · Justificación [0:45]
 - Cinco ángulos: técnica, social, institucional, investigativa y económica.

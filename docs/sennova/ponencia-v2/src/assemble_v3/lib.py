@@ -15,7 +15,9 @@ Cambios aplicados (los 13 de la líder + los que se derivan de ellos):
   4. «Semillero SENNOVA» → «Semillero E-QUID».
   5. Objetivo general: «Desarrollar» (no «Desarrollar y entregar») y «… IA Local que permita la
      consulta y conocimiento institucional».
-  6. Cinco objetivos específicos: 2 y 3 unificados, el 6 eliminado, el 5 reformulado como piloto.
+  6. Objetivos específicos: 2 y 3 unificados, el 6 eliminado, el 5 reformulado como piloto.
+     (Ajuste posterior del autor del 2026-10-27: fuera el objetivo de validación y
+     abrevia el 2; quedan cuatro en rejilla 2×2.)
   7. Justificación · Técnica: «…, con aislamiento de datos (RLS) si se llega a aplicar a otros
      centros de formación y automatización 100 % en código».
   8. Marco teórico: fuera «; SENA (2022)»; «SENA (2026)» → «PETIC SENA (2023-2026)»; se añaden el

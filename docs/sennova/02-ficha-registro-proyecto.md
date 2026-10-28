@@ -69,6 +69,15 @@ Desarrollar una plataforma web progresiva y multicanal que centralice la gestió
 4. Validar con el área: pruebas de usabilidad (SUS) y comparación pre/post de indicadores.
 5. Aplicar la solución en el piloto de 1–2 fichas con la información representativa entregada por el área.
 
+> **Nota de divergencia (2026-10-27, tarde).** La lámina de objetivos de la ponencia
+> presenta **cuatro** objetivos específicos: diagnosis, diseño, IA Local y aplicación en
+> el piloto. Este instrumento registra **cinco**: los cuatro anteriores más la validación
+> con el área (pruebas de usabilidad *SUS* y comparación pre/post de indicadores).
+> La diferencia es de presentación, no de alcance: la evaluación con el área se mantiene
+> dentro del piloto y aparece descrita en la diapositiva de resultados parciales como
+> «evaluación en curso». La unificación definitiva de la lista entre este instrumento,
+> la ficha de registro y la lámina queda como decisión pendiente del autor.
+
 ---
 
 ## 7. Productos comprometidos
