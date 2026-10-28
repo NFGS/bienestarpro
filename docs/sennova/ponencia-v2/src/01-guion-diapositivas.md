@@ -46,7 +46,7 @@ Los videos arrancan solos al entrar la diapositiva (autoplay), sin audio, con fo
 
 ## 3 · Problema de investigación  *(plantilla s3 · marco)*
 - **Título:** `Problema de investigación`
-- **Introducción (vivo):** `La gestión del bienestar se apoyaba en herramientas dispersas y manuales, con cuatro cuellos de botella:`
+- **Introducción (vivo):** `La gestión del área se apoyaba en herramientas dispersas y manuales, con cuatro cuellos de botella:`
 - **Cuatro tarjetas (ícono + título + frase):**
   1. `Información dispersa` — `Hojas de cálculo, papel y chats, sin trazabilidad.`
   2. `Avisos tardíos` — `Canales informales y consultas repetitivas.`

@@ -13,7 +13,9 @@ Puertas:
   9. Panel/texto esperado en cada diapositiva (cotejo con el guion literal).
  10. Integridad del paquete: relaciones, tipos de relación, identificadores únicos,
      medios íntegros, lista de diapositivas y presencia de notas.
- 11. Pósteres: cada póster es un fotograma real de su propio video.
+  11. Pósteres: cada póster es un fotograma real de su propio video.
+  12. La variante «sin animaciones» dice lo mismo que la principal (el respaldo no
+      puede quedar desfasado), no conserva árboles de tiempos y mantiene los 7 videos.
 """
 from __future__ import annotations
 
@@ -717,6 +719,60 @@ try:
                     ok(f"{mp4}: el póster es un fotograma real (Δ={mejor:.1f})")
 except Exception as exc:  # si falta ffmpeg o Pillow, no se rompe la verificación
     warns.append(f"no se pudo verificar los pósteres contra los fotogramas: {type(exc).__name__}: {exc}")
+
+# ────────────────────────────────────────────── 12. equivalencia de las dos variantes
+# La variante «sin animaciones» es el respaldo si un equipo no reproduce los videos.
+# Se deriva de la principal quitando el árbol de tiempos, de modo que ambas deben
+# decir EXACTAMENTE lo mismo: si el respaldo quedara desfasado (por ejemplo, con
+# una redacción anterior), en el encuentro se presentaría un texto distinto.
+print("\n[12] La variante «sin animaciones» dice lo mismo que la principal")
+FLAT = DECK.with_name(DECK.stem + " (sin animaciones).pptx")
+if not FLAT.exists():
+    fail("no existe la variante «sin animaciones»")
+else:
+    zf_plana = zipfile.ZipFile(FLAT)
+
+    def texto_slide(datos: bytes) -> str:
+        return " ".join(re.findall(r"<a:t>([^<]*)</a:t>", datos.decode("utf8")))
+
+    dif_texto, dif_notas = [], []
+    for n in range(1, 19):
+        a = f"ppt/slides/slide{n}.xml"
+        if a not in zf_plana.namelist():
+            dif_texto.append(n)
+            continue
+        if texto_slide(zf.read(a)) != texto_slide(zf_plana.read(a)):
+            dif_texto.append(n)
+        nota = f"ppt/notesSlides/notesSlide{n}.xml"
+        if nota in zf_plana.namelist() and nota in zf.namelist():
+            if texto_slide(zf.read(nota)) != texto_slide(zf_plana.read(nota)):
+                dif_notas.append(n)
+    if dif_texto:
+        fail(f"las diapositivas {dif_texto} no tienen el mismo texto en las dos variantes")
+    else:
+        ok("las 18 diapositivas tienen texto idéntico en las dos variantes")
+    if dif_notas:
+        fail(f"las notas de las diapositivas {dif_notas} no coinciden entre las dos variantes")
+    else:
+        ok("las notas del orador coinciden en las dos variantes")
+    # la variante plana no debe conservar árboles de tiempos
+    con_timing = [
+        n for n in sorted(x for x in zf_plana.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", x))
+        if b"<p:timing" in zf_plana.read(n)
+    ]
+    if con_timing:
+        fail(f"la variante «sin animaciones» conserva árbol de tiempos en {con_timing}")
+    else:
+        ok("la variante «sin animaciones» no conserva ningún árbol de tiempos")
+    # y debe conservar los videos (es el respaldo de la reproducción)
+    n_videos_plana = sum(
+        1 for n in zf_plana.namelist()
+        if n.startswith("ppt/media/") and n.endswith(".mp4")
+    )
+    if n_videos_plana != 7:
+        fail(f"la variante «sin animaciones» tiene {n_videos_plana} videos; se esperan 7")
+    else:
+        ok("la variante «sin animaciones» conserva los 7 videos")
 
 # ─────────────────────────────────────────────────────────── resumen
 print("\n" + "=" * 78)

@@ -64,7 +64,26 @@ Plan B, en este orden:
 - **Aparece el aviso de reparación** → no se presenta ese archivo; se usa la otra
   variante y se avisa al líder del semillero.
 
-## Después de la firma
+## Firma del ADR-0018 (en la sesión, antes de proyectar)
 
-Al firmar el ADR-0018, registrar la firma en el bloque «Aprobación» del ADR y
-actualizar el índice `docs/adr/README.md` (ver `docs/adr/ADR-0018-alcance-cierre-modulos-y-conservacion-codigo.md`).
+El ADR-0018 queda «Aceptada (pendiente de firma)» hasta que el líder del semillero firme
+en la presentación. Es un paso de la sesión, no una tarea posterior:
+
+1. Proyectar la diapositiva 14 (resultados parciales), donde se enuncia el alcance.
+2. Firmar el ADR-0018: nombre, rol y fecha.
+3. Registrar la firma en la documentación con un solo comando:
+
+```bash
+python3 docs/adr/firmar_adr_0018.py --nombre "Nombre completo" --fecha AAAA-MM-DD
+```
+
+El script cambia el estado del ADR a «Aceptada y firmada», rellena la fila del bloque
+«Aprobación» y propaga el cambio a la fila y a la bitácora del índice
+`docs/adr/README.md`. Después se revisa y se commitea:
+
+```bash
+git diff docs/adr/
+git add docs/adr && git commit -m "docs(adr): registra la firma del ADR-0018"
+```
+
+El script es idempotente: si el ADR ya está firmado, no hace nada.

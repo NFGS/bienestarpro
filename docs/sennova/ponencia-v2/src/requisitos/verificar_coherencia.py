@@ -252,6 +252,58 @@ def main() -> int:
         except Exception as exc:
             aviso(f"no se pudo comparar la lámina con los instrumentos: {type(exc).__name__}: {exc}")
 
+    # Los mismos objetivos, contados en los demás entregables: póster y proyecto .docx.
+    # Deben coincidir con los instrumentos; si no, la diferencia debe estar declarada.
+    def contar_en_entregables() -> dict:
+        salida = {}
+        poster = ROOT / "Póster - Encuentro de Investigación 2026 | BienestarPro.pptx"
+        if poster.exists():
+            try:
+                import zipfile
+                z = zipfile.ZipFile(poster)
+                txt = " ".join(
+                    " ".join(re.findall(r"<a:t>([^<]*)</a:t>", z.read(n).decode("utf8")))
+                    for n in z.namelist() if re.match(r"ppt/slides/slide\d+\.xml$", n)
+                )
+                i = txt.find("Objetivos específicos")
+                if i >= 0:
+                    seg = txt[i:txt.find("Palabras clave", i)]
+                    salida["póster"] = len([o for o in seg.split("•") if len(o.strip()) > 25]) - 1
+            except Exception:
+                pass
+        docx = ROOT / "Proyecto de Investigación | BienestarPro.docx"
+        if docx.exists():
+            try:
+                import zipfile
+                z = zipfile.ZipFile(docx)
+                txt = " ".join(
+                    re.findall(r"<w:t[^>]*>([^<]*)</w:t>", z.read("word/document.xml").decode("utf8"))
+                )
+                i = txt.find("Objetivos específicos")
+                if i >= 0:
+                    seg = txt[i:txt.find("En este apartado", i)]
+                    salida["proyecto .docx"] = len([o for o in seg.split(". ") if len(o.strip()) > 25]) - 1
+            except Exception:
+                pass
+        return salida
+
+    conteos = contar_en_entregables()
+    for nombre, n in conteos.items():
+        if n != n_protocolo:
+            declarada = any(
+                "divergencia" in (ROOT / rel).read_text(encoding="utf8").lower()
+                for rel in ("docs/sennova/01-protocolo-investigacion.md",
+                            "docs/sennova/02-ficha-registro-proyecto.md")
+            )
+            if declarada:
+                aviso(f"el {nombre} declara {n} objetivos y los instrumentos {n_protocolo}; "
+                      "la diferencia está declarada")
+            else:
+                fail(f"el {nombre} declara {n} objetivos y los instrumentos {n_protocolo}, "
+                     "y la diferencia no está declarada")
+        else:
+            ok(f"el {nombre} declara los mismos {n} objetivos que los instrumentos")
+
     print("\n[6] Prototipo de los flujos vigentes")
     # El documento de wireframes afirma que los flujos A′/B′/C′ están prototipados.
     # La afirmación debe ser verificable: el prototipo tiene que existir, cubrir los tres

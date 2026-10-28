@@ -196,7 +196,7 @@ def s3(slide, ctx):
     LIMIT = 5.60          # la franja de redes horneada empieza en y=5,65 (x < 3,5)
     GAP = 0.08
     steps = []
-    intro = [P(R("La gestión del bienestar se apoyaba en herramientas dispersas y manuales, con cuatro cuellos de botella:", 16))]
+    intro = [P(R("La gestión del área se apoyaba en herramientas dispersas y manuales, con cuatro cuellos de botella:", 16))]
     iw = 10.1             # el logo SENA ocupa x >= 11,16 hasta y = 2,14
     ih = need_h(intro, iw) + 0.04
     y = 1.5

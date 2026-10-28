@@ -123,8 +123,9 @@ DOCX_REPL: dict[int, str] = {
         "conocimiento institucional, con potencial de replicación multi-centro.",
     19: "Levantar y caracterizar el proceso actual (AS-IS) con entrevistas, observación y una línea base de "
         "indicadores, antes del piloto.",
-    20: "Diseñar y desarrollar la arquitectura multi-tenant, con hub de notificaciones y PWA offline-first, "
-        "documentada con decisiones de arquitectura (ADR).",
+    20: "Diseñar y desarrollar la arquitectura multi-tenant, la experiencia de usuario para baja alfabetización "
+        "digital y los módulos de gestión, notificaciones, contactos, noticias, encuestas, reuniones e informes, "
+        "documentado con decisiones de arquitectura (ADR).",
     21: "Implementar los módulos del piloto (administración, fichas, notificaciones, contactos de emergencia, "
         "noticias, encuestas, reuniones e informes) con pruebas automatizadas cuando apliquen.",
     22: "Integrar una aplicación de IA Local basada en RAG (Lewis et al., 2020), con datos que no salen del equipo.",
@@ -153,7 +154,8 @@ DOCX_REPL: dict[int, str] = {
     51: "A la fecha, el proyecto documentó la Fase 0 (AS-IS, instrumentos de línea base listos y consentimientos "
         "informados), los requisitos del piloto (ERS, casos de uso e historias de usuario con matrices de trazabilidad "
         "entre requisito, caso de uso, historia y prueba) y la arquitectura de referencia, con sus decisiones de "
-        "arquitectura documentadas.",
+        "arquitectura documentadas. El alcance vigente son nueve módulos: 34 requisitos funcionales, 30 casos de "
+        "uso, 31 historias de usuario, 12 requisitos no funcionales y 14 decisiones de arquitectura (ADR).",
     52: "En la construcción se implementaron y verificaron los módulos de gestión del piloto: Administración "
         "(identidad con Argon2id, RBAC, auditoría y doble factor TOTP obligatorio para roles administrativos), "
         "directorio multi-tenant, notificaciones multicanal con acuses, contactos de emergencia con acceso restringido "
@@ -183,6 +185,13 @@ DOCX_REPL: dict[int, str] = {
     72: "Bienestar al aprendiz; PWA; notificaciones multicanal; IA local; RAG; multi-tenant; usabilidad; Design "
         "Science Research.",
 }
+# Párrafos que se eliminan por completo (índices sobre el documento original, antes de
+# cualquier sustitución). El 21 es el objetivo «Implementar los módulos del piloto», que la
+# unificación de objetivos (2 y 3 del protocolo) convirtió en parte del objetivo 2; el
+# proyecto de investigación debe quedar con los mismos cinco objetivos que el protocolo de
+# investigación, la ficha de registro y el póster.
+DOCX_DEL: set[int] = {21}
+
 # renumerar la fila del cronograma (96) puede no coincidir con el índice real: se ajusta tras inspeccionar
 
 
@@ -223,11 +232,26 @@ def fix_docx():
         items = {i.filename: z.read(i.filename) for i in z.infolist()}
     x = items["word/document.xml"].decode("utf8")
     paras = list(re.finditer(r"<w:p[ >].*?</w:p>", x, re.S))
+    # Guarda de idempotencia: si el objetivo eliminado ya no está, la corrección ya se
+    # aplicó y volver a ejecutarla desplazaría los índices de los demás párrafos.
+    texto_documento = " ".join(
+        "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", m.group(0))) for m in paras
+    )
+    if "Implementar los módulos del piloto" not in texto_documento:
+        print(".docx: la lista de objetivos ya está corregida; no se vuelve a aplicar")
+        return
+
     out, cursor, n = [], 0, 0
     for m in paras:
-        out.append(x[cursor:m.start()])
+        texto_crudo = x[cursor:m.start()]
         p = m.group(0)
         texto = "".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", p))
+        if n in DOCX_DEL:
+            # se omite el párrafo (con su sangría y su estilo)
+            cursor = m.end()
+            n += 1
+            continue
+        out.append(texto_crudo)
         if n in DOCX_REPL and texto.strip():
             nuevo = DOCX_REPL[n]
             # conserva el formato del primer run con texto; sustituye el contenido
@@ -256,7 +280,8 @@ def fix_docx():
     with zipfile.ZipFile(DOCX, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in items.items():
             z.writestr(name, data)
-    print(f".docx: {len(DOCX_REPL)} párrafos actualizados (de {n} existentes) + ficha del semillero E-QUID")
+    print(f".docx: {len(DOCX_REPL)} párrafos actualizados y {len(DOCX_DEL)} eliminado(s) "
+          f"(de {n} existentes) + ficha del semillero E-QUID")
 
 
 if __name__ == "__main__":
