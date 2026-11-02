@@ -9,6 +9,7 @@ export const DEFAULT_TEMPLATES: Record<string, string> = {
   evento_recordatorio:
     '{{name}}, recuerda confirmar tu refrigerio del {{date}} (jornada {{journey}}): {{confirmUrl}}',
   reunion_aviso: 'Hola {{name}}. Tienes una reunión programada: {{detail}}',
+  informe_periodico: 'Hola {{name}}. {{detail}}',
   generico: 'Hola {{name}}. {{detail}}',
 };
 
@@ -16,6 +17,7 @@ export const DEFAULT_SUBJECTS: Record<string, string> = {
   evento_convocatoria: 'Convocatoria de refrigerio — BienestarPro',
   evento_recordatorio: 'Recordatorio de refrigerio — BienestarPro',
   reunion_aviso: 'Aviso de reunión — BienestarPro',
+  informe_periodico: 'Informe periódico — BienestarPro',
   generico: 'Aviso — BienestarPro',
 };
 

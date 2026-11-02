@@ -1,4 +1,4 @@
-import { kioskEntry, kioskExit } from '../lib/api';
+import { ApiError, kioskEntry, kioskExit } from '../lib/api';
 import { registerSignOutCleaner } from '../pwa/clear-app-caches';
 
 export type QueuedOperation =
@@ -100,9 +100,11 @@ export async function queuedOperations(): Promise<QueuedOperation[]> {
 export async function flushEquipmentQueue(token: string): Promise<{
   sent: number;
   pending: number;
+  rejected: number;
 }> {
   const operations = await readAll();
   let sent = 0;
+  let rejected = 0;
   for (const operation of operations) {
     try {
       if (operation.kind === 'entry') {
@@ -112,11 +114,23 @@ export async function flushEquipmentQueue(token: string): Promise<{
       }
       await remove(operation.id);
       sent += 1;
-    } catch {
-      // Se conserva para el siguiente intento; no se pierde el registro.
+    } catch (error) {
+      // 4xx (salvo timeout/rate-limit) es un rechazo definitivo: reintentarlo para siempre
+      // bloquearía la cola. Los fallos de red y 5xx sí se conservan.
+      const permanent =
+        error instanceof ApiError &&
+        error.status !== undefined &&
+        error.status >= 400 &&
+        error.status < 500 &&
+        error.status !== 408 &&
+        error.status !== 429;
+      if (permanent) {
+        await remove(operation.id);
+        rejected += 1;
+      }
     }
   }
-  return { sent, pending: (await readAll()).length };
+  return { sent, pending: (await readAll()).length, rejected };
 }
 
 export function newClientUuid(): string {

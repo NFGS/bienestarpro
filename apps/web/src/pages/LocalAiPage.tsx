@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import {
   classifyAi,
@@ -59,18 +59,18 @@ export default function LocalAiPage({ token, role, onBack }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function loadDocuments(): Promise<void> {
+  const loadDocuments = useCallback(async (): Promise<void> => {
     if (!canManage) return;
     try {
       setDocuments(await listAiDocuments(token));
     } catch (err) {
       setError(describeError(err, 'No se pudo cargar la base documental.'));
     }
-  }
+  }, [token, canManage]);
 
   useEffect(() => {
     void loadDocuments();
-  }, [token, canManage]);
+  }, [loadDocuments]);
 
   async function handleQuery(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
