@@ -50,7 +50,7 @@ describe('EquipmentPage (M3)', () => {
     fireEvent.change(screen.getByLabelText('Nombre del prestatario'), {
       target: { value: 'Ana Pérez' },
     });
-    fireEvent.change(screen.getByLabelText('Documento'), {
+    fireEvent.change(screen.getByLabelText('Documento del prestatario'), {
       target: { value: '1001' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Registrar préstamo' }));

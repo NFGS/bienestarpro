@@ -323,6 +323,7 @@ function Views({ session, onLogout }: ViewsProps) {
         token={session.accessToken}
         role={session.user.role}
         onBack={() => setView('home')}
+        onSignOut={onLogout}
       />
     );
   }

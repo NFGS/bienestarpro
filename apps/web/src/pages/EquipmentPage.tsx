@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react';
+import { useIdleLogout } from '../auth/useIdleLogout';
+import HistoryPanel from './equipment/HistoryPanel';
+import KioskPanel from './equipment/KioskPanel';
+import VisitorsPanel from './equipment/VisitorsPanel';
 import type { FormEvent } from 'react';
 import {
   createEquipment,
@@ -15,12 +19,17 @@ interface Props {
   token: string;
   role: string;
   onBack: () => void;
+  onSignOut?: () => void | Promise<void>;
 }
 
 const MANAGE_ROLES = ['superadmin', 'coordinacion', 'porteria'];
 
 /** M3: inventario y préstamos de equipos portátiles desde portería. */
-export default function EquipmentPage({ token, role, onBack }: Props) {
+export default function EquipmentPage({ token, role, onBack, onSignOut }: Props) {
+  useIdleLogout({
+    timeoutSeconds: role === 'porteria' ? 600 : null,
+    onExpire: () => void onSignOut?.(),
+  });
   const canManage = MANAGE_ROLES.includes(role);
   const [items, setItems] = useState<EquipmentRow[]>([]);
   const [loans, setLoans] = useState<EquipmentLoanRow[]>([]);
@@ -235,7 +244,7 @@ export default function EquipmentPage({ token, role, onBack }: Props) {
               <input id="loan-name" value={borrowerName} onChange={(e) => setBorrowerName(e.target.value)} required />
             </div>
             <div className="field">
-              <label htmlFor="loan-document">Documento</label>
+              <label htmlFor="loan-document">Documento del prestatario</label>
               <input id="loan-document" value={borrowerDocument} onChange={(e) => setBorrowerDocument(e.target.value)} required />
             </div>
             <div className="field">
@@ -256,6 +265,10 @@ export default function EquipmentPage({ token, role, onBack }: Props) {
           </form>
         </section>
       ) : null}
+
+      {canManage ? <KioskPanel token={token} /> : null}
+      {canManage ? <VisitorsPanel token={token} /> : null}
+      {canManage ? <HistoryPanel token={token} /> : null}
 
       <section className="card">
         <h2>Historial reciente ({loans.length})</h2>

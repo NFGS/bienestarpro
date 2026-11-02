@@ -1815,3 +1815,132 @@ export function returnEquipmentLoan(
     body: JSON.stringify({}),
   });
 }
+
+// ---------- M3 portería: kiosco, visitantes e historial ----------
+
+export interface EquipmentVisitRow {
+  visit: {
+    id: string;
+    equipmentId: string;
+    ownerName: string;
+    ownerDocument: string;
+    ownerType: string;
+    enteredAt: string;
+    exitedAt: string | null;
+    anomaly: boolean;
+    anomalyReason: string | null;
+    exitReason: string | null;
+  };
+  equipmentCode: string;
+  equipmentName: string;
+  serial: string | null;
+}
+
+export interface EquipmentVisitorRow {
+  id: string;
+  document: string;
+  name: string;
+  phone: string | null;
+  consentAt: string | null;
+  createdAt: string;
+}
+
+export function kioskEntry(
+  token: string,
+  payload: {
+    equipmentId?: string;
+    serial?: string;
+    ownerName: string;
+    ownerDocument: string;
+    ownerType: 'aprendiz' | 'instructor' | 'funcionario' | 'visitante';
+    entryClientUuid: string;
+  },
+): Promise<{ visit: EquipmentVisitRow['visit']; idempotent: boolean }> {
+  return request('/equipment/kiosk/entry', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function kioskExit(
+  token: string,
+  payload: {
+    equipmentId?: string;
+    serial?: string;
+    ownerDocument?: string;
+    reason?: string;
+    exitClientUuid: string;
+  },
+): Promise<{ visit: EquipmentVisitRow['visit']; idempotent: boolean }> {
+  return request('/equipment/kiosk/exit', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function listInside(token: string): Promise<EquipmentVisitRow[]> {
+  return request<EquipmentVisitRow[]>('/equipment/kiosk/inside', {
+    headers: authHeaders(token),
+  });
+}
+
+export function listEquipmentHistory(
+  token: string,
+  filters: { from?: string; to?: string; owner?: string; serial?: string; status?: string } = {},
+): Promise<EquipmentVisitRow[]> {
+  const query = new URLSearchParams(
+    Object.entries(filters).filter(([, value]) => value !== undefined && value !== '') as [string, string][],
+  ).toString();
+  return request<EquipmentVisitRow[]>(`/equipment/history${query ? `?${query}` : ''}`, {
+    headers: authHeaders(token),
+  });
+}
+
+export async function downloadEquipmentReport(
+  token: string,
+  from?: string,
+  to?: string,
+): Promise<void> {
+  const query = new URLSearchParams({
+    ...(from ? { from } : {}),
+    ...(to ? { to } : {}),
+  }).toString();
+  const res = await fetchWithSession(`/equipment/report${query ? `?${query}` : ''}`, {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    const cause = await readApiError(res);
+    throw new ApiError('No se pudo exportar el reporte de portería.', cause.code, {
+      status: cause.status,
+      module: cause.module,
+    });
+  }
+  const disposition = res.headers.get('content-disposition') ?? '';
+  const filename = /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'porteria.csv';
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export function listVisitors(token: string): Promise<EquipmentVisitorRow[]> {
+  return request<EquipmentVisitorRow[]>('/equipment/visitors', {
+    headers: authHeaders(token),
+  });
+}
+
+export function upsertVisitor(
+  token: string,
+  payload: { document: string; name: string; phone?: string; consentAt: string },
+): Promise<EquipmentVisitorRow> {
+  return request<EquipmentVisitorRow>('/equipment/visitors', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
