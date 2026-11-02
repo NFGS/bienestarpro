@@ -19,6 +19,7 @@ import type {
   GroupDetail,
   UserRow,
 } from '../lib/api';
+import { useModules } from '../modules/useModules';
 
 const POLICY_VERSION = 'aviso-privacidad-v1';
 const CONTACTS_ROLES = ['superadmin', 'coordinacion'];
@@ -64,7 +65,10 @@ export default function GroupDetailPage({ token, role, groupId, onBack }: Props)
     relationship: '',
     phone: '',
   });
-  const canSeeContacts = CONTACTS_ROLES.includes(role);
+  const { isEnabled } = useModules();
+  // Los contactos de emergencia son el módulo opcional M10 (ADR-0019): sin él no se ofrecen.
+  const canSeeContacts =
+    CONTACTS_ROLES.includes(role) && isEnabled('emergency_contacts');
 
   const load = useCallback(async () => {
     try {
@@ -402,7 +406,7 @@ export default function GroupDetailPage({ token, role, groupId, onBack }: Props)
                       </button>
                     ) : null}
                   </div>
-                  {expandedLearner === learner.id ? (
+                  {canSeeContacts && expandedLearner === learner.id ? (
                     <div className="contacts-panel">
                       {contacts.length === 0 ? (
                         <p className="muted">

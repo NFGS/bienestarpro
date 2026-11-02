@@ -240,6 +240,47 @@ h2 {
   width: 100%;
 }
 
+.auth__check {
+  display: flex;
+  align-items: center;
+  gap: var(--bp-space-2);
+  min-height: 44px;
+  margin: var(--bp-space-1) 0 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.auth__check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--bp-primary);
+}
+
+/* Diálogos de sesión: expiración e inactividad (ADR-0021 §Web.4 y §Web.6) */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--bp-space-5);
+  box-sizing: border-box;
+  background: rgba(32, 42, 25, 0.55);
+}
+
+.modal__card {
+  width: min(460px, 100%);
+  max-height: calc(100svh - 2 * var(--bp-space-5));
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.modal__actions {
+  width: 100%;
+  margin-top: var(--bp-space-3);
+}
+
 .home__actions {
   display: flex;
   gap: var(--bp-space-3);
@@ -479,4 +520,403 @@ textarea {
   justify-content: space-between;
   gap: var(--bp-space-4);
   padding: 2px 0;
+}
+
+/* ==========================================================================
+   Módulos activables y página «Centros» (ADR-0019, paquete C2)
+   Solo tokens del design system (docs/03-ux/02-design-system.md): sin colores
+   nuevos, texto de 16 px o más, objetivos de 48 px y foco global visible.
+   ========================================================================== */
+
+/* Banners: variantes que faltaban y versión con icono (Regla del Estado con Icono) */
+.banner--warning {
+  background: var(--bp-warning-tint);
+  color: var(--bp-warning);
+}
+
+.banner--info {
+  background: var(--bp-info-tint);
+  color: var(--bp-info);
+}
+
+.banner--icon {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bp-space-3);
+}
+
+.status-icon {
+  flex: none;
+}
+
+.banner--icon > .status-icon {
+  margin-top: 2px;
+}
+
+.banner__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.banner__body p {
+  margin: 0;
+}
+
+.banner__body p + p {
+  margin-top: var(--bp-space-2);
+}
+
+.banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-3);
+  margin-top: var(--bp-space-3);
+}
+
+/* Botón de peligro: solo dentro de confirmaciones de acciones destructivas */
+.btn--danger {
+  background: var(--bp-surface);
+  color: var(--bp-error);
+  border: 2px solid var(--bp-error);
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: var(--bp-error-tint);
+}
+
+/* Ayuda y error de campo: icono + texto, vinculados con aria-describedby */
+.field__help {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--bp-text-secondary);
+}
+
+.field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bp-space-2);
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--bp-error);
+}
+
+.field__error .status-icon {
+  margin-top: 2px;
+}
+
+.field input[aria-invalid='true'] {
+  border: 2px solid var(--bp-error);
+}
+
+.input--code {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-3);
+}
+
+.form-actions .btn {
+  width: auto;
+  flex: 1 1 12rem;
+}
+
+/* Espera, error de carga y aviso de módulo inactivo */
+.modules-strip {
+  padding: var(--bp-space-4) var(--bp-space-5) 0;
+}
+
+.modules-strip .banner {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.modules-loading {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--bp-space-5);
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.modules-loading p {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--bp-text-secondary);
+}
+
+.module-notice {
+  max-width: 560px;
+}
+
+.module-notice .banner {
+  margin-bottom: var(--bp-space-5);
+}
+
+/* Página «Centros» */
+.centers-page .chip {
+  font-size: 1rem;
+  padding: var(--bp-space-1) var(--bp-space-3);
+}
+
+.centers-page .admin__actions {
+  flex-wrap: wrap;
+}
+
+.centers-page .card > .btn--primary {
+  margin: var(--bp-space-2) 0 var(--bp-space-4);
+}
+
+/* Módulos de un centro: filas, interruptor de texto y confirmación en línea */
+.module-group__title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  margin: var(--bp-space-5) 0 var(--bp-space-1);
+}
+
+.module-list {
+  list-style: none;
+  margin: var(--bp-space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bp-space-2);
+}
+
+.module-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bp-space-3);
+  border: 1px solid var(--bp-border-subtle);
+  border-radius: var(--bp-radius-md);
+  padding: var(--bp-space-3) var(--bp-space-4);
+}
+
+.module-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bp-space-1);
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.module-row__name {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.module-row__note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bp-space-2);
+  margin: 0;
+  font-size: 1rem;
+  color: var(--bp-text-secondary);
+}
+
+.module-row__note .status-icon {
+  margin-top: 2px;
+}
+
+.module-row__control {
+  flex: none;
+}
+
+.module-row .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bp-space-1);
+  font-size: 1rem;
+  padding: var(--bp-space-1) var(--bp-space-3);
+}
+
+/* Interruptor de texto: «Activo» / «Inactivo», 48 px de alto, nunca solo color */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bp-space-3);
+  min-width: 9.5rem;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 var(--bp-space-4) 0 var(--bp-space-2);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--bp-text-secondary);
+  background: var(--bp-surface);
+  border: 2px solid var(--bp-border-input);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.switch__track {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--bp-border-input);
+  border-radius: 999px;
+  background: var(--bp-surface-alt);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bp-text-secondary);
+  transition:
+    transform 150ms ease,
+    background-color 150ms ease;
+}
+
+.switch[aria-checked='true'] {
+  color: var(--bp-primary);
+  border-color: var(--bp-primary);
+}
+
+.switch[aria-checked='true'] .switch__track {
+  background: var(--bp-primary);
+  border-color: var(--bp-primary);
+}
+
+.switch[aria-checked='true'] .switch__thumb {
+  background: var(--bp-on-primary);
+  transform: translateX(20px);
+}
+
+.switch:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--bp-surface-alt);
+}
+
+.switch[aria-busy='true'],
+.switch[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.switch[aria-disabled='true'] {
+  opacity: 0.65;
+}
+
+.switch:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Confirmación en línea al desactivar un módulo */
+.confirm {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bp-space-2);
+  border-top: 1px solid var(--bp-border-subtle);
+  padding-top: var(--bp-space-3);
+}
+
+.confirm__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.confirm__text {
+  margin: 0;
+}
+
+.confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bp-space-3);
+  margin-top: var(--bp-space-2);
+}
+
+.confirm__actions .btn {
+  width: auto;
+  flex: 1 1 10rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch__track,
+  .switch__thumb {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   PWA: aviso de versión nueva e instalación (P1, ADR-0008, RNF-12)
+   Solo tokens del design system: sin colores nuevos, texto de 16 px o más y
+   botones de 48 px (heredados de .btn).
+   ========================================================================== */
+
+/* Botón terciario: texto verde sin borde (design system, «Botones») */
+.btn--tertiary {
+  background: transparent;
+  color: var(--bp-primary);
+  border-color: transparent;
+}
+
+.btn--tertiary:hover:not(:disabled) {
+  background: var(--bp-surface-alt);
+}
+
+/* Aviso de versión nueva: flota sobre el contenido sin tapar la página ni robar el foco */
+.pwa-notice {
+  position: fixed;
+  inset-inline: var(--bp-space-4);
+  bottom: calc(var(--bp-space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  max-width: 560px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+
+.pwa-notice > * {
+  pointer-events: auto;
+}
+
+.pwa-notice .banner {
+  margin-bottom: 0;
+  box-shadow: var(--bp-shadow-2);
+}
+
+/* Oferta de instalación: en el flujo de la página, con el ancho de su tarjeta */
+.pwa-install {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.pwa-install .banner {
+  margin-bottom: 0;
+}
+
+.home .pwa-install {
+  max-width: none;
+  margin-bottom: var(--bp-space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--tertiary {
+    transition: none;
+  }
 }

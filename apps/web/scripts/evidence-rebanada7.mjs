@@ -4,27 +4,21 @@
  * agregados con exportación CSV.
  * Requisitos: API en http://127.0.0.1:3001, web en http://localhost:5173 y el
  * usuario demo con TOTP enrolado.
- * Uso (desde apps/web): TOTP_SECRET=<secreto> node scripts/evidence-rebanada7.mjs
+ * Uso (desde apps/web): EVIDENCE_USER=<correo> EVIDENCE_PASSWORD=<clave> EVIDENCE_TOTP_SECRET=<secreto> \
+ *   node scripts/evidence-rebanada7.mjs   (variables: scripts/lib/evidence-env.mjs)
  */
 import { mkdirSync } from 'node:fs';
 import { generateSync } from 'otplib';
 import { chromium } from 'playwright';
+import { readEvidenceEnv } from './lib/evidence-env.mjs';
 
-const BASE = process.env.EVIDENCE_URL ?? 'http://localhost:5173';
-const OUT = process.env.EVIDENCE_OUT ?? '../../docs/04-construccion/evidencias';
-const SECRET = process.env.TOTP_SECRET;
-const COORD = {
-  identifier: 'coordinacion.demo@bienestarpro.local',
-  password: 'Demo1234*',
-};
-const APRENDIZ = {
-  identifier: 'aprendiz.demo@bienestarpro.local',
-  password: 'Aprendiz123*',
-};
-
-if (!SECRET) {
-  throw new Error('Define TOTP_SECRET (secreto TOTP del usuario demo)');
-}
+const {
+  baseUrl: BASE,
+  outDir: OUT,
+  totpSecret: SECRET,
+  coordinator: COORD,
+  learner: APRENDIZ,
+} = readEvidenceEnv({ learner: true });
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();

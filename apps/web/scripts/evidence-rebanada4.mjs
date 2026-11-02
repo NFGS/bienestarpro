@@ -3,23 +3,21 @@
  * y acuses de la convocatoria de un evento.
  * Requisitos: API en http://127.0.0.1:3001 (con Redis para el relay), web en
  * http://localhost:5173 y el usuario demo con TOTP enrolado.
- * Uso (desde apps/web): TOTP_SECRET=<secreto> node scripts/evidence-rebanada4.mjs
+ * Uso (desde apps/web): EVIDENCE_USER=<correo> EVIDENCE_PASSWORD=<clave> EVIDENCE_TOTP_SECRET=<secreto> \
+ *   node scripts/evidence-rebanada4.mjs   (variables: scripts/lib/evidence-env.mjs)
  */
 import { mkdirSync } from 'node:fs';
 import { generateSync } from 'otplib';
 import { chromium } from 'playwright';
+import { readEvidenceEnv } from './lib/evidence-env.mjs';
 
-const BASE = process.env.EVIDENCE_URL ?? 'http://localhost:5173';
-const OUT = process.env.EVIDENCE_OUT ?? '../../docs/04-construccion/evidencias';
-const SECRET = process.env.TOTP_SECRET;
-const DEMO = {
-  identifier: 'coordinacion.demo@bienestarpro.local',
-  password: 'Demo1234*',
-};
-
-if (!SECRET) {
-  throw new Error('Define TOTP_SECRET (secreto TOTP del usuario demo)');
-}
+const {
+  baseUrl: BASE,
+  outDir: OUT,
+  totpSecret: SECRET,
+  coordinator: DEMO,
+  learnerEmail: LEARNER_EMAIL,
+} = readEvidenceEnv({ learnerEmail: true });
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
@@ -41,7 +39,7 @@ const token = await page.evaluate(() => {
 });
 
 // Asegura correo en el aprendiz activo de la ficha de ejemplo (destinatario).
-await page.evaluate(async (accessToken) => {
+await page.evaluate(async ({ accessToken, learnerEmail }) => {
   const headers = {
     Authorization: `Bearer ${accessToken}`,
     'Content-Type': 'application/json',
@@ -63,10 +61,10 @@ await page.evaluate(async (accessToken) => {
     await fetch(`http://localhost:3001/api/learners/${active.id}`, {
       method: 'PATCH',
       headers,
-      body: JSON.stringify({ email: 'aprendiz.demo@bienestarpro.local' }),
+      body: JSON.stringify({ email: learnerEmail }),
     });
   }
-}, token);
+}, { accessToken: token, learnerEmail: LEARNER_EMAIL });
 
 // Preferencias de notificación (RF-24)
 await page.click('button:has-text("Preferencias")');

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2B7A00" />
+    <meta name="robots" content="noindex" />
+    <title>Sin conexión · BienestarPro</title>
+    <!--
+      Página de respaldo del service worker (ADR-0008, RNF-12). Se precachea con el cascarón y se
+      muestra cuando una navegación falla sin red y no hay otra cosa que servir.
+      Es un archivo único y autónomo (sin scripts ni peticiones externas) para que siga
+      funcionando aunque no haya nada más en caché. «Reintentar» es un formulario GET: vuelve a
+      pedir esta misma dirección sin necesitar JavaScript.
+      Valores del design system (docs/03-ux/02-design-system.md): primario #2B7A00 (hover #236300,
+      presionado #1C4E00), fondo #F3F6F0, superficie #FFFFFF, texto #202A19 / #55654B,
+      borde #D5DFCE, franja de identidad #39A900 + #FF7B00 (decorativa).
+    -->
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.5;
+        color: #202a19;
+        background: #f3f6f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+      }
+      .offline {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+      }
+      .card {
+        width: min(420px, 100%);
+        padding: 24px;
+        text-align: center;
+        background: #ffffff;
+        border: 1px solid #d5dfce;
+        border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(32, 42, 25, 0.08);
+      }
+      .brand-bar {
+        height: 4px;
+        margin-bottom: 24px;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #39a900 0 60%, #ff7b00 60% 100%);
+      }
+      .icon {
+        display: block;
+        margin: 0 auto 8px;
+        color: #55654b;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.875rem;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0 0 24px;
+      }
+      button {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 24px;
+        font: inherit;
+        font-weight: 600;
+        color: #ffffff;
+        background: #2b7a00;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: background-color 150ms ease;
+      }
+      button:hover {
+        background: #236300;
+      }
+      button:active {
+        background: #1c4e00;
+      }
+      button:focus-visible {
+        outline: 3px solid #1c4e00;
+        outline-offset: 2px;
+        box-shadow: 0 0 0 5px #ffffff;
+      }
+      .note {
+        margin: 0;
+        font-size: 1rem;
+        color: #55654b;
+        text-align: center;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        button {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="offline">
+      <div class="card">
+        <div class="brand-bar" aria-hidden="true"></div>
+        <svg
+          class="icon"
+          width="48"
+          height="48"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M3.5 10.5a12 12 0 0 1 17 0" />
+          <path d="M6.3 13.3a8 8 0 0 1 11.4 0" />
+          <path d="M9.2 16.2a4 4 0 0 1 5.6 0" />
+          <path d="M12 19.5h.01" />
+          <path d="M3 3l18 18" />
+        </svg>
+        <h1>Sin conexión</h1>
+        <p>Revisa tu internet e inténtalo de nuevo.</p>
+        <form method="get">
+          <button type="submit">Reintentar</button>
+        </form>
+      </div>
+      <p class="note">BienestarPro · Bienestar al Aprendiz (SENA)</p>
+    </main>
+  </body>
+</html>

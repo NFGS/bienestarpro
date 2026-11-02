@@ -12,7 +12,7 @@ function mockFetch(routes: Record<string, unknown>): void {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
-      const path = new URL(url).pathname;
+      const path = new URL(url, 'http://localhost').pathname;
       const body = routes[path];
       if (body === undefined) {
         return Promise.resolve({

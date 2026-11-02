@@ -257,10 +257,12 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
                       ? 'todo el centro'
                       : publication.segments.map(segmentLabel).join(', ')}
                   </span>
-                  <span className="muted">
-                    Vistas {publication.totals.views} · Lecturas{' '}
-                    {publication.totals.reads} · Clics {publication.totals.clicks}
-                  </span>
+                  {publication.totals ? (
+                    <span className="muted">
+                      Vistas {publication.totals.views} · Lecturas{' '}
+                      {publication.totals.reads} · Clics {publication.totals.clicks}
+                    </span>
+                  ) : null}
                   <span className="admin__chips">
                     <span
                       className={

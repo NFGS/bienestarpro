@@ -1,5 +1,16 @@
-const API_URL: string =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:3001/api';
+import { notifyPasswordChangeRequired, notifySessionExpired } from '../auth/session-events';
+import { getAccessToken, setAccessToken } from '../auth/token-store';
+
+/**
+ * En desarrollo la web habla con `/api` y Vite lo redirige a la API (`vite.config.ts`). Así la
+ * cookie `httpOnly` de renovación es del mismo origen: la API no habilita CORS con credenciales.
+ * En producción `VITE_API_URL` puede apuntar al dominio de la API detrás del mismo sitio.
+ */
+const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
+
+function apiUrl(path: string): string {
+  return `${API_URL}${path}`;
+}
 
 export interface SessionUser {
   id: string;
@@ -9,12 +20,24 @@ export interface SessionUser {
   centerId: string | null;
 }
 
-export interface LoginResponse {
+/** Respuesta de ingreso, renovación y cambio de contraseña (ADR-0021, SEG-11/SEG-12). */
+export interface SessionResponse {
   accessToken: string;
+  /** Segundos de vida del token de acceso. */
+  expiresIn: number;
   user: SessionUser;
   /** true cuando el rol exige TOTP y aún no está configurado (RF-05). */
   totpEnrollmentRequired: boolean;
+  /** Hay que cambiar la contraseña temporal antes de continuar. */
+  mustChangePassword: boolean;
+  /** Sesión abierta como «computador compartido». */
+  sharedDevice: boolean;
+  /** Inactividad tras la cual la interfaz cierra la sesión (solo si es compartido). */
+  idleTimeoutSeconds: number | null;
 }
+
+/** Nombre anterior de la respuesta de ingreso; se conserva por compatibilidad. */
+export type LoginResponse = SessionResponse;
 
 export interface UserRow {
   id: string;
@@ -36,44 +59,236 @@ export interface AuditRow {
   createdAt: string;
 }
 
-/** Error del API con el código de negocio (p. ej. totp_required). */
+/** Código de negocio del 403 de un módulo que el centro no tiene activo (ADR-0019, regla 3). */
+export const MODULE_DISABLED_CODE = 'MODULE_DISABLED';
+
+/**
+ * Error del API con el código de negocio (p. ej. totp_required), el estado HTTP y, cuando la
+ * respuesta lo trae, la clave del módulo implicado (MODULE_DISABLED y los 409 del registro de
+ * módulos).
+ */
 export class ApiError extends Error {
   readonly code?: string;
+  /** Estado HTTP de la respuesta (403, 409…). */
+  readonly status?: number;
+  /** Clave del módulo implicado (p. ej. `surveys`). */
+  readonly module?: string;
 
-  constructor(message: string, code?: string) {
+  constructor(
+    message: string,
+    code?: string,
+    details?: { status?: number; module?: string },
+  ) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
+    this.status = details?.status;
+    this.module = details?.module;
   }
 }
 
+/** Aviso de que el API rechazó una llamada porque el módulo está inactivo para el centro. */
+export interface ModuleDisabledEvent {
+  module: string;
+  message: string;
+}
+
+type ModuleDisabledListener = (event: ModuleDisabledEvent) => void;
+
+const moduleDisabledListeners = new Set<ModuleDisabledListener>();
+
+/**
+ * Suscribe un oyente a toda respuesta `403 MODULE_DISABLED`, venga de la llamada que venga. Así
+ * la aplicación reacciona en un solo lugar (recargar los módulos y mostrar el aviso) sin que
+ * cada página lo repita. Devuelve la función que da de baja al oyente.
+ */
+export function onModuleDisabled(listener: ModuleDisabledListener): () => void {
+  moduleDisabledListeners.add(listener);
+  return () => {
+    moduleDisabledListeners.delete(listener);
+  };
+}
+
+function notifyModuleDisabled(error: ApiError): void {
+  if (error.code !== MODULE_DISABLED_CODE || !error.module) {
+    return;
+  }
+  const event: ModuleDisabledEvent = {
+    module: error.module,
+    message: error.message,
+  };
+  for (const listener of [...moduleDisabledListeners]) {
+    listener(event);
+  }
+}
+
+/** Convierte una respuesta de error en `ApiError` (mensaje, código, módulo y estado). */
+async function readApiError(res: Response): Promise<ApiError> {
+  let message = 'No se pudo completar la solicitud.';
+  let code: string | undefined;
+  let moduleKey: string | undefined;
+  try {
+    const body = (await res.json()) as {
+      message?: string | string[];
+      code?: unknown;
+      module?: unknown;
+    };
+    if (Array.isArray(body.message) && body.message.length > 0) {
+      message = body.message[0] as string;
+    } else if (typeof body.message === 'string') {
+      message = body.message;
+    }
+    code = typeof body.code === 'string' ? body.code : undefined;
+    moduleKey = typeof body.module === 'string' ? body.module : undefined;
+  } catch {
+    // Respuesta sin cuerpo JSON: se conserva el mensaje genérico.
+  }
+  return new ApiError(message, code, { status: res.status, module: moduleKey });
+}
+
+// ---------- Sesión: renovación, reintento y cierre (ADR-0021) ----------
+
+/** Rutas que no deben intentar renovar: su 401 es la respuesta legítima. */
+const NO_REFRESH_PATHS = new Set(['/auth/login', '/auth/refresh', '/auth/logout']);
+
+/** Una sola renovación por pestaña, aunque varias llamadas reciban 401 a la vez. */
+let refreshInflight: Promise<SessionResponse> | null = null;
+
+/**
+ * Tras un 401 de renovación no se vuelve a intentar: evita una tormenta de peticiones cuando la
+ * cookie ya no sirve. Se reinicia al ingresar o al renovar con éxito.
+ */
+let sessionDead = false;
+
+/** Vuelve a permitir renovaciones (tras un ingreso o una renovación correctos). */
+export function resetSessionCircuit(): void {
+  sessionDead = false;
+}
+
+function markSessionDead(): void {
+  if (sessionDead) {
+    return;
+  }
+  sessionDead = true;
+  setAccessToken(null);
+  notifySessionExpired();
+}
+
+/**
+ * Serializa la renovación entre pestañas con Web Locks: como el servidor no tiene ventana de
+ * gracia, dos pestañas que renuevan a la vez revocarían la familia. La cookie es compartida, así
+ * que la segunda pestaña rota el token que dejó la primera.
+ */
+function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  const locks =
+    typeof navigator === 'undefined'
+      ? undefined
+      : (
+          navigator as Navigator & {
+            locks?: {
+              request: <R>(name: string, callback: () => Promise<R>) => Promise<R>;
+            };
+          }
+        ).locks;
+  return locks ? locks.request('bienestarpro.refresh', task) : task();
+}
+
+/**
+ * Renueva el token de acceso con la cookie `httpOnly`. Un solo vuelo por pestaña y excluido
+ * entre pestañas. Si la renovación responde 401, la sesión ya no es recuperable: se limpia el
+ * token y se avisa a la aplicación.
+ */
+export function refreshSession(): Promise<SessionResponse> {
+  if (sessionDead) {
+    return Promise.reject(
+      new ApiError('Tu sesión venció. Ingresa de nuevo.', 'session_expired', {
+        status: 401,
+      }),
+    );
+  }
+  if (refreshInflight) {
+    return refreshInflight;
+  }
+
+  const run = async (): Promise<SessionResponse> => {
+    const res = await fetch(apiUrl('/auth/refresh'), {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+    if (!res.ok) {
+      const error = await readApiError(res);
+      if (res.status === 401) {
+        markSessionDead();
+      }
+      throw error;
+    }
+    const session = (await res.json()) as SessionResponse;
+    resetSessionCircuit();
+    setAccessToken(session.accessToken);
+    return session;
+  };
+
+  refreshInflight = withRefreshLock(run).finally(() => {
+    refreshInflight = null;
+  });
+  return refreshInflight;
+}
+
+function isNoRefreshPath(path: string): boolean {
+  return NO_REFRESH_PATHS.has(path.split('?')[0] ?? path);
+}
+
+/**
+ * `fetch` con el token de memoria. Si la respuesta es 401 renueva una vez y reintenta; el token
+ * del store manda sobre el que traiga la página (puede estar desactualizado). Las rutas de
+ * ingreso/renovación/cierre no se reintentan.
+ */
+async function fetchWithSession(path: string, init?: RequestInit): Promise<Response> {
+  const headers: Record<string, string> = {
+    ...((init?.headers as Record<string, string> | undefined) ?? {}),
+  };
+  const token = getAccessToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const send = (): Promise<Response> =>
+    fetch(apiUrl(path), {
+      ...init,
+      headers,
+      credentials: init?.credentials ?? 'same-origin',
+    });
+
+  let res = await send();
+  if (res.status !== 401 || isNoRefreshPath(path)) {
+    return res;
+  }
+
+  const refreshed = await refreshSession();
+  headers.Authorization = `Bearer ${refreshed.accessToken}`;
+  res = await send();
+  if (res.status === 401) {
+    markSessionDead();
+  }
+  return res;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetchWithSession(path, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(init?.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...((init?.headers as Record<string, string> | undefined) ?? {}),
     },
   });
 
   if (!res.ok) {
-    let message = 'No se pudo completar la solicitud.';
-    let code: string | undefined;
-    try {
-      const body = (await res.json()) as {
-        message?: string | string[];
-        code?: string;
-      };
-      if (Array.isArray(body.message) && body.message.length > 0) {
-        message = body.message[0] as string;
-      } else if (typeof body.message === 'string') {
-        message = body.message;
-      }
-      code = body.code;
-    } catch {
-      // Respuesta sin cuerpo JSON: se conserva el mensaje genérico.
+    const error = await readApiError(res);
+    notifyModuleDisabled(error);
+    if (error.code === 'password_change_required') {
+      notifyPasswordChangeRequired();
     }
-    throw new ApiError(message, code);
+    throw error;
   }
 
   return (await res.json()) as T;
@@ -83,19 +298,50 @@ function authHeaders(token: string): Record<string, string> {
   return { Authorization: `Bearer ${token}` };
 }
 
+/**
+ * Cierre de sesión en el servidor (revoca la cookie). Sin cuerpo ni `Content-Type`: Fastify
+ * rechaza un cuerpo vacío declarado como JSON. Es de mejor esfuerzo: la sesión local se limpia
+ * aunque la red falle.
+ */
+export async function logoutRequest(): Promise<void> {
+  try {
+    await fetch(apiUrl('/auth/logout'), {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Sin conexión: la cookie quedará en el navegador, pero el token de memoria ya no existe.
+  }
+}
+
 /** CU-01 / RF-01 / RF-05: inicio de sesión con soporte de segundo factor. */
 export function login(
   identifier: string,
   password: string,
   totpCode?: string,
-): Promise<LoginResponse> {
-  return request<LoginResponse>('/auth/login', {
+  sharedDevice = false,
+): Promise<SessionResponse> {
+  return request<SessionResponse>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({
       identifier,
       password,
       ...(totpCode ? { totpCode } : {}),
+      ...(sharedDevice ? { sharedDevice: true } : {}),
     }),
+  });
+}
+
+/** CU-44 / SEG-12: cambio de contraseña (devuelve una sesión nueva). */
+export function changePassword(
+  token: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<SessionResponse> {
+  return request<SessionResponse>('/auth/change-password', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
 }
 
@@ -666,7 +912,8 @@ export interface PublicationRow {
   publishedAt: string | null;
   createdAt: string;
   segments: PublicationSegment[];
-  totals: { views: number; reads: number; clicks: number };
+  /** Solo la gestión (superadmin y coordinación) recibe los totales agregados (SEG-16). */
+  totals?: { views: number; reads: number; clicks: number };
 }
 
 export function listPublications(token: string): Promise<PublicationRow[]> {
@@ -801,7 +1048,8 @@ export interface ResultQuestion {
 }
 
 export interface ResultSegment {
-  groupId: string;
+  /** `null` en el grupo fusionado «Otros» de una encuesta anónima (SEG-06). */
+  groupId: string | null;
   groupCode: string | null;
   journey: string | null;
   responses: number;
@@ -822,6 +1070,9 @@ export interface SurveyResults {
   questions: ResultQuestion[];
   segments: ResultSegment[];
   hiddenSegments: number;
+  /** Solo las anónimas cerradas y con k respuestas publican agregados (SEG-06). */
+  available: boolean;
+  reason: 'open' | 'below_threshold' | null;
 }
 
 export function listSurveys(token: string): Promise<SurveyRow[]> {
@@ -863,6 +1114,18 @@ export function publishSurvey(
   });
 }
 
+/** CU-29: cierra la encuesta; desde ahí se publican los resultados anónimos (SEG-06). */
+export function closeSurvey(
+  token: string,
+  id: string,
+): Promise<{ id: string; status: string }> {
+  return request(`/surveys/${id}/close`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+}
+
 export function listAvailableSurveys(token: string): Promise<AvailableSurvey[]> {
   return request<AvailableSurvey[]>('/surveys/available', {
     headers: authHeaders(token),
@@ -895,11 +1158,17 @@ export async function downloadSurveyCsv(
   token: string,
   id: string,
 ): Promise<void> {
-  const res = await fetch(`${API_URL}/surveys/${id}/results/export`, {
+  const res = await fetchWithSession(`/surveys/${id}/results/export`, {
     headers: authHeaders(token),
   });
   if (!res.ok) {
-    throw new ApiError('No se pudo exportar el CSV de resultados.');
+    // Esta llamada no pasa por `request`: se avisa igual si el módulo está inactivo.
+    const cause = await readApiError(res);
+    notifyModuleDisabled(cause);
+    throw new ApiError('No se pudo exportar el CSV de resultados.', cause.code, {
+      status: cause.status,
+      module: cause.module,
+    });
   }
   const disposition = res.headers.get('content-disposition') ?? '';
   const filename =
@@ -1126,4 +1395,146 @@ export function updateMeetingCommitment(
     headers: authHeaders(token),
     body: JSON.stringify({ done }),
   });
+}
+
+// ---------- Módulos activables y centros (ADR-0019) ----------
+
+/** Claves del registro de módulos. Los tres primeros son núcleo: siempre activos. */
+export type ModuleKey =
+  | 'administration'
+  | 'directory'
+  | 'notifications'
+  | 'emergency_contacts'
+  | 'publications'
+  | 'surveys'
+  | 'meetings'
+  | 'reports'
+  | 'local_ai'
+  | 'snacks'
+  | 'equipment';
+
+/** Un módulo tal como lo ve quien inició sesión (`GET /me/modules`). */
+export interface MyModule {
+  id: string;
+  key: ModuleKey;
+  name: string;
+  core: boolean;
+  /** Activo para el centro de la sesión (ya descuenta lo no disponible y las dependencias). */
+  enabled: boolean;
+  /** El despliegue lo incluye (`MODULES_AVAILABLE`). */
+  available: boolean;
+}
+
+export interface MyModulesResponse {
+  /** `null` para quien no pertenece a ningún centro. */
+  centerId: string | null;
+  modules: MyModule[];
+}
+
+/** Si se puede activar o desactivar un módulo y, si no, por qué (texto en español). */
+export interface ToggleCapability {
+  allowed: boolean;
+  reason: string | null;
+}
+
+/** Un módulo en la pantalla de administración de un centro. */
+export interface CenterModule {
+  id: string;
+  key: ModuleKey;
+  name: string;
+  core: boolean;
+  mvp: boolean;
+  enabled: boolean;
+  available: boolean;
+  requires: ModuleKey[];
+  requiredBy: ModuleKey[];
+  canEnable: ToggleCapability;
+  canDisable: ToggleCapability;
+}
+
+export interface CenterModulesResponse {
+  centerId: string;
+  modules: CenterModule[];
+}
+
+export interface SetCenterModuleResponse extends CenterModulesResponse {
+  /** `false` cuando el módulo ya estaba en el estado pedido: no se escribió ni se auditó nada. */
+  changed: boolean;
+}
+
+export interface CenterRow {
+  id: string;
+  name: string;
+  region: string;
+  /** Código corto único (mayúsculas y dígitos, de 2 a 12); opcional. */
+  code: string | null;
+  createdAt: string;
+}
+
+/** Módulos activos del centro de quien inició sesión. */
+export function getMyModules(token: string): Promise<MyModulesResponse> {
+  return request<MyModulesResponse>('/me/modules', {
+    headers: authHeaders(token),
+  });
+}
+
+/** CU-03 / RF-03: centros (el superadmin los ve todos; coordinación, el suyo). */
+export function listCenters(token: string): Promise<CenterRow[]> {
+  return request<CenterRow[]>('/centers', { headers: authHeaders(token) });
+}
+
+export function createCenter(
+  token: string,
+  payload: { name: string; region?: string; code?: string },
+): Promise<CenterRow> {
+  return request<CenterRow>('/centers', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+/** `code: null` quita el código; omitirlo lo deja como está. */
+export function updateCenter(
+  token: string,
+  id: string,
+  payload: { name?: string; region?: string; code?: string | null },
+): Promise<CenterRow> {
+  return request<CenterRow>(`/centers/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Estado de los módulos de un centro (superadmin; coordinación solo el suyo). */
+export function getCenterModules(
+  token: string,
+  centerId: string,
+): Promise<CenterModulesResponse> {
+  return request<CenterModulesResponse>(
+    `/centers/${encodeURIComponent(centerId)}/modules`,
+    { headers: authHeaders(token) },
+  );
+}
+
+/**
+ * Activa o desactiva un módulo en un centro (solo superadmin). Los rechazos llegan como 409
+ * (`MODULE_CORE`, `MODULE_NOT_AVAILABLE`, `MODULE_DEPENDENCY_INACTIVE`,
+ * `MODULE_DEPENDENTS_ACTIVE`) con el mensaje en español y la clave del módulo.
+ */
+export function setCenterModule(
+  token: string,
+  centerId: string,
+  key: ModuleKey,
+  enabled: boolean,
+): Promise<SetCenterModuleResponse> {
+  return request<SetCenterModuleResponse>(
+    `/centers/${encodeURIComponent(centerId)}/modules/${encodeURIComponent(key)}`,
+    {
+      method: 'PUT',
+      headers: authHeaders(token),
+      body: JSON.stringify({ enabled }),
+    },
+  );
 }

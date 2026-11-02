@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
+  closeSurvey,
   createSurvey,
   downloadSurveyCsv,
   getSurveyResults,
@@ -256,6 +257,18 @@ export default function SurveysPage({ token, onBack }: Props) {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo publicar.');
+    }
+  }
+
+  async function handleClose(id: string): Promise<void> {
+    setError(null);
+    setNotice(null);
+    try {
+      await closeSurvey(token, id);
+      setNotice('Encuesta cerrada. Ya se pueden consultar los resultados.');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cerrar la encuesta.');
     }
   }
 
@@ -568,10 +581,18 @@ export default function SurveysPage({ token, onBack }: Props) {
                   <span className="admin__chips">
                     <span
                       className={
-                        survey.status === 'publicada' ? 'chip chip--ok' : 'chip'
+                        survey.status === 'publicada'
+                          ? 'chip chip--ok'
+                          : survey.status === 'cerrada'
+                            ? 'chip chip--off'
+                            : 'chip'
                       }
                     >
-                      {survey.status === 'publicada' ? 'Publicada' : 'Borrador'}
+                      {survey.status === 'publicada'
+                        ? 'Publicada'
+                        : survey.status === 'cerrada'
+                          ? 'Cerrada'
+                          : 'Borrador'}
                     </span>
                     <span className={survey.anonymous ? 'chip chip--ok' : 'chip chip--off'}>
                       {survey.anonymous ? 'Anónima' : 'Identificada'}
@@ -588,7 +609,7 @@ export default function SurveysPage({ token, onBack }: Props) {
                       Publicar
                     </button>
                   ) : null}
-                  {survey.status === 'publicada' ? (
+                  {survey.status !== 'borrador' ? (
                     <button
                       className="btn btn--secondary btn--small"
                       type="button"
@@ -597,7 +618,16 @@ export default function SurveysPage({ token, onBack }: Props) {
                       {openResults === survey.id ? 'Ocultar resultados' : 'Resultados'}
                     </button>
                   ) : null}
-                  {survey.status === 'publicada' && survey.totalResponses > 0 ? (
+                  {survey.status === 'publicada' ? (
+                    <button
+                      className="btn btn--secondary btn--small"
+                      type="button"
+                      onClick={() => void handleClose(survey.id)}
+                    >
+                      Cerrar encuesta
+                    </button>
+                  ) : null}
+                  {survey.status === 'cerrada' && survey.totalResponses > 0 ? (
                     <button
                       className="btn btn--secondary btn--small"
                       type="button"
@@ -609,23 +639,38 @@ export default function SurveysPage({ token, onBack }: Props) {
                 </div>
                 {openResults === survey.id && results[survey.id] ? (
                   <div className="survey-results survey-results--full">
-                    <p className="muted">
-                      Total: {results[survey.id]!.totalResponses} respuestas
-                      {results[survey.id]!.hiddenSegments > 0
-                        ? ` · ${results[survey.id]!.hiddenSegments} ficha(s) oculta(s) por el umbral de ${results[survey.id]!.survey.minResponses} respuestas`
-                        : ''}
-                    </p>
-                    <ResultList questions={results[survey.id]!.questions} />
-                    {results[survey.id]!.segments.map((segment) => (
-                      <div key={segment.groupId} className="survey-results">
-                        <strong>
-                          Ficha {segment.groupCode ?? segment.groupId}
-                          {segment.journey ? ` · ${segment.journey}` : ''} —{' '}
-                          {segment.responses} respuestas
-                        </strong>
-                        <ResultList questions={segment.questions} />
-                      </div>
-                    ))}
+                    {!results[survey.id]!.available ? (
+                      <p className="muted">
+                        {results[survey.id]!.reason === 'open'
+                          ? 'Los resultados se mostrarán cuando cierres la encuesta.'
+                          : `Aún no se alcanzan las ${results[survey.id]!.survey.minResponses} respuestas mínimas para publicar resultados sin comprometer el anonimato.`}
+                      </p>
+                    ) : (
+                      <>
+                        <p className="muted">
+                          Total: {results[survey.id]!.totalResponses} respuestas
+                          {results[survey.id]!.hiddenSegments > 0
+                            ? ` · ${results[survey.id]!.hiddenSegments} ficha(s) agrupadas en «Otros» para proteger el anonimato`
+                            : ''}
+                        </p>
+                        <ResultList questions={results[survey.id]!.questions} />
+                        {results[survey.id]!.segments.map((segment) => (
+                          <div
+                            key={segment.groupId ?? 'otros'}
+                            className="survey-results"
+                          >
+                            <strong>
+                              {segment.groupId === null
+                                ? 'Otros (fichas fusionadas)'
+                                : `Ficha ${segment.groupCode ?? segment.groupId}`}
+                              {segment.journey ? ` · ${segment.journey}` : ''} —{' '}
+                              {segment.responses} respuestas
+                            </strong>
+                            <ResultList questions={segment.questions} />
+                          </div>
+                        ))}
+                      </>
+                    )}
                   </div>
                 ) : null}
               </li>

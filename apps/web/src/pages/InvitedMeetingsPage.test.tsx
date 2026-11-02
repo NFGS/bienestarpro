@@ -39,7 +39,7 @@ describe('InvitedMeetingsPage', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string, init?: RequestInit) => {
-        const path = new URL(url).pathname;
+        const path = new URL(url, 'http://localhost').pathname;
         if (path === '/api/meetings/m1/rsvp' && init?.method === 'POST') {
           posted = true;
           return Promise.resolve({
