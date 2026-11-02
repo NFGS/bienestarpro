@@ -2,28 +2,56 @@ import 'reflect-metadata';
 import './config/env';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import {
-  FastifyAdapter,
-  NestFastifyApplication,
-} from '@nestjs/platform-fastify';
+import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module';
+import { isProductionEnv, parseCorsOrigins } from './config/env.validation';
+import { readHttpConfig } from './config/http-config';
+import { DbService } from './db/db.module';
+import { assertAppRoleIsRestricted } from './db/role-check';
+import { configureHttp, createFastifyAdapter } from './http/bootstrap';
+import { getRootLogger } from './logging/logger';
+import { PinoNestLogger } from './logging/nest-logger';
 
 async function bootstrap(): Promise<void> {
+  const production = isProductionEnv(process.env);
+  const http = readHttpConfig(process.env, production);
+  const logger = getRootLogger();
+
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter(),
+    createFastifyAdapter(http, logger),
+    { logger: new PinoNestLogger(logger) },
   );
   app.setGlobalPrefix('api');
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   app.enableCors({
-    origin: (process.env.CORS_ORIGINS ?? 'http://localhost:5173').split(','),
+    origin: parseCorsOrigins(
+      process.env.CORS_ORIGINS ?? 'http://localhost:5173',
+    ),
     // @fastify/cors por defecto solo permite GET,HEAD,POST: la interfaz usa
     // PUT, PATCH y DELETE (preferencias, ajustes, plantillas, asignaciones).
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   });
+  // Identificador de petición, cabeceras de seguridad y límites de uso: deben registrarse
+  // antes que las rutas (los plugins solo cubren las rutas que se registran después).
+  await configureHttp(app, http);
   app.enableShutdownHooks();
-  const port = Number(process.env.PORT ?? 3001);
-  await app.listen(port, '0.0.0.0');
+
+  if (production) {
+    // Un superusuario o un rol con BYPASSRLS ignora el aislamiento entre centros: no se arranca.
+    const role = await assertAppRoleIsRestricted(app.get(DbService).db);
+    logger.info(
+      { context: 'Bootstrap', role: role.roleName },
+      'Rol de base de datos verificado: sin superusuario ni BYPASSRLS.',
+    );
+  }
+
+  await app.listen(http.port, http.host);
 }
 
-void bootstrap();
+bootstrap().catch((error: unknown) => {
+  getRootLogger()
+    .child({ context: 'Bootstrap' })
+    .fatal({ err: error }, 'No se pudo iniciar la API.');
+  process.exit(1);
+});

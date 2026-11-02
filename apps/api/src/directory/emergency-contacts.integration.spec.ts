@@ -1,5 +1,9 @@
 import 'reflect-metadata';
-import { ValidationPipe } from '@nestjs/common';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
+import { randomBytes } from 'node:crypto';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
   NestFastifyApplication,
@@ -9,7 +13,7 @@ import { hash } from 'argon2';
 import { inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module';
 import { generateOtpCode } from '../auth/otp';
 import { centers, users } from '../db/schema';
@@ -19,6 +23,8 @@ const EMAILS = {
   coordinacion: 'm10.coordinacion@bienestarpro.local',
   instructor: 'm10.instructor@bienestarpro.local',
 };
+/** Conexión del propietario: solo para el DDL de la prueba que bloquea la bitácora (el rol de aplicación no lo tiene). */
+const ownerUrl = process.env.MIGRATIONS_DATABASE_URL;
 
 describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
   let app: NestFastifyApplication;
@@ -84,6 +90,7 @@ describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
     const first = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     const body = first.json() as {
@@ -107,6 +114,7 @@ describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
       const second = await app.inject({
         method: 'POST',
         url: '/api/auth/login',
+        headers: SAME_ORIGIN,
         payload: {
           identifier: EMAILS.coordinacion,
           password: PASSWORD,
@@ -120,6 +128,7 @@ describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
     const instructorLogin = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.instructor, password: PASSWORD },
     });
     instructorToken = instructorLogin.json().accessToken as string;
@@ -240,6 +249,83 @@ describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
     });
     expect(forbidden.statusCode).toBe(403);
   });
+
+  /** Lecturas auditadas del aprendiz de la prueba (la bitácora no tiene RLS: se consulta directo). */
+  async function readAuditCount(): Promise<number> {
+    const rows = await sql`
+      select count(*)::int as n from audit_log
+       where action = 'emergency_contact.read' and entity_id = ${learnerId}`;
+    return rows[0].n as number;
+  }
+
+  it('cada lectura deja exactamente un registro con el actor y el conteo, sin datos del contacto (SEG-09 / L9)', async () => {
+    const before = await readAuditCount();
+    const list = await app.inject({
+      method: 'GET',
+      url: `/api/learners/${learnerId}/emergency-contacts`,
+      headers: { authorization: `Bearer ${coordToken}` },
+    });
+    expect(list.statusCode).toBe(200);
+    expect(list.json()).toHaveLength(1);
+    expect(await readAuditCount()).toBe(before + 1);
+
+    const [row] = await sql`
+      select actor_email, center_id, detail from audit_log
+       where action = 'emergency_contact.read' and entity_id = ${learnerId}
+       order by created_at desc limit 1`;
+    expect(row.actor_email).toBe(EMAILS.coordinacion);
+    expect(row.center_id).toBe(centerId);
+    expect(row.detail).toEqual({ contacts: 1 });
+  });
+
+  it.skipIf(!ownerUrl)(
+    'si la bitácora no puede registrar la lectura, la lectura falla (500) y no devuelve ningún contacto (SEG-09 / L9)',
+    async () => {
+      const owner = postgres(ownerUrl as string, { max: 1, onnotice: () => undefined });
+      const name = `s2b1_block_read_audit_${randomBytes(4).toString('hex')}`;
+      const before = await readAuditCount();
+      const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      try {
+        // El disparador solo actúa sobre la lectura de ESTE aprendiz: no afecta a otras suites.
+        await owner.unsafe(`
+          create function ${name}() returns trigger language plpgsql as $$
+          begin
+            if new.action = 'emergency_contact.read' and new.entity_id = '${learnerId}'::uuid then
+              raise exception 'bitácora bloqueada por la prueba';
+            end if;
+            return new;
+          end $$`);
+        await owner.unsafe(
+          `create trigger ${name} before insert on audit_log for each row execute function ${name}()`,
+        );
+
+        const blocked = await app.inject({
+          method: 'GET',
+          url: `/api/learners/${learnerId}/emergency-contacts`,
+          headers: { authorization: `Bearer ${coordToken}` },
+        });
+        expect(blocked.statusCode).toBe(500);
+        expect(blocked.body).not.toContain('Contacto de Prueba');
+        expect(blocked.body).not.toContain('300 000');
+        expect(await readAuditCount()).toBe(before);
+      } finally {
+        errorSpy.mockRestore();
+        await owner.unsafe(`drop trigger if exists ${name} on audit_log`);
+        await owner.unsafe(`drop function if exists ${name}()`);
+        await owner.end();
+      }
+
+      // Sin el bloqueo la lectura vuelve a funcionar y deja su rastro.
+      const recovered = await app.inject({
+        method: 'GET',
+        url: `/api/learners/${learnerId}/emergency-contacts`,
+        headers: { authorization: `Bearer ${coordToken}` },
+      });
+      expect(recovered.statusCode).toBe(200);
+      expect(recovered.json()).toHaveLength(1);
+      expect(await readAuditCount()).toBe(before + 1);
+    },
+  );
 
   it('actualización y eliminación con auditoría, y fail-closed sin contexto', async () => {
     const updated = await app.inject({

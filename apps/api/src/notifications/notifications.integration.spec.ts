@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
 import { ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
@@ -96,6 +99,10 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
         .values({ name: 'Centro M2 Prueba' })
         .returning()
     )[0].id;
+    // Los acuses de eventos (`GET /events/:id/notifications`) son de M1 (`snacks`), inactivo por defecto.
+    await withContext(
+      (tx) => tx`insert into center_modules (center_id, module_key, enabled) values (${centerId}, 'snacks', true)`,
+    );
 
     await db.delete(users).where(inArray(users.email, Object.values(EMAILS)));
     await db.insert(users).values({
@@ -111,6 +118,7 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
     const first = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     const body = first.json() as unknown as {
@@ -136,6 +144,7 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
       const second = await app.inject({
         method: 'POST',
         url: '/api/auth/login',
+        headers: SAME_ORIGIN,
         payload: {
           identifier: EMAILS.coordinacion,
           password: PASSWORD,
@@ -164,7 +173,7 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
       },
     });
     for (const index of [1, 2]) {
-      await app.inject({
+      const learner = await app.inject({
         method: 'POST',
         url: '/api/learners',
         headers: { authorization: `Bearer ${coordToken}` },
@@ -175,11 +184,20 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
           email: `aprendiz.m2.${index}@bienestarpro.local`,
         },
       });
+      // Sin consentimiento vigente no se le avisa (D1b, RF-11).
+      const consent = await app.inject({
+        method: 'POST',
+        url: `/api/learners/${learner.json().id}/consents`,
+        headers: { authorization: `Bearer ${coordToken}` },
+        payload: { policyVersion: 'aviso-privacidad-v1' },
+      });
+      expect(consent.statusCode).toBe(201);
     }
   });
 
   afterAll(async () => {
     await withContext(async (tx) => {
+      await tx`delete from center_modules where center_id = ${centerId}`;
       await tx`delete from notifications where center_id = ${centerId}`;
       await tx`delete from outbox where center_id = ${centerId}`;
       await tx`delete from notification_preferences where center_id = ${centerId}`;
@@ -188,6 +206,7 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
       await tx`delete from event_participants where center_id = ${centerId}`;
       await tx`delete from event_groups where center_id = ${centerId}`;
       await tx`delete from events where center_id = ${centerId}`;
+      await tx`delete from consents where center_id = ${centerId}`;
       await tx`delete from learners where center_id = ${centerId}`;
       await tx`delete from groups where center_id = ${centerId}`;
       await tx`delete from programs where center_id = ${centerId}`;
@@ -211,8 +230,56 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
     expect((outboxRows as unknown as { status: string }[])[0].status).toBe('pendiente');
   });
 
+  it('SEG-21: el listado de acuses de un evento no expone el payload ni el token de confirmación', async () => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/api/events/${eventId}/notifications`,
+      headers: { authorization: `Bearer ${coordToken}` },
+    });
+    expect(res.statusCode).toBe(200);
+    const rows = res.json() as Record<string, unknown>[];
+    expect(rows).toHaveLength(2);
+
+    // Contrato de salida exacto (NotificationAckDto): nada más que el acuse.
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual([
+        'attempts',
+        'channelAttempted',
+        'channelEffective',
+        'createdAt',
+        'eventId',
+        'id',
+        'lastError',
+        'recipientEmail',
+        'recipientName',
+        'status',
+        'statusReason',
+        'templateVersion',
+        'type',
+        'updatedAt',
+      ]);
+    }
+
+    // Control positivo: el token SÍ está guardado en el payload de cada notificación...
+    const tokens = (await withContext(
+      (tx) => tx`select qr_token::text as token from event_participants where event_id = ${eventId}`,
+    )) as unknown as { token: string }[];
+    const stored = (await withContext(
+      (tx) => tx`select payload->>'confirmUrl' as url from notifications where event_id = ${eventId}`,
+    )) as unknown as { url: string }[];
+    expect(tokens).toHaveLength(2);
+    for (const { token } of tokens) {
+      expect(stored.some((row) => row.url.includes(token))).toBe(true);
+      // ...pero no sale por la API.
+      expect(res.body).not.toContain(token);
+    }
+    expect(res.body).not.toContain('confirmUrl');
+    expect(res.body).not.toContain('payload');
+  });
+
   it('el relay publica a la cola y el worker entrega por la cascada (acuse sent por correo)', async () => {
-    await relay.tick();
+    // Acotado al centro de la prueba: la base de datos la comparten otros archivos y su outbox no es nuestro.
+    await relay.tick({ centerIds: [centerId] });
     await vi.waitFor(
       async () => {
         const rows = await listNotifications(eventId);

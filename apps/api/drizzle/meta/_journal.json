@@ -148,6 +148,69 @@
       "when": 1791948353000,
       "tag": "0020_rls_m8_meetings",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1793364434857,
+      "tag": "0021_users_totp_last_step",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1793367228558,
+      "tag": "0022_audit_log_append_only_definer_search_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1793402710259,
+      "tag": "0023_center_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793451822124,
+      "tag": "0024_notifications_reliability",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1793453191132,
+      "tag": "0025_notifications_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1793459046401,
+      "tag": "0026_learner_account_link_consents",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1793464341157,
+      "tag": "0027_refresh_tokens_password_change",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1793637813672,
+      "tag": "0028_survey_anonymity",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793639681141,
+      "tag": "0029_surveys_min_responses_k",
+      "breakpoints": true
     }
   ]
 }

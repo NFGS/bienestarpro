@@ -18,6 +18,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import { DirectoryService } from './directory.service';
 import { EmergencyContactsService } from './emergency-contacts.service';
 import {
@@ -46,8 +48,14 @@ const READ_ROLES: AppRole[] = [
 ];
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
 
+/**
+ * M9 Fichas por jornada (núcleo, sin compuerta) y, dentro del mismo controlador, M10 Contactos de
+ * emergencia (opcional): solo los cuatro métodos de contactos llevan `@ModuleGate` (nivel de
+ * método). `ModuleEnabledGuard` va en la clase y es inofensivo en el resto de rutas: sin
+ * `@ModuleGate` deja pasar. La prueba `module-gate.architecture.spec.ts` fija esa partición.
+ */
 @Controller()
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class DirectoryController {
   constructor(
     private readonly directory: DirectoryService,
@@ -233,6 +241,7 @@ export class DirectoryController {
 
   @Post('learners/:id/emergency-contacts')
   @Roles(...MANAGE_ROLES)
+  @ModuleGate('emergency_contacts')
   createEmergencyContact(
     @Param('id', ParseUUIDPipe) learnerId: string,
     @Body() dto: CreateEmergencyContactDto,
@@ -247,6 +256,7 @@ export class DirectoryController {
 
   @Get('learners/:id/emergency-contacts')
   @Roles(...MANAGE_ROLES)
+  @ModuleGate('emergency_contacts')
   listEmergencyContacts(
     @Param('id', ParseUUIDPipe) learnerId: string,
     @Req() request: AuthenticatedRequest,
@@ -259,6 +269,7 @@ export class DirectoryController {
 
   @Patch('emergency-contacts/:id')
   @Roles(...MANAGE_ROLES)
+  @ModuleGate('emergency_contacts')
   updateEmergencyContact(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateEmergencyContactDto,
@@ -273,6 +284,7 @@ export class DirectoryController {
 
   @Delete('emergency-contacts/:id')
   @Roles(...MANAGE_ROLES)
+  @ModuleGate('emergency_contacts')
   removeEmergencyContact(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: AuthenticatedRequest,

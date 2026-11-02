@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
 import { ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
@@ -6,7 +9,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { hash } from 'argon2';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -83,6 +86,7 @@ describe('Segundo factor TOTP (RF-05)', () => {
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     expect(login.statusCode).toBe(200);
@@ -105,6 +109,7 @@ describe('Segundo factor TOTP (RF-05)', () => {
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     const token = login.json().accessToken as string;
@@ -146,10 +151,21 @@ describe('Segundo factor TOTP (RF-05)', () => {
     expect((audit.json() as { total: number }).total).toBeGreaterThan(0);
   });
 
+  /**
+   * Cada código solo vale una vez (SEG-04). Estas pruebas inician sesión varias veces dentro
+   * del mismo paso de 30 s, así que antes de cada ingreso se borra el último paso aceptado:
+   * equivale a esperar al código siguiente. La reutilización se prueba en
+   * login-hardening.integration.spec.ts.
+   */
   async function loginWithCode(): Promise<string> {
+    await db
+      .update(users)
+      .set({ totpLastStep: null })
+      .where(eq(users.email, EMAILS.coordinacion));
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: {
         identifier: EMAILS.coordinacion,
         password: PASSWORD,
@@ -164,6 +180,7 @@ describe('Segundo factor TOTP (RF-05)', () => {
     const withoutCode = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     expect(withoutCode.statusCode).toBe(401);
@@ -172,6 +189,7 @@ describe('Segundo factor TOTP (RF-05)', () => {
     const wrongCode = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: {
         identifier: EMAILS.coordinacion,
         password: PASSWORD,
@@ -194,6 +212,7 @@ describe('Segundo factor TOTP (RF-05)', () => {
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.aprendiz, password: PASSWORD },
     });
     expect(login.statusCode).toBe(200);

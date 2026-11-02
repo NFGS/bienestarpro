@@ -8,18 +8,18 @@
 -- Hallazgo: la prueba de aislamiento M9 detectó visibilidad cruzada entre
 -- centros cuando la API usaba el superusuario; evidencia en las suites de
 -- integración de la rebanada 2.
--- Credencial: valor de DESARROLLO (base ligada a 127.0.0.1). En producción
--- se rota con un secreto real (gestor de secretos del despliegue).
+-- Credencial (SEG-02): esta migración NO define ninguna clave. El rol nace
+-- NOLOGIN y sin contraseña; `pnpm --filter @bienestarpro/api db:provision`
+-- (src/db/provision.ts) fija la clave de forma idempotente a partir de
+-- APP_DB_PASSWORD y activa LOGIN. Orden: db:migrate -> db:provision -> arrancar.
 
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'bienestarpro_app') THEN
-    CREATE ROLE bienestarpro_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+    CREATE ROLE bienestarpro_app NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
   END IF;
 END
 $$;
---> statement-breakpoint
-ALTER ROLE bienestarpro_app PASSWORD 'bienestarpro_app_dev';
 --> statement-breakpoint
 GRANT USAGE ON SCHEMA public TO bienestarpro_app;
 --> statement-breakpoint

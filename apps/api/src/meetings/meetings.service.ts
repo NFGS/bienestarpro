@@ -4,14 +4,17 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { CenterModulesService } from '../center-modules/center-modules.service';
 import { resolveSegmentLearners } from '../common/segments';
 import { DbService, type Database } from '../db/db.module';
 import {
+  centers,
   groups,
   meetingInvitees,
   meetingMinuteRevisions,
@@ -19,7 +22,9 @@ import {
   meetings,
   users,
 } from '../db/schema';
+import { serializeError } from '../logging/sanitize';
 import { NotificationsService } from '../notifications/notifications.service';
+import type { EnqueueRecipient } from '../notifications/notifications.service';
 import {
   CreateMeetingDto,
   RsvpDto,
@@ -32,6 +37,8 @@ type InviteeRow = typeof meetingInvitees.$inferSelect;
 
 const MANAGER_ROLES = ['superadmin', 'coordinacion'];
 const HOUR_MS = 60 * 60 * 1000;
+/** Recordatorios que se reclaman por centro en cada pasada del planificador. */
+const REMINDER_BATCH_SIZE = 20;
 
 /** Fecha y hora de la reunión en hora de Colombia (UTC-5). */
 function formatWhen(date: Date): string {
@@ -46,6 +53,26 @@ function meetingEnd(start: Date, end: Date | null): Date {
   return end ?? new Date(start.getTime() + HOUR_MS);
 }
 
+/** Motivo registrado en el aviso crítico de una cancelación urgente (RF-24: excepción con motivo). */
+export const CRITICAL_REASON_URGENT_CANCELLATION = 'reunion_cancelada_proximas_24h';
+
+/** Ventana en la que una cancelación es urgente: la reunión empieza dentro de las próximas 24 horas. */
+export const URGENT_CANCELLATION_WINDOW_MS = 24 * HOUR_MS;
+
+/**
+ * AVISO CRÍTICO (RN-05; paquete D1b): la cancelación de una reunión que empieza dentro de las
+ * próximas 24 horas, o que ya empezó (incluye «el mismo día» y la de mañana temprano cancelada esta
+ * noche). Si ese aviso esperara al fin del horario silencioso, la persona podría llegar a una
+ * reunión que ya no existe. Ignora el horario silencioso, pero NO las preferencias de canal ni el
+ * consentimiento, y el despachador registra la excepción (`critico_ignora_silencio`). Los demás
+ * avisos (agendar, editar, recordar, acta, publicaciones, encuestas, convocatorias) no son críticos.
+ * RN-05 sigue «por confirmar» con el área: ampliar la lista (p. ej. un cambio de hora del mismo
+ * día) es decisión suya.
+ */
+export function isUrgentCancellation(startsAt: Date, now: Date): boolean {
+  return startsAt.getTime() - now.getTime() <= URGENT_CANCELLATION_WINDOW_MS;
+}
+
 /**
  * CU-30 a CU-33 — RF-36 a RF-39: reuniones y agenda (M8).
  * Convoca personas o fichas, difunde por el hub, gestiona RSVP, recordatorios
@@ -53,10 +80,13 @@ function meetingEnd(start: Date, end: Date | null): Date {
  */
 @Injectable()
 export class MeetingsService {
+  private readonly logger = new Logger(MeetingsService.name);
+
   constructor(
     private readonly dbService: DbService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly modules: CenterModulesService,
   ) {}
 
   private tenant(actor: AuthenticatedUser): string {
@@ -70,8 +100,14 @@ export class MeetingsService {
     return MANAGER_ROLES.includes(actor.role);
   }
 
+  /**
+   * Los convocados deben pertenecer al centro del organizador (SEG-15). `users` no tiene RLS,
+   * así que el centro se verifica de forma explícita: sin esto se podía convocar a usuarios de
+   * otro centro y enviarles avisos. Las fichas sí están bajo RLS; el filtro es defensa en profundidad.
+   */
   private async validateInvitees(
     db: Database,
+    centerId: string,
     invitees: { inviteeType: string; inviteeId: string }[],
   ): Promise<void> {
     const unique = new Set(
@@ -87,9 +123,11 @@ export class MeetingsService {
       const found = await db
         .select({ id: users.id })
         .from(users)
-        .where(inArray(users.id, userIds));
+        .where(and(inArray(users.id, userIds), eq(users.centerId, centerId)));
       if (found.length !== userIds.length) {
-        throw new BadRequestException('Alguno de los convocados no existe');
+        throw new BadRequestException(
+          'Alguno de los convocados no existe en tu centro',
+        );
       }
     }
     const groupIds = invitees
@@ -99,9 +137,11 @@ export class MeetingsService {
       const found = await db
         .select({ id: groups.id })
         .from(groups)
-        .where(inArray(groups.id, groupIds));
+        .where(and(inArray(groups.id, groupIds), eq(groups.centerId, centerId)));
       if (found.length !== groupIds.length) {
-        throw new BadRequestException('Alguna de las fichas convocadas no existe');
+        throw new BadRequestException(
+          'Alguna de las fichas convocadas no existe en tu centro',
+        );
       }
     }
   }
@@ -138,22 +178,29 @@ export class MeetingsService {
       .map((row) => ({ id: row.id, title: row.title, startsAt: row.startsAt }));
   }
 
-  /** Destinatarios del hub: personas convocadas + aprendices de las fichas. */
+  /**
+   * Destinatarios del hub: personas convocadas + aprendices de las fichas. Cada uno lleva su cuenta
+   * (`userId`) o su registro de aprendiz (`learnerId`) para que el despachador aplique preferencias,
+   * horario silencioso y consentimiento (D1b, L4). Los aprendices de las fichas salen de
+   * `resolveSegmentLearners`, que ya excluye a quien no tiene consentimiento vigente.
+   */
   private async recipientsFor(
     db: Database,
+    centerId: string,
     invitees: InviteeRow[],
-  ): Promise<{ name: string; email: string | null }[]> {
-    const map = new Map<string, { name: string; email: string | null }>();
+  ): Promise<EnqueueRecipient[]> {
+    const map = new Map<string, EnqueueRecipient>();
     const userIds = invitees
       .filter((invitee) => invitee.inviteeType === 'usuario')
       .map((invitee) => invitee.inviteeId);
     if (userIds.length > 0) {
+      // Solo usuarios del centro: nunca se envía un aviso a una cuenta de otro centro (SEG-15).
       const rows = await db
         .select({ id: users.id, name: users.name, email: users.email })
         .from(users)
-        .where(inArray(users.id, userIds));
+        .where(and(inArray(users.id, userIds), eq(users.centerId, centerId)));
       for (const row of rows) {
-        map.set(`u:${row.id}`, { name: row.name, email: row.email });
+        map.set(`u:${row.id}`, { userId: row.id, name: row.name, email: row.email });
       }
     }
     const groupIds = invitees
@@ -169,6 +216,7 @@ export class MeetingsService {
       );
       for (const learner of learners) {
         map.set(`l:${learner.id}`, {
+          learnerId: learner.id,
           name: learner.fullName,
           email: learner.email,
         });
@@ -185,7 +233,7 @@ export class MeetingsService {
     invitees: InviteeRow[],
     note?: string,
   ): Promise<number> {
-    const recipients = await this.recipientsFor(db, invitees);
+    const recipients = await this.recipientsFor(db, centerId, invitees);
     if (recipients.length === 0) {
       return 0;
     }
@@ -199,12 +247,22 @@ export class MeetingsService {
           : action === 'acta'
             ? `Acta disponible: ${meeting.title} (${when}).`
             : `Reunión ${action}: ${meeting.title} — ${when} en ${meeting.location}.`;
-    const enqueued = await this.notifications.enqueue({
-      centerId,
-      eventType: 'generico',
-      recipients,
-      payload: { detail, critical: false },
-    });
+    const critical = action === 'cancelada' && isUrgentCancellation(meeting.startsAt, new Date());
+    // En la transacción de la propia operación (`db`): el aviso se confirma o se revierte con la
+    // reunión y no se abre una segunda transacción (antes cada petición retenía DOS conexiones del
+    // pool de 10: una de la reunión y otra de `enqueue`).
+    const enqueued = await this.notifications.enqueue(
+      {
+        centerId,
+        eventType: 'generico',
+        source: { type: 'meeting', id: meeting.id },
+        recipients,
+        payload: critical
+          ? { detail, critical: true, criticalReason: CRITICAL_REASON_URGENT_CANCELLATION }
+          : { detail, critical: false },
+      },
+      db,
+    );
     return enqueued.queued;
   }
 
@@ -305,7 +363,7 @@ export class MeetingsService {
       );
     }
     const result = await this.dbService.withTenant(centerId, async (db) => {
-      await this.validateInvitees(db, dto.invitees);
+      await this.validateInvitees(db, centerId, dto.invitees);
       const conflicts = await this.findConflicts(
         db,
         actor.id,
@@ -395,7 +453,7 @@ export class MeetingsService {
         ? await db
             .select({ id: users.id, name: users.name, email: users.email })
             .from(users)
-            .where(inArray(users.id, userIds))
+            .where(and(inArray(users.id, userIds), eq(users.centerId, centerId)))
         : [];
       const groupIds = inviteeRows
         .filter((invitee) => invitee.inviteeType === 'ficha')
@@ -490,7 +548,7 @@ export class MeetingsService {
         .from(meetingInvitees)
         .where(eq(meetingInvitees.meetingId, id));
       if (dto.invitees) {
-        await this.validateInvitees(db, dto.invitees);
+        await this.validateInvitees(db, centerId, dto.invitees);
         await db
           .delete(meetingInvitees)
           .where(eq(meetingInvitees.meetingId, id));
@@ -839,18 +897,55 @@ export class MeetingsService {
    * CU-32: envía recordatorios de las reuniones vencidas a los convocados sin
    * confirmar (FA-1: las canceladas no se procesan; FA-2: los confirmados se
    * excluyen; las fichas no tienen RSVP y reciben siempre).
+   *
+   * COMPUERTA DE MÓDULO (ADR-0019, regla 3): el guard de HTTP no cubre este trabajo, así que
+   * aquí se omiten los centros con `meetings` inactivo. Un centro omitido no se toca: sus
+   * recordatorios vencidos conservan `reminder_sent_at = NULL`, no se cuentan y se envían UNA
+   * sola vez en la primera pasada tras reactivar el módulo (no se pierden ni se repiten).
+   *
+   * Por eso el reclamo es POR CENTRO y bajo RLS, no con `claim_due_meeting_reminders` (migración
+   * 0020): esa función reclama y marca de todos los centros a la vez, antes de poder decidir por
+   * módulo, y los vencidos de un centro apagado ocuparían el cupo de 20 de los demás. Costo: una
+   * lectura de `centers`, el estado del módulo por centro (caché de 30 s, en paralelo; nunca uno
+   * por recordatorio) y un reclamo por centro activo. La función queda sin uso en la API (retirarla
+   * requiere una migración).
+   *
+   * Los avisos ya encolados NO se frenan aquí: si el módulo se apaga después, el relay del outbox
+   * los entrega igual (ver `NotificationsRelay`).
+   *
+   * `options.centerIds` limita la pasada a esos centros (sin él, a todos, que es lo que hace el
+   * temporizador). Sirve a las pruebas que comparten base de datos con otras: una pasada global de
+   * un archivo reclamaría los recordatorios vencidos de los centros de otro.
    */
-  async runReminders(): Promise<number> {
-    const claimed = (await this.dbService.db.execute(
-      sql`select * from claim_due_meeting_reminders(20)`,
-    )) as unknown as { id: string; center_id: string }[];
-    if (!Array.isArray(claimed) || claimed.length === 0) {
-      return 0;
+  async runReminders(options: { centerIds?: readonly string[] } = {}): Promise<number> {
+    const everyCenter = await this.dbService.db.select({ id: centers.id }).from(centers);
+    const candidates = everyCenter
+      .map((center) => center.id)
+      .filter((id) => options.centerIds === undefined || options.centerIds.includes(id));
+    const activeCenterIds = await this.modules.filterEnabled(candidates, 'meetings');
+    let processed = 0;
+    for (const centerId of activeCenterIds) {
+      try {
+        processed += await this.runRemindersFor(centerId);
+      } catch (error) {
+        // Un centro con problemas no frena a los demás. Si falló el reclamo no se marcó nada y la
+        // pasada siguiente lo reintenta; lo que falla al procesar un recordatorio ya se registra por separado.
+        this.logger.error(
+          `No se pudieron reclamar los recordatorios del centro ${centerId}.`,
+          serializeError(error).stack,
+        );
+      }
     }
+    return processed;
+  }
+
+  /** Reclama (marca como enviados) y procesa los recordatorios vencidos de UN centro con el módulo activo. */
+  private async runRemindersFor(centerId: string): Promise<number> {
+    const claimed = await this.claimDueReminders(centerId);
     let processed = 0;
     for (const row of claimed) {
       try {
-        await this.dbService.withTenant(row.center_id, async (db) => {
+        await this.dbService.withTenant(centerId, async (db) => {
           const [meeting] = await db
             .select()
             .from(meetings)
@@ -868,13 +963,41 @@ export class MeetingsService {
               invitee.inviteeType === 'ficha' ||
               invitee.rsvpStatus === 'pendiente',
           );
-          await this.notify(db, row.center_id, meeting, 'recordatorio', pending);
+          await this.notify(db, centerId, meeting, 'recordatorio', pending);
         });
         processed += 1;
       } catch (error) {
-        console.error('[reuniones] recordatorio:', error);
+        this.logger.error(
+          `No se pudo procesar el recordatorio de la reunión ${row.id}.`,
+          serializeError(error).stack,
+        );
       }
     }
     return processed;
+  }
+
+  /**
+   * Reclamo atómico de los recordatorios vencidos de un centro: una sola sentencia con
+   * `FOR UPDATE SKIP LOCKED` (dos instancias del planificador no reclaman el mismo) que marca
+   * `reminder_sent_at`. Corre con el contexto del centro, así que RLS lo limita a sus reuniones.
+   */
+  private async claimDueReminders(centerId: string): Promise<{ id: string }[]> {
+    return this.dbService.withTenant(centerId, async (db) => {
+      const claimed = await db.execute(sql`
+        update meetings
+           set reminder_sent_at = now()
+         where id in (
+           select id from meetings
+            where status = 'agendada'
+              and reminder_at is not null
+              and reminder_sent_at is null
+              and reminder_at <= now()
+            order by reminder_at
+            limit ${REMINDER_BATCH_SIZE}
+            for update skip locked
+         )
+        returning id`);
+      return claimed as unknown as { id: string }[];
+    });
   }
 }

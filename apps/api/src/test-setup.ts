@@ -14,3 +14,12 @@ process.env.NOTIFICATIONS_RELAY_ENABLED = 'false';
 // El planificador de recordatorios de reuniones (M8) tampoco arranca solo:
 // las pruebas invocan `runReminders()` de forma explícita.
 process.env.MEETINGS_SCHEDULER_ENABLED = 'false';
+
+// El limitador de uso por IP no debe interferir con las suites (todas llaman desde
+// 127.0.0.1 y varias inician sesión decenas de veces). Solo las pruebas propias del
+// limitador (http/rate-limit.integration.spec.ts) lo encienden de forma explícita.
+process.env.RATE_LIMIT_ENABLED = 'false';
+
+// Sin ruido en la salida de las pruebas: las que verifican registros crean su propio
+// registrador con un destino en memoria.
+process.env.LOG_LEVEL = 'silent';

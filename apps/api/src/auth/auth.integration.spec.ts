@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
 import { ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
@@ -66,6 +69,7 @@ describe('Autenticación (integración con PostgreSQL)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: DEMO.email, password: DEMO.password },
     });
     expect(res.statusCode).toBe(200);
@@ -79,6 +83,7 @@ describe('Autenticación (integración con PostgreSQL)', () => {
     const wrongPassword = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: DEMO.email, password: 'ClaveIncorrecta1*' },
     });
     expect(wrongPassword.statusCode).toBe(401);
@@ -87,6 +92,7 @@ describe('Autenticación (integración con PostgreSQL)', () => {
     const unknownUser = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: 'no.existe@x.local', password: 'ClaveIncorrecta1*' },
     });
     expect(unknownUser.statusCode).toBe(401);
@@ -95,19 +101,34 @@ describe('Autenticación (integración con PostgreSQL)', () => {
 
   it('bloquea la cuenta tras 5 intentos fallidos', async () => {
     for (let i = 0; i < 5; i++) {
-      await app.inject({
+      const failed = await app.inject({
         method: 'POST',
         url: '/api/auth/login',
+        headers: SAME_ORIGIN,
         payload: { identifier: DEMO.email, password: 'MalaClave123*' },
       });
+      // Cada fallo, incluso el que activa el bloqueo, es el mismo 401 genérico (SEG-19).
+      expect(failed.statusCode).toBe(401);
+      expect(failed.json().message).toBe('Credenciales inválidas');
     }
+    // Solo quien conoce la clave averigua que la cuenta está bloqueada: 429 con Retry-After.
     const locked = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: DEMO.email, password: DEMO.password },
     });
-    expect(locked.statusCode).toBe(401);
-    expect(locked.json().message).toContain('bloqueada');
+    expect(locked.statusCode).toBe(429);
+    const retryAfter = Number(locked.headers['retry-after']);
+    expect(retryAfter).toBeGreaterThan(14 * 60);
+    expect(retryAfter).toBeLessThanOrEqual(15 * 60);
+    expect(locked.json()).toMatchObject({
+      statusCode: 429,
+      code: 'account_locked',
+    });
+    expect(locked.json().message).toMatch(
+      /^Tu cuenta está bloqueada temporalmente por varios intentos fallidos\. Intenta de nuevo en 15 minutos\.$/,
+    );
   });
 
   it('GET /auth/me exige token válido y devuelve el usuario', async () => {
@@ -119,6 +140,7 @@ describe('Autenticación (integración con PostgreSQL)', () => {
     const login = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: DEMO.document, password: DEMO.password },
     });
     const token = login.json().accessToken as string;

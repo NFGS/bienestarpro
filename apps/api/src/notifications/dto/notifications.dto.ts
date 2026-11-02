@@ -1,8 +1,10 @@
 import {
+  ArrayMinSize,
   IsArray,
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
   MinLength,
@@ -16,6 +18,22 @@ export const NOTIFICATION_TYPES = [
 ] as const;
 
 export const NOTIFICATION_CHANNELS = ['push', 'whatsapp', 'email'] as const;
+
+/**
+ * Origen de un aviso (`notifications.source_type`): el recurso de negocio que lo generó. M2 no
+ * depende de M1: cualquier módulo que avise consulta sus acuses por aquí.
+ */
+export const NOTIFICATION_SOURCE_TYPES = ['event', 'publication', 'survey', 'meeting'] as const;
+export type NotificationSourceType = (typeof NOTIFICATION_SOURCE_TYPES)[number];
+
+/** `GET /notifications?sourceType=&sourceId=`: ambos son obligatorios (nunca un listado sin filtro). */
+export class NotificationsBySourceQueryDto {
+  @IsIn([...NOTIFICATION_SOURCE_TYPES])
+  sourceType!: NotificationSourceType;
+
+  @IsUUID()
+  sourceId!: string;
+}
 
 export class CreateTemplateDto {
   @IsIn([...NOTIFICATION_TYPES])
@@ -38,8 +56,17 @@ export class UpdateTemplateDto {
 }
 
 export class PreferencesDto {
+  /**
+   * Canales habilitados, en el orden en que se prueban (RF-24, RN-11): solo por ellos se avisa.
+   * Una lista vacía se rechaza (D1b): «ningún canal» guardaría avisos que nunca salen, y la
+   * interfaz muestra una lista vacía como «todos los canales».
+   */
   @IsOptional()
   @IsArray()
+  @ArrayMinSize(1, {
+    message:
+      'Elige al menos un canal para recibir los avisos (push, WhatsApp o correo electrónico).',
+  })
   @IsIn([...NOTIFICATION_CHANNELS], { each: true })
   channels?: string[];
 
@@ -50,4 +77,33 @@ export class PreferencesDto {
   @IsOptional()
   @Matches(/^\d{2}:\d{2}$/)
   quietHoursEnd?: string;
+}
+
+/**
+ * Acuse de entrega que devuelven `GET /notifications?sourceType=&sourceId=` y
+ * `GET /events/:id/notifications` (RF-26).
+ *
+ * Es un contrato de salida explícito (SEG-21): el servicio selecciona solo estas columnas.
+ * Quedan fuera `payload`, que lleva el enlace con el token de confirmación de cada
+ * aprendiz, y los datos que la pantalla de acuses no necesita (teléfono, usuario destino,
+ * aprendiz destino, centro y bandeja de salida). Agregar un campo aquí es una decisión de
+ * seguridad: `statusReason` (D1b) se agregó porque es un código de una lista cerrada
+ * (`NOTIFICATION_REASON`), sin datos personales, y explica por qué un aviso no salió
+ * (`skipped`, `cancelled`) o salió como excepción (crítico en horario silencioso).
+ */
+export interface NotificationAckDto {
+  id: string;
+  eventId: string | null;
+  type: string;
+  recipientName: string | null;
+  recipientEmail: string | null;
+  channelAttempted: string | null;
+  channelEffective: string | null;
+  status: string;
+  statusReason: string | null;
+  templateVersion: number | null;
+  attempts: number;
+  lastError: string | null;
+  createdAt: Date;
+  updatedAt: Date;
 }

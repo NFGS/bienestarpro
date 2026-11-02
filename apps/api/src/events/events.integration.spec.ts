@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
 import { ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
@@ -19,6 +22,8 @@ const EMAILS = {
   coordinacion: 'm1.coordinacion@bienestarpro.local',
   auxiliar: 'm1.auxiliar@bienestarpro.local',
   aprendiz: 'm1.aprendiz@bienestarpro.local',
+  instructor: 'm1.instructor@bienestarpro.local',
+  instructorAjeno: 'm1.instructor.ajeno@bienestarpro.local',
 };
 // Fecha futura (hoy + 14 días, hora de Colombia UTC-5): el plazo de confirmación
 // por defecto (12 h antes del día del evento) nunca vence durante la corrida.
@@ -34,6 +39,8 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
   let centerId: string;
   let coordToken: string;
   let auxToken: string;
+  let instructorToken: string;
+  let instructorAjenoToken: string;
   let groupId: string;
   let eventId: string;
   let eventGroupId: string;
@@ -44,6 +51,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     const first = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier, password: PASSWORD },
     });
     expect(first.statusCode).toBe(200);
@@ -69,6 +77,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     const second = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: {
         identifier,
         password: PASSWORD,
@@ -83,6 +92,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier, password: PASSWORD },
     });
     expect(res.statusCode).toBe(200);
@@ -118,38 +128,64 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
         .values({ name: 'Centro M1 Prueba' })
         .returning()
     )[0].id;
+    // M1 (`snacks`) nace inactivo en todo centro (ADR-0019): este spec lo activa para probarlo.
+    await withContext(
+      (tx) => tx`insert into center_modules (center_id, module_key, enabled) values (${centerId}, 'snacks', true)`,
+    );
 
     await db.delete(users).where(inArray(users.email, Object.values(EMAILS)));
     const passwordHash = await hash(PASSWORD);
-    await db.insert(users).values([
-      {
-        centerId,
-        document: '550000001',
-        email: EMAILS.coordinacion,
-        name: 'Coordinación M1',
-        passwordHash,
-        role: 'coordinacion',
-      },
-      {
-        centerId,
-        document: '550000002',
-        email: EMAILS.auxiliar,
-        name: 'Auxiliar M1',
-        passwordHash,
-        role: 'auxiliar',
-      },
-      {
-        centerId,
-        document: '550000003',
-        email: EMAILS.aprendiz,
-        name: 'Aprendiz M1',
-        passwordHash,
-        role: 'aprendiz',
-      },
-    ]);
+    const inserted = await db
+      .insert(users)
+      .values([
+        {
+          centerId,
+          document: '550000001',
+          email: EMAILS.coordinacion,
+          name: 'Coordinación M1',
+          passwordHash,
+          role: 'coordinacion',
+        },
+        {
+          centerId,
+          document: '550000002',
+          email: EMAILS.auxiliar,
+          name: 'Auxiliar M1',
+          passwordHash,
+          role: 'auxiliar',
+        },
+        {
+          centerId,
+          document: '550000003',
+          email: EMAILS.aprendiz,
+          name: 'Aprendiz M1',
+          passwordHash,
+          role: 'aprendiz',
+        },
+        {
+          centerId,
+          document: '550000004',
+          email: EMAILS.instructor,
+          name: 'Instructor M1',
+          passwordHash,
+          role: 'instructor',
+        },
+        {
+          centerId,
+          document: '550000005',
+          email: EMAILS.instructorAjeno,
+          name: 'Instructor M1 sin esta ficha',
+          passwordHash,
+          role: 'instructor',
+        },
+      ])
+      .returning();
+    const instructorId = inserted.find((u) => u.email === EMAILS.instructor)!.id;
 
     coordToken = await loginWithTotp(EMAILS.coordinacion);
     auxToken = await login(EMAILS.auxiliar);
+    instructorToken = await login(EMAILS.instructor);
+    instructorAjenoToken = await login(EMAILS.instructorAjeno);
 
     const program = await app.inject({
       method: 'POST',
@@ -165,6 +201,13 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
       payload: { programId, code: 'M1-2847', journey: 'manana' },
     });
     groupId = group.json().id as string;
+    const assignment = await app.inject({
+      method: 'POST',
+      url: `/api/groups/${groupId}/instructors`,
+      headers: { authorization: `Bearer ${coordToken}` },
+      payload: { instructorId, roleInGroup: 'instructor' },
+    });
+    expect(assignment.statusCode).toBe(201);
     for (const [index, document] of ['410000001', '410000002', '410000003'].entries()) {
       const learner = await app.inject({
         method: 'POST',
@@ -178,10 +221,11 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
       });
       learnerIds.push(learner.json().id as string);
     }
-  });
+  }, 60_000);
 
   afterAll(async () => {
     await withContext(async (tx) => {
+      await tx`delete from center_modules where center_id = ${centerId}`;
       await tx`delete from notifications where center_id = ${centerId}`;
       await tx`delete from outbox where center_id = ${centerId}`;
       await tx`delete from deliveries where center_id = ${centerId}`;
@@ -190,6 +234,7 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
       await tx`delete from events where center_id = ${centerId}`;
       await tx`delete from consents where center_id = ${centerId}`;
       await tx`delete from learners where center_id = ${centerId}`;
+      await tx`delete from group_instructors where center_id = ${centerId}`;
       await tx`delete from groups where center_id = ${centerId}`;
       await tx`delete from programs where center_id = ${centerId}`;
     });
@@ -380,6 +425,61 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     expect(manual.json().delivery.method).toBe('manual');
   });
 
+  it('SEG-15 (d): una entrega manual con un aprendiz de otro centro se rechaza y no registra nada', async () => {
+    const otherCenterId = (
+      await db.insert(centers).values({ name: 'Centro M1 ajeno' }).returning()
+    )[0].id;
+    const inOtherCenter = <T>(
+      fn: (tx: postgres.TransactionSql<Record<string, unknown>>) => Promise<T>,
+    ): Promise<T> =>
+      sql.begin(async (tx) => {
+        await tx`select set_config('app.centro_id', ${otherCenterId}, true)`;
+        return fn(tx);
+      }) as Promise<T>;
+    const deliveriesOfEvent = async (): Promise<number> => {
+      const rows = await withContext(
+        (tx) => tx`select count(*)::int as n from deliveries where event_id = ${eventId}`,
+      );
+      return (rows as unknown as { n: number }[])[0].n;
+    };
+    try {
+      const foreignLearnerId = await inOtherCenter(async (tx) => {
+        const [program] = await tx`
+          insert into programs (center_id, name) values (${otherCenterId}, 'Programa ajeno') returning id`;
+        const [group] = await tx`
+          insert into groups (center_id, program_id, code, journey)
+          values (${otherCenterId}, ${program.id}, 'M1-AJENA', 'manana') returning id`;
+        const [learner] = await tx`
+          insert into learners (center_id, group_id, document, full_name)
+          values (${otherCenterId}, ${group.id}, '419999991', 'Aprendiz de otro centro') returning id`;
+        return learner.id as string;
+      });
+
+      const before = await deliveriesOfEvent();
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/events/${eventId}/deliveries`,
+        headers: { authorization: `Bearer ${auxToken}` },
+        payload: {
+          method: 'manual',
+          learnerId: foreignLearnerId,
+          clientUuid: '77777777-7777-4777-8777-777777777777',
+          reason: 'Intento con un aprendiz que pertenece a otro centro',
+          override: true,
+        },
+      });
+      expect(res.statusCode).toBe(404);
+      expect(await deliveriesOfEvent()).toBe(before);
+    } finally {
+      await inOtherCenter(async (tx) => {
+        await tx`delete from learners where center_id = ${otherCenterId}`;
+        await tx`delete from groups where center_id = ${otherCenterId}`;
+        await tx`delete from programs where center_id = ${otherCenterId}`;
+      });
+      await db.delete(centers).where(inArray(centers.id, [otherCenterId]));
+    }
+  });
+
   it('ajuste de cupos, consolidado de cafetería y cierre con desperdicio', async () => {
     const adjust = await app.inject({
       method: 'PATCH',
@@ -461,5 +561,29 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     });
     expect(audit.statusCode).toBe(200);
     expect((audit.json() as { total: number }).total).toBeGreaterThan(0);
+  });
+
+  it('SEG-05 / L8: el historial de entregas de un aprendiz solo lo ve el instructor de su ficha', async () => {
+    const history = (token: string) =>
+      app.inject({
+        method: 'GET',
+        url: `/api/learners/${learnerIds[0]}/deliveries`,
+        headers: { authorization: `Bearer ${token}` },
+      });
+
+    // Instructor asignado a la ficha del aprendiz.
+    const assigned = await history(instructorToken);
+    expect(assigned.statusCode).toBe(200);
+    expect(assigned.json()).toHaveLength(1);
+
+    // Instructor del mismo centro que NO imparte esa ficha: para él el aprendiz no existe.
+    const notAssigned = await history(instructorAjenoToken);
+    expect(notAssigned.statusCode).toBe(404);
+    expect(notAssigned.json().message).toBe('Aprendiz no encontrado');
+    expect(notAssigned.body).not.toContain(EVENT_DATE);
+
+    // Auxiliar y coordinación conservan la vista de todo el centro.
+    expect((await history(auxToken)).statusCode).toBe(200);
+    expect((await history(coordToken)).statusCode).toBe(200);
   });
 });

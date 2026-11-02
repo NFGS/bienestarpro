@@ -1,4 +1,5 @@
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import type { AuthenticatedUser } from '../auth/auth.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -13,21 +14,17 @@ import { AuditQueryDto } from './dto/audit-query.dto';
 export class AuditController {
   constructor(private readonly audit: AuditService) {}
 
+  /** El servicio aplica el alcance: superadmin todo; coordinación solo su centro (403 sin centro). */
   @Get()
   @Roles('superadmin', 'coordinacion')
   list(@Query() query: AuditQueryDto, @Req() request: AuthenticatedRequest) {
-    const user = request.user;
-    // Coordinación solo ve la auditoría de su centro; superadmin ve todo.
-    const centerId =
-      user && user.role !== 'superadmin' ? (user.centerId ?? undefined) : undefined;
-    return this.audit.list({
+    return this.audit.list(request.user as AuthenticatedUser, {
       action: query.action,
       actorId: query.actorId,
       from: query.from,
       to: query.to,
       page: query.page,
       limit: query.limit,
-      centerId,
     });
   }
 }

@@ -18,6 +18,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreatePublicationDto,
   PublicationMetricDto,
@@ -28,11 +30,15 @@ import { PublicationsService } from './publications.service';
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
 
 @Controller('publications')
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@ModuleGate('publications')
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class PublicationsController {
   constructor(private readonly publications: PublicationsService) {}
 
-  /** CU-25: las publicaciones del centro (cualquier rol autenticado puede leerlas). */
+  /**
+   * CU-25: cualquier rol autenticado la consulta, pero el servicio entrega a cada uno solo lo
+   * suyo: gestión ve todo; el resto, las publicadas dirigidas a su segmento (SEG-16).
+   */
   @Get()
   list(@Req() request: AuthenticatedRequest) {
     return this.publications.list(request.user as AuthenticatedUser);
@@ -68,7 +74,7 @@ export class PublicationsController {
     return this.publications.publish(id, request.user as AuthenticatedUser);
   }
 
-  /** CU-26: registra una interacción agregada (vista, lectura o clic). */
+  /** CU-26: registra una interacción agregada; solo quien puede leer esa publicación (SEG-16). */
   @Post(':id/metrics')
   @HttpCode(HttpStatus.OK)
   metric(
@@ -83,7 +89,9 @@ export class PublicationsController {
     );
   }
 
+  /** Analítica agregada por día: solo gestión (SEG-16). */
   @Get(':id/metrics')
+  @Roles(...MANAGE_ROLES)
   metrics(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: AuthenticatedRequest,

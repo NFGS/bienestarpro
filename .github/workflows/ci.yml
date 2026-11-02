@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+# Menor privilegio: ningún paso necesita escribir en el repositorio.
+permissions:
+  contents: read
+
+# Las acciones se fijan por SHA de commit (la etiqueta queda como comentario) para
+# que una etiqueta movida no pueda cambiar lo que se ejecuta. Dependabot propone las
+# actualizaciones (.github/dependabot.yml).
 jobs:
   node:
     name: Node — lint, build, tipos y pruebas
@@ -33,25 +40,36 @@ jobs:
           --health-timeout 3s
           --health-retries 10
     env:
-      DATABASE_URL: postgres://bienestarpro_app:bienestarpro_app_dev@127.0.0.1:5432/bienestarpro
+      # Valores EFÍMEROS solo para CI (base descartable con datos sintéticos): no son
+      # secretos. Cumplen las reglas de apps/api/src/config/env.validation.ts.
+      # La clave de DATABASE_URL debe coincidir con APP_DB_PASSWORD del paso de aprovisionamiento.
+      DATABASE_URL: postgres://bienestarpro_app:ci-e86fec2ee7a2bd97664eeba9@127.0.0.1:5432/bienestarpro
       MIGRATIONS_DATABASE_URL: postgres://bienestarpro:bienestarpro_dev@127.0.0.1:5432/bienestarpro
       REDIS_URL: redis://127.0.0.1:6379
-      JWT_SECRET: ci-secret-no-productivo
-      TOTP_ENCRYPTION_KEY: abababababababababababababababababababababababababababababababab
+      JWT_SECRET: ci-39d4319cd3fee06b197611b19dc6f180ba7c68c213fa8822
+      TOTP_ENCRYPTION_KEY: 8e86d262ca99a6f2ca2b16a2bc88ce7219bf4f7d07326d78a877ab8a4906451b
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
       - name: Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
+      - name: Auditoría de dependencias (producción)
+        run: pnpm audit --prod --audit-level=high
       - name: Migraciones (PostgreSQL)
         run: pnpm --filter @bienestarpro/api db:migrate
+      - name: Aprovisionar el rol de aplicación
+        run: pnpm --filter @bienestarpro/api db:provision
+        env:
+          APP_DB_PASSWORD: ci-e86fec2ee7a2bd97664eeba9
       - name: Lint
         run: pnpm -r lint
       - name: Build (contratos primero por orden topologico)
@@ -62,16 +80,18 @@ jobs:
         run: pnpm -r --if-present test
 
   python:
-    name: Python — ruff y pytest (sidecar)
+    name: Python — ruff, pytest y auditoría (sidecar)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/ai
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - name: Python 3.14
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.14"
           cache: pip
@@ -82,3 +102,7 @@ jobs:
         run: ruff check .
       - name: Pruebas (pytest)
         run: pytest -q
+      - name: Auditoría de dependencias (pip-audit)
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit -r requirements.txt

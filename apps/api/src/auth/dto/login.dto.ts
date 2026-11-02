@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsOptional,
   IsString,
   Matches,
@@ -23,4 +24,12 @@ export class LoginDto {
   @IsString()
   @Matches(/^\d{6}$/)
   totpCode?: string;
+
+  /**
+   * «Estoy en un computador compartido» (ADR-0021 §4): la familia usa SHARED_DEVICE_IDLE_TTL como
+   * ventana y la cookie es de sesión (muere al cerrar el navegador). Desmarcada por defecto.
+   */
+  @IsOptional()
+  @IsBoolean()
+  sharedDevice?: boolean;
 }

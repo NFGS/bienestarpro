@@ -83,7 +83,7 @@ export class CreateSurveyDto {
   /** Umbral de respuestas para desgloses en encuestas anónimas (RN-08). */
   @IsOptional()
   @IsInt()
-  @Min(3)
+  @Min(5)
   @Max(100)
   minResponses?: number;
 
@@ -119,7 +119,7 @@ export class UpdateSurveyDto {
 
   @IsOptional()
   @IsInt()
-  @Min(3)
+  @Min(5)
   @Max(100)
   minResponses?: number;
 

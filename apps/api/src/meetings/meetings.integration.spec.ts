@@ -1,5 +1,8 @@
 import 'reflect-metadata';
-import { ValidationPipe } from '@nestjs/common';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
+import { Logger, ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
   NestFastifyApplication,
@@ -9,11 +12,13 @@ import { hash } from 'argon2';
 import { inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module';
 import { generateOtpCode } from '../auth/otp';
 import { centers, users } from '../db/schema';
+import { NotificationsService } from '../notifications/notifications.service';
 import { MeetingsScheduler } from './meetings.scheduler';
+import { MeetingsService } from './meetings.service';
 
 const PASSWORD = 'ClaveSegura123*';
 const EMAILS = {
@@ -110,6 +115,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
     const first = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier: EMAILS.coordinacion, password: PASSWORD },
     });
     let coord = (first.json() as { accessToken: string }).accessToken;
@@ -128,6 +134,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
     const second = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: {
         identifier: EMAILS.coordinacion,
         password: PASSWORD,
@@ -141,6 +148,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
       await app.inject({
         method: 'POST',
         url: '/api/auth/login',
+        headers: SAME_ORIGIN,
         payload: { identifier: EMAILS.instructor, password: PASSWORD },
       })
     ).json().accessToken as string;
@@ -148,6 +156,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
       await app.inject({
         method: 'POST',
         url: '/api/auth/login',
+        headers: SAME_ORIGIN,
         payload: { identifier: EMAILS.instructor2, password: PASSWORD },
       })
     ).json().accessToken as string;
@@ -169,7 +178,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
       },
     });
     groupId = group.json().id as string;
-    await app.inject({
+    const learner = await app.inject({
       method: 'POST',
       url: '/api/learners',
       headers: auth(coordToken),
@@ -180,6 +189,14 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
         email: APRENDIZ_EMAIL,
       },
     });
+    // Sin consentimiento vigente no se le avisa (D1b, RF-11).
+    const consent = await app.inject({
+      method: 'POST',
+      url: `/api/learners/${learner.json().id}/consents`,
+      headers: auth(coordToken),
+      payload: { policyVersion: 'aviso-privacidad-v1' },
+    });
+    expect(consent.statusCode).toBe(201);
   });
 
   afterAll(async () => {
@@ -190,6 +207,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
       await tx`delete from meetings where center_id = ${centerId}`;
       await tx`delete from notifications where center_id = ${centerId}`;
       await tx`delete from outbox where center_id = ${centerId}`;
+      await tx`delete from consents where center_id = ${centerId}`;
       await tx`delete from learners where center_id = ${centerId}`;
       await tx`delete from groups where center_id = ${centerId}`;
       await tx`delete from programs where center_id = ${centerId}`;
@@ -413,7 +431,8 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
       (tx) =>
         tx`select count(*)::int as total from notifications where center_id = ${centerId} and recipient_email = ${APRENDIZ_EMAIL}`,
     );
-    const processed = await scheduler.runReminders();
+    // La base es compartida con otros archivos de pruebas: la pasada se limita a este centro.
+    const processed = await scheduler.runReminders({ centerIds: [centerId] });
     expect(processed).toBeGreaterThanOrEqual(1);
     const after = await withContext(
       (tx) =>
@@ -428,7 +447,7 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
     expect(instructorCount[0]!.total).toBe(0);
 
     // Idempotente: una segunda pasada no reenvía.
-    const again = await scheduler.runReminders();
+    const again = await scheduler.runReminders({ centerIds: [centerId] });
     expect(again).toBe(0);
 
     const sent = await withContext(
@@ -566,5 +585,227 @@ describe('Reuniones y agenda M8 (RF-36 a RF-39)', () => {
     expect(
       (finalDetail.json() as { minutesRevisions: number }).minutesRevisions,
     ).toBe(1);
+  });
+
+  it('SEG-18: los fallos de los recordatorios se registran con el Logger de Nest, sin parámetros de consulta ni correos', async () => {
+    const leaked = 'persona.privada.m8@bienestarpro.local';
+    const logged: unknown[][] = [];
+    const errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation((...args: unknown[]) => {
+      logged.push(args);
+    });
+    try {
+      // Un recordatorio vencido (la creación ya encoló su aviso normal antes de simular el fallo).
+      const created = await app.inject({
+        method: 'POST',
+        url: '/api/meetings',
+        headers: auth(coordToken),
+        payload: {
+          title: 'Reunión cuyo recordatorio falla',
+          startsAt: futureIso(150 * 3600_000),
+          location: 'Sala 5',
+          reminderAt: futureIso(-60_000),
+          invitees: [{ inviteeType: 'ficha', inviteeId: groupId }],
+        },
+      });
+      expect(created.statusCode).toBe(201);
+
+      // (1) Falla el procesamiento de un recordatorio reclamado.
+      vi.spyOn(NotificationsService.prototype, 'enqueue').mockRejectedValueOnce(
+        new Error(`Failed query: insert into "notifications" values ($1)\nparams: ${leaked}`),
+      );
+      const scheduler = app.get(MeetingsScheduler);
+      await scheduler.runReminders({ centerIds: [centerId] });
+
+      // (2) Falla la pasada completa del planificador.
+      vi.spyOn(MeetingsService.prototype, 'runReminders').mockRejectedValueOnce(
+        new Error(`Failed query: select * from claim_due_meeting_reminders\nparams: ${leaked}`),
+      );
+      await (scheduler as unknown as { tick: () => Promise<void> }).tick();
+    } finally {
+      vi.restoreAllMocks();
+      errorSpy.mockRestore();
+    }
+
+    const text = JSON.stringify(logged);
+    expect(text).toContain('No se pudo procesar el recordatorio de la reunión');
+    expect(text).toContain('Falló la pasada de recordatorios de reuniones.');
+    expect(text).not.toContain(leaked);
+  });
+
+  describe('SEG-15 (c): los convocados deben pertenecer al centro del organizador', () => {
+    const FOREIGN_EMAIL = 'm8.ajeno@bienestarpro.local';
+    let otherCenterId: string;
+    let foreignUserId: string;
+    let foreignGroupId: string;
+
+    const inOtherCenter = <T>(
+      fn: (tx: postgres.TransactionSql<Record<string, unknown>>) => Promise<T>,
+    ): Promise<T> =>
+      sql.begin(async (tx) => {
+        await tx`select set_config('app.centro_id', ${otherCenterId}, true)`;
+        return fn(tx);
+      }) as Promise<T>;
+
+    const scheduleMeeting = (title: string, invitees: unknown[]) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/meetings',
+        headers: auth(coordToken),
+        payload: {
+          title,
+          startsAt: futureIso(120 * 3600_000),
+          location: 'Sala de pruebas',
+          invitees,
+        },
+      });
+
+    beforeAll(async () => {
+      otherCenterId = (
+        await db.insert(centers).values({ name: 'Centro M8 ajeno' }).returning()
+      )[0].id;
+      await db.delete(users).where(inArray(users.email, [FOREIGN_EMAIL]));
+      foreignUserId = (
+        await db
+          .insert(users)
+          .values({
+            centerId: otherCenterId,
+            document: '240000090',
+            email: FOREIGN_EMAIL,
+            name: 'Instructor de otro centro',
+            passwordHash: await hash(PASSWORD),
+            role: 'instructor',
+          })
+          .returning()
+      )[0].id;
+      foreignGroupId = await inOtherCenter(async (tx) => {
+        const [program] = await tx`
+          insert into programs (center_id, name) values (${otherCenterId}, 'Programa ajeno') returning id`;
+        const [group] = await tx`
+          insert into groups (center_id, program_id, code, journey)
+          values (${otherCenterId}, ${program.id}, 'M8-AJENA', 'tarde') returning id`;
+        return group.id as string;
+      });
+    });
+
+    afterAll(async () => {
+      await inOtherCenter(async (tx) => {
+        await tx`delete from groups where center_id = ${otherCenterId}`;
+        await tx`delete from programs where center_id = ${otherCenterId}`;
+      });
+      await db.delete(users).where(inArray(users.email, [FOREIGN_EMAIL]));
+      await db.delete(centers).where(inArray(centers.id, [otherCenterId]));
+    });
+
+    async function meetingsTitled(title: string): Promise<number> {
+      const rows = await withContext(
+        (tx) => tx`select count(*)::int as n from meetings where center_id = ${centerId} and title = ${title}`,
+      );
+      return (rows as unknown as { n: number }[])[0].n;
+    }
+
+    it('al agendar rechaza personas o fichas de otro centro, solas o mezcladas con las propias, sin crear nada', async () => {
+      const foreignUser = await scheduleMeeting('Convoca a otro centro (persona)', [
+        { inviteeType: 'usuario', inviteeId: foreignUserId },
+      ]);
+      expect(foreignUser.statusCode).toBe(400);
+      expect(foreignUser.json().message).toBe('Alguno de los convocados no existe en tu centro');
+
+      const foreignGroup = await scheduleMeeting('Convoca a otro centro (ficha)', [
+        { inviteeType: 'ficha', inviteeId: foreignGroupId },
+      ]);
+      expect(foreignGroup.statusCode).toBe(400);
+      expect(foreignGroup.json().message).toBe('Alguna de las fichas convocadas no existe en tu centro');
+
+      const mixed = await scheduleMeeting('Convoca a propios y ajenos', [
+        { inviteeType: 'usuario', inviteeId: instructorId },
+        { inviteeType: 'ficha', inviteeId: groupId },
+        { inviteeType: 'usuario', inviteeId: foreignUserId },
+      ]);
+      expect(mixed.statusCode).toBe(400);
+
+      for (const title of [
+        'Convoca a otro centro (persona)',
+        'Convoca a otro centro (ficha)',
+        'Convoca a propios y ajenos',
+      ]) {
+        expect(await meetingsTitled(title)).toBe(0);
+      }
+    });
+
+    it('al editar rechaza reemplazar los convocados por personas o fichas de otro centro y deja los actuales', async () => {
+      const created = await scheduleMeeting('Reunión editable por SEG-15', [
+        { inviteeType: 'usuario', inviteeId: instructorId },
+      ]);
+      expect(created.statusCode).toBe(201);
+      const id = (created.json() as { id: string }).id;
+
+      for (const invitees of [
+        [{ inviteeType: 'usuario', inviteeId: foreignUserId }],
+        [{ inviteeType: 'ficha', inviteeId: foreignGroupId }],
+        [
+          { inviteeType: 'usuario', inviteeId: instructorId },
+          { inviteeType: 'usuario', inviteeId: foreignUserId },
+        ],
+      ]) {
+        const res = await app.inject({
+          method: 'PATCH',
+          url: `/api/meetings/${id}`,
+          headers: auth(coordToken),
+          payload: { invitees },
+        });
+        expect(res.statusCode).toBe(400);
+      }
+
+      const detail = await app.inject({
+        method: 'GET',
+        url: `/api/meetings/${id}`,
+        headers: auth(coordToken),
+      });
+      const current = (detail.json() as { invitees: { inviteeId: string }[] }).invitees;
+      expect(current.map((invitee) => invitee.inviteeId)).toEqual([instructorId]);
+    });
+
+    it('defensa en profundidad: un convocado ajeno ya guardado no recibe avisos ni se expone en el detalle', async () => {
+      const created = await scheduleMeeting('Reunión con convocado heredado', [
+        { inviteeType: 'usuario', inviteeId: instructorId },
+      ]);
+      const id = (created.json() as { id: string }).id;
+      // Dato heredado: una fila que la API de hoy ya no permite crear.
+      await withContext(
+        (tx) => tx`
+          insert into meeting_invitees (center_id, meeting_id, invitee_type, invitee_id)
+          values (${centerId}, ${id}, 'usuario', ${foreignUserId})`,
+      );
+
+      const detail = await app.inject({
+        method: 'GET',
+        url: `/api/meetings/${id}`,
+        headers: auth(coordToken),
+      });
+      const invitees = (
+        detail.json() as {
+          invitees: { inviteeId: string; name: string | null; email: string | null }[];
+        }
+      ).invitees;
+      const legacy = invitees.find((invitee) => invitee.inviteeId === foreignUserId);
+      expect(legacy).toBeDefined();
+      expect(legacy?.name).toBeNull();
+      expect(legacy?.email).toBeNull();
+      expect(detail.body).not.toContain(FOREIGN_EMAIL);
+
+      // Al cancelar solo se avisa a la persona del centro (1 aviso), nunca a la cuenta de otro centro.
+      const cancelled = await app.inject({
+        method: 'POST',
+        url: `/api/meetings/${id}/cancel`,
+        headers: auth(coordToken),
+        payload: { reason: 'Prueba de aislamiento' },
+      });
+      expect(cancelled.statusCode).toBe(200);
+      expect((cancelled.json() as { notificationsQueued: number }).notificationsQueued).toBe(1);
+      const toForeign = await withContext(
+        (tx) => tx`select count(*)::int as n from notifications where recipient_email = ${FOREIGN_EMAIL}`,
+      );
+      expect((toForeign as unknown as { n: number }[])[0].n).toBe(0);
+    });
   });
 });

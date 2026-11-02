@@ -8,13 +8,15 @@ import {
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { findLearnerForAccount } from '../common/learner-account';
 import { resolveSegmentLearners, validateSegment } from '../common/segments';
+import { isUniqueViolation } from '../db/db-errors';
 import { DbService, type Database } from '../db/db.module';
 import {
   groups,
-  learners,
   surveyAnswers,
   surveyOptions,
+  surveyParticipation,
   surveyQuestions,
   surveyResponses,
   surveySegments,
@@ -101,9 +103,16 @@ function aggregateQuestions(
   });
 }
 
+/**
+ * Celda CSV segura (SEG-17): neutraliza las fórmulas de hoja de cálculo (= + - @, tabulación y
+ * retorno de carro) con un apóstrofo inicial y entrecomilla los saltos de línea o comillas.
+ */
 function csvCell(value: string | number): string {
-  const text = String(value);
-  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+  let text = String(value);
+  if (/^[=+\-@\t\r]/.test(text)) {
+    text = `'${text}`;
+  }
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 /**
@@ -438,26 +447,39 @@ export class SurveysService {
         .select()
         .from(surveySegments)
         .where(eq(surveySegments.surveyId, id));
+      // Solo aprendices con consentimiento vigente (D1b); `enqueue` resuelve su cuenta (L4).
       const recipients = (await resolveSegmentLearners(db, segments)).map(
-        (learner) => ({ name: learner.fullName, email: learner.email }),
+        (learner) => ({ learnerId: learner.id, name: learner.fullName, email: learner.email }),
       );
+      // El UPDATE condicional es el cerrojo (L7): con un doble clic, la segunda petición espera a la
+      // primera, vuelve a evaluar `status = 'borrador'`, no encuentra fila y recibe 409. Solo una
+      // difunde.
       const [updated] = await db
         .update(surveys)
         .set({ status: 'publicada', publishedAt: new Date() })
-        .where(eq(surveys.id, id))
+        .where(and(eq(surveys.id, id), eq(surveys.status, 'borrador')))
         .returning();
-      return { survey: updated, recipients };
+      if (!updated) {
+        throw new ConflictException('La encuesta ya fue publicada');
+      }
+      // Los avisos entran al outbox en esta MISMA transacción (ADR-0004 D1): si algo falla, la
+      // publicación se revierte y no hay avisos; si se confirma, los avisos están garantizados.
+      const enqueued = await this.notifications.enqueue(
+        {
+          centerId,
+          eventType: 'generico',
+          source: { type: 'survey', id },
+          recipients,
+          payload: {
+            detail: `Encuesta de Bienestar: "${updated.title}". Ingresa a BienestarPro y respóndela.`,
+            critical: false,
+          },
+        },
+        db,
+      );
+      return { survey: updated, recipients, queued: enqueued.queued };
     });
 
-    const enqueued = await this.notifications.enqueue({
-      centerId,
-      eventType: 'generico',
-      recipients: result.recipients,
-      payload: {
-        detail: `Encuesta de Bienestar: "${result.survey.title}". Ingresa a BienestarPro y respóndela.`,
-        critical: false,
-      },
-    });
     await this.audit.record({
       action: 'survey.published',
       entity: 'survey',
@@ -468,13 +490,13 @@ export class SurveysService {
       detail: {
         anonymous: result.survey.anonymous,
         recipients: result.recipients.length,
-        queued: enqueued.queued,
+        queued: result.queued,
       },
     });
     return {
       ...result.survey,
       recipients: result.recipients.length,
-      notificationsQueued: enqueued.queued,
+      notificationsQueued: result.queued,
     };
   }
 
@@ -482,16 +504,9 @@ export class SurveysService {
   async available(actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
     return this.dbService.withTenant(centerId, async (db) => {
-      const [learner] = await db
-        .select()
-        .from(learners)
-        .where(
-          and(
-            eq(learners.email, actor.email),
-            eq(learners.status, 'activo'),
-          ),
-        )
-        .limit(1);
+      // Vínculo explícito o, sin él, correo normalizado (D1b, L4): antes era igualdad exacta de
+      // correos y un aprendiz registrado con mayúsculas no veía ninguna encuesta.
+      const learner = await findLearnerForAccount(db, actor);
       if (!learner) {
         return [];
       }
@@ -547,13 +562,15 @@ export class SurveysService {
             .where(inArray(surveyOptions.questionId, questionIds))
             .orderBy(asc(surveyOptions.position))
         : [];
+      // La participación —no la respuesta— dice quién ya respondió (SEG-06). En anónimas la
+      // respuesta no guarda identificador, así que antes esta marca nunca se activaba.
       const answered = await db
-        .select({ surveyId: surveyResponses.surveyId })
-        .from(surveyResponses)
+        .select({ surveyId: surveyParticipation.surveyId })
+        .from(surveyParticipation)
         .where(
           and(
-            inArray(surveyResponses.surveyId, visibleIds),
-            eq(surveyResponses.learnerId, learner.id),
+            inArray(surveyParticipation.surveyId, visibleIds),
+            eq(surveyParticipation.learnerId, learner.id),
           ),
         );
       return visible.map((survey) => ({
@@ -595,16 +612,7 @@ export class SurveysService {
       if (survey.status !== 'publicada') {
         throw new ConflictException('La encuesta no está activa');
       }
-      const [learner] = await db
-        .select()
-        .from(learners)
-        .where(
-          and(
-            eq(learners.email, actor.email),
-            eq(learners.status, 'activo'),
-          ),
-        )
-        .limit(1);
+      const learner = await findLearnerForAccount(db, actor);
       if (!learner) {
         throw new ForbiddenException(
           'Tu usuario no está vinculado a una ficha de aprendiz',
@@ -635,22 +643,33 @@ export class SurveysService {
           );
         }
       }
-      // FA-2 (CU-28): una respuesta por aprendiz en encuestas identificadas;
-      // en anónimas no hay identificador que verificar (anonimato por diseño).
-      if (!survey.anonymous) {
-        const [existing] = await db
-          .select({ id: surveyResponses.id })
-          .from(surveyResponses)
-          .where(
-            and(
-              eq(surveyResponses.surveyId, id),
-              eq(surveyResponses.learnerId, learner.id),
-            ),
-          )
-          .limit(1);
-        if (existing) {
+      // FA-2 (CU-28) + SEG-06: la participación impide repetir en TODAS las encuestas, también
+      // en las anónimas. Vive en su propia tabla, sin vínculo con la respuesta ni con una hora.
+      const [existing] = await db
+        .select({ surveyId: surveyParticipation.surveyId })
+        .from(surveyParticipation)
+        .where(
+          and(
+            eq(surveyParticipation.surveyId, id),
+            eq(surveyParticipation.learnerId, learner.id),
+          ),
+        )
+        .limit(1);
+      if (existing) {
+        throw new ConflictException('Ya respondiste esta encuesta');
+      }
+      try {
+        await db.insert(surveyParticipation).values({
+          centerId,
+          surveyId: id,
+          learnerId: learner.id,
+        });
+      } catch (error) {
+        // Dos envíos simultáneos: la clave primaria compuesta decide; el segundo recibe 409.
+        if (isUniqueViolation(error)) {
           throw new ConflictException('Ya respondiste esta encuesta');
         }
+        throw error;
       }
       const questions = await db
         .select()
@@ -769,6 +788,53 @@ export class SurveysService {
     return { ok: true, anonymous: result.anonymous };
   }
 
+  /**
+   * CU-29: cierra la encuesta. Los resultados anónimos solo se publican a partir de aquí
+   * (SEG-06); cerrar es idempotente para no castigar un doble clic.
+   */
+  async close(id: string, actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const closed = await this.dbService.withTenant(centerId, async (db) => {
+      const [survey] = await db
+        .select()
+        .from(surveys)
+        .where(eq(surveys.id, id))
+        .limit(1);
+      if (!survey) {
+        throw new NotFoundException('Encuesta no encontrada');
+      }
+      if (survey.status === 'borrador') {
+        throw new ConflictException(
+          'Publica la encuesta antes de cerrarla',
+        );
+      }
+      if (survey.status === 'cerrada') {
+        return { id, status: 'cerrada' as const, changed: false };
+      }
+      const [updated] = await db
+        .update(surveys)
+        .set({ status: 'cerrada' })
+        .where(and(eq(surveys.id, id), eq(surveys.status, 'publicada')))
+        .returning({ id: surveys.id, status: surveys.status });
+      if (!updated) {
+        throw new ConflictException('La encuesta ya fue cerrada');
+      }
+      return { id: updated.id, status: 'cerrada' as const, changed: true };
+    });
+
+    if (closed.changed) {
+      await this.audit.record({
+        action: 'survey.closed',
+        entity: 'survey',
+        entityId: id,
+        actorId: actor.id,
+        actorEmail: actor.email,
+        centerId,
+      });
+    }
+    return { id: closed.id, status: closed.status };
+  }
+
   /** CU-29 / RF-35: resultados agregados por pregunta y segmento. */
   async results(id: string, actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
@@ -799,6 +865,48 @@ export class SurveysService {
         .orderBy(asc(surveyQuestions.position));
       const options = await this.optionsFor(db, id);
 
+      const surveyMeta = {
+        id: survey.id,
+        title: survey.title,
+        description: survey.description,
+        anonymous: survey.anonymous,
+        status: survey.status,
+        minResponses: survey.minResponses,
+        publishedAt: survey.publishedAt,
+      };
+
+      // SEG-06: en anónimas no se enseña ningún agregado mientras la encuesta esté abierta ni
+      // por debajo del umbral. Consultar antes y después ya no permite aislar una respuesta.
+      const anonymousVisible =
+        !survey.anonymous ||
+        (survey.status === 'cerrada' &&
+          responses.length >= survey.minResponses);
+      if (!anonymousVisible) {
+        return {
+          survey: surveyMeta,
+          totalResponses: 0,
+          questions: [],
+          segments: [],
+          hiddenSegments: 0,
+          available: false,
+          reason:
+            survey.status === 'cerrada' ? 'below_threshold' : 'open',
+        };
+      }
+
+      const aggregateFor = (
+        groupResponses: typeof responses,
+      ) => {
+        const ids = new Set(
+          groupResponses.map((response) => response.id),
+        );
+        return aggregateQuestions(
+          questions,
+          options,
+          answers.filter((answer) => ids.has(answer.responseId)),
+        );
+      };
+
       const byGroup = new Map<string, typeof responses>();
       for (const response of responses) {
         if (!response.groupId) {
@@ -812,45 +920,84 @@ export class SurveysService {
       const groupRows = groupIds.length
         ? await db.select().from(groups).where(inArray(groups.id, groupIds))
         : [];
-      const segments = [];
-      let hiddenSegments = 0;
-      for (const [groupId, groupResponses] of byGroup) {
-        // FA-1 (CU-29 + RN-08): en anónimas se oculta todo desglose por
-        // debajo del umbral para que no sea reidentificable.
-        if (survey.anonymous && groupResponses.length < survey.minResponses) {
-          hiddenSegments += 1;
-          continue;
-        }
+
+      const segmentFor = (
+        groupId: string,
+        groupResponses: typeof responses,
+      ) => {
         const group = groupRows.find((row) => row.id === groupId);
-        const groupResponseIds = new Set(
-          groupResponses.map((response) => response.id),
-        );
-        segments.push({
+        return {
           groupId,
           groupCode: group?.code ?? null,
           journey: group?.journey ?? null,
           responses: groupResponses.length,
-          questions: aggregateQuestions(
-            questions,
-            options,
-            answers.filter((answer) => groupResponseIds.has(answer.responseId)),
-          ),
-        });
+          questions: aggregateFor(groupResponses),
+        };
+      };
+
+      const segments: Array<{
+        groupId: string | null;
+        groupCode: string | null;
+        journey: string | null;
+        responses: number;
+        questions: ReturnType<typeof aggregateFor>;
+      }> = [];
+      let hiddenSegments = 0;
+
+      if (!survey.anonymous) {
+        for (const [groupId, groupResponses] of byGroup) {
+          segments.push(segmentFor(groupId, groupResponses));
+        }
+      } else {
+        // Supresión complementaria: los grupos por debajo de k se fusionan entre sí y, si aún no
+        // llegan a k, absorben el grupo visible más pequeño. Así no se puede restar el total
+        // visible para deducir el agregado de una ficha concreta.
+        const buckets = [...byGroup.entries()].map(([groupId, rows]) => ({
+          groupId,
+          rows,
+        }));
+        const merged = buckets.filter(
+          (bucket) => bucket.rows.length < survey.minResponses,
+        );
+        const large = buckets
+          .filter((bucket) => bucket.rows.length >= survey.minResponses)
+          .sort((a, b) => a.rows.length - b.rows.length);
+        const mergedRows = merged.flatMap((bucket) => bucket.rows);
+        let mergedGroups = merged.length;
+
+        while (
+          mergedRows.length > 0 &&
+          mergedRows.length < survey.minResponses &&
+          large.length > 0
+        ) {
+          const absorbed = large.shift()!;
+          mergedRows.push(...absorbed.rows);
+          mergedGroups += 1;
+        }
+
+        if (mergedRows.length > 0) {
+          hiddenSegments = mergedGroups;
+          segments.push({
+            groupId: null,
+            groupCode: null,
+            journey: null,
+            responses: mergedRows.length,
+            questions: aggregateFor(mergedRows),
+          });
+        }
+        for (const bucket of large) {
+          segments.push(segmentFor(bucket.groupId, bucket.rows));
+        }
       }
+
       return {
-        survey: {
-          id: survey.id,
-          title: survey.title,
-          description: survey.description,
-          anonymous: survey.anonymous,
-          status: survey.status,
-          minResponses: survey.minResponses,
-          publishedAt: survey.publishedAt,
-        },
+        survey: surveyMeta,
         totalResponses: responses.length,
         questions: aggregateQuestions(questions, options, answers),
         segments,
         hiddenSegments,
+        available: true,
+        reason: null,
       };
     });
   }

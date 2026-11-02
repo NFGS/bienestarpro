@@ -1,21 +1,23 @@
-# Casos de Uso — BienestarPro (Borrador v0.2)
+# Casos de Uso — BienestarPro (Borrador v0.3)
 
-**Estado:** Borrador v0.2 — derivado del ERS borrador v0.2 (`01-ers-borrador-v0.1.md`). Pendiente de validación con las sesiones de discovery (Fase 0).
+**Estado:** Borrador v0.3 — derivado del ERS borrador v0.3 (`01-ers-borrador-v0.1.md`). Pendiente de validación con las sesiones de discovery (Fase 0) y, para los módulos opcionales, con el área de Bienestar al Aprendiz.
 
-**Fecha:** 2026-10-27
+**Fecha:** 2026-10-30
 
 **Convenciones:**
-- Numeración `CU-01` a `CU-40`. Los identificadores no se renumeran: los CU retirados dejan huecos (CU-10 a CU-17, CU-22 y CU-34) y los nuevos continúan la numeración en CU-37.
+- Numeración `CU-NN` consecutiva y sin huecos. Los identificadores no se renumeran: los CU que la v0.2 tenía congelados (CU-10 a CU-17, CU-22 y CU-34) recuperan su identificador y su texto originales en M1, y los nuevos continúan la serie desde CU-41.
 - Naming: verbo en infinitivo + sustantivo (regla SENA).
 - Actores en sustantivo singular.
 - Cada CU referencia su RF (ERS §4) y su HU (`03-historias-usuario.md`).
-- Los CU de este borrador se derivan de documentos de proyecto (SPEC, ERS, matriz inicial); las sesiones de discovery pueden ajustar flujos y actores.
+- Los CU de este borrador se derivan de documentos de proyecto (SPEC, ERS, matriz inicial, ADR); las sesiones de discovery pueden ajustar flujos y actores.
+- Los CU nuevos (CU-41 en adelante) separan los **flujos alternos** (FA: caminos válidos distintos del principal) de las **excepciones** (EX: fallos o rechazos que impiden completar el caso de uso). Los CU anteriores agrupan ambos en FA.
+- Los CU de los módulos opcionales llevan la etiqueta «opcional, posterior al MVP» y solo están disponibles en los centros donde el módulo está activo (RF-47). Las líneas «Adición v0.3» son flujos nuevos que recogen SEG-08 (M1) y la activación por centro; el resto de los CU recuperados es el texto original.
 
-**Totales del borrador:** 30 CU, 31 HU referenciadas.
+**Totales:** las cifras vigentes (módulos, RF, CU, HU y RNF) se leen solo en ERS §11.
 
-**Módulos cubiertos:** M4 Administración, M9 Fichas por jornada, M2 Notificaciones, M10 Contactos de emergencia, M6 Noticias y campañas, M7 Encuestas, M8 Reuniones y agenda, M5 Informes y M11 IA Local.
+**Módulos cubiertos:** M4 Administración, M9 Fichas por jornada, M1 Servicio de alimentación (opcional), M2 Notificaciones, M10 Contactos de emergencia, M6 Noticias y campañas, M7 Encuestas, M8 Reuniones y agenda, M5 Informes, M11 IA Local y M3 Control de equipos portátiles en portería (opcional).
 
-> **Nota de alcance (v0.2).** Tras la reunión con el área de Bienestar al Aprendiz (2026-10-27) se retiraron los CU del módulo de servicio de alimentación (CU-10 a CU-17), el de recordatorios de ese módulo (CU-22) y el de planilla de entrega (CU-34); se incorporan CU-37 a CU-40 para la aplicación de IA Local (M11). Los CU retirados se conservan congelados al final del documento.
+> **Nota de alcance (v0.3).** El producto tiene once módulos: el MVP de nueve y, como módulos opcionales posteriores al MVP, M1 y M3 (ADR-0019, que reemplaza parcialmente al ADR-0018). Los CU de M1 que la v0.2 tenía congelados vuelven como casos de uso vigentes de un módulo opcional. CU-41 a CU-45 cubren los requisitos nuevos de M4 (RF-47 y RF-48) y CU-46 a CU-53 los de M3 (RF-49 a RF-57, hipótesis a la espera del diagnóstico de portería). La v0.3 corrige además la trazabilidad con el ERS: RF-25 → CU-20, RF-31 → CU-25, RF-45 → CU-37 y CU-38, y RF-46 → CU-39 y CU-40.
 
 ---
 
@@ -37,11 +39,12 @@
 - **Flujos alternos**:
   - FA-1: Si las credenciales son inválidas, el sistema muestra un error genérico e incrementa el contador de intentos fallidos.
   - FA-2: Si el código TOTP es inválido, el sistema muestra error y permite reintentar.
-  - FA-3: Si la cuenta está bloqueada por intentos fallidos, el sistema informa el bloqueo temporal y no permite el acceso.
+  - FA-3: Si la cuenta está bloqueada por intentos fallidos de contraseña o de código TOTP, el sistema informa el bloqueo temporal, no permite el acceso y registra el bloqueo en la auditoría.
+  - FA-4: Si la cuenta tiene una contraseña temporal (primer ingreso), el sistema exige el cambio de contraseña (CU-44) antes de abrir el panel.
 - **Postcondiciones**:
-  1. Sesión activa con rol y ámbito asignados.
+  1. Sesión activa con rol y ámbito asignados, renovable sin pedir de nuevo las credenciales (CU-43).
   2. El acceso queda registrado en la auditoría.
-- **RF asociado**: RF-01
+- **RF asociado**: RF-01, RF-48
 - **HU asociada**: HU-01
 
 ### CU-02: Gestionar usuarios y roles
@@ -70,14 +73,16 @@
 - **Precondiciones**:
   1. El actor tiene sesión activa con permisos globales.
 - **Flujo principal**:
-  1. El actor consulta la lista de centros.
+  1. El actor abre la interfaz «Centros» y consulta la lista de centros con su código corto.
   2. El actor crea un centro o selecciona uno existente.
-  3. El actor configura los datos del centro (nombre, regional, parámetros operativos).
+  3. El actor configura los datos del centro (nombre, código corto, regional, parámetros operativos).
   4. El sistema guarda la configuración y aplica el aislamiento de datos del centro.
   5. El sistema registra la operación en la auditoría.
 - **Flujos alternos**:
   - FA-1: Si el nombre del centro ya existe, el sistema solicita confirmación o corrección.
   - FA-2: Si el actor intenta desactivar un centro con operación activa, el sistema advierte y solicita confirmación.
+  - FA-3: Si el código corto ya existe en otro centro, el sistema lo rechaza y solicita otro.
+  - FA-4: Si el actor no es Superadmin, el sistema no muestra la interfaz de centros y rechaza la creación y la edición.
 - **Postcondiciones**:
   1. Centro creado o actualizado con datos aislados de otros centros.
   2. Operación auditada.
@@ -90,24 +95,26 @@
 - **Precondiciones**:
   1. El actor tiene sesión activa con permisos de auditoría.
 - **Flujo principal**:
-  1. El actor define los filtros de consulta (fecha, usuario, tipo de acción).
+  1. El actor define los filtros de consulta (fecha, usuario, tipo de acción, módulo).
   2. El sistema consulta los registros de auditoría.
   3. El sistema muestra los resultados paginados.
   4. El actor exporta o revisa el detalle de un registro.
 - **Flujos alternos**:
   - FA-1: Si no hay registros para los filtros, el sistema informa que no hay resultados.
   - FA-2: Si el actor intenta editar o eliminar un registro, el sistema lo impide (solo lectura).
+  - FA-3: Los tipos de acción incluyen los de los módulos activos del centro (por ejemplo, el cambio de estado de un módulo, los ajustes de cupos de M1 y las operaciones de portería de M3).
+  - FA-4: Si el actor es Coordinación Bienestar, el sistema limita los registros a los de su centro.
 - **Postcondiciones**:
   1. Consulta realizada sin alterar los registros.
-- **RF asociado**: RF-04
-- **HU asociada**: HU-04
+- **RF asociado**: RF-04, RF-56
+- **HU asociada**: HU-04, HU-57
 
 ### CU-05: Configurar segundo factor (TOTP)
 - **Actor primario**: Usuario
 - **Módulo**: M4 Administración
 - **Precondiciones**:
   1. El usuario tiene sesión activa.
-  2. El rol del usuario exige TOTP (administración).
+  2. El rol del usuario exige TOTP (administración; portería, cuando M3 está activo).
 - **Flujo principal**:
   1. El usuario accede a la configuración de seguridad.
   2. El sistema muestra el código QR de enrolamiento.
@@ -116,12 +123,155 @@
   5. El sistema valida y activa el segundo factor.
 - **Flujos alternos**:
   - FA-1: Si el código de verificación es inválido, el sistema muestra error y permite reintentar.
-  - FA-2: Si el usuario pierde el dispositivo, solicita restablecimiento al Superadmin, que queda auditado.
+  - FA-2: Si el usuario pierde el dispositivo, solicita el reinicio del segundo factor al Superadmin (CU-45), que queda auditado.
 - **Postcondiciones**:
   1. Segundo factor activo para el usuario.
   2. Enrolamiento auditado.
 - **RF asociado**: RF-05
 - **HU asociada**: HU-05
+
+### CU-41: Activar y desactivar módulos de un centro
+- **Actor primario**: Superadmin
+- **Módulo**: M4 Administración
+- **Precondiciones**:
+  1. El actor tiene sesión activa como Superadmin, con el segundo factor verificado.
+  2. Existe el centro objetivo.
+  3. El módulo está disponible en el despliegue (`MODULES_AVAILABLE`).
+- **Flujo principal**:
+  1. El actor abre la interfaz «Centros» y selecciona el centro.
+  2. El sistema muestra los módulos con su estado efectivo (activo, inactivo o no disponible), si son núcleo y de qué otros módulos dependen.
+  3. El actor elige un módulo opcional y cambia su estado.
+  4. El sistema pide confirmación y, al desactivar, indica que los datos se conservan.
+  5. El actor confirma.
+  6. El sistema valida las reglas: el módulo no es núcleo y sus dependencias (al activar) o sus dependientes activos (al desactivar) lo permiten.
+  7. El sistema guarda el estado del módulo para ese centro y recalcula el estado efectivo.
+  8. El sistema registra el cambio en la auditoría (`center_module.enabled` o `center_module.disabled`, con el centro, la clave y el usuario).
+  9. El sistema muestra el nuevo estado.
+- **Flujos alternos**:
+  - FA-1: Si el actor cancela la confirmación, el sistema no cambia nada.
+  - FA-2: Al desactivar un módulo, el sistema omite al centro en los planificadores del módulo (por ejemplo, los recordatorios de reuniones), entrega los avisos que ya estaban encolados y deja de incluir la sección del módulo en los informes; al reactivarlo restaura el funcionamiento y los datos sin duplicar envíos.
+  - FA-3: Si el centro no tiene un estado guardado para el módulo, el sistema muestra como estado efectivo el valor por defecto del registro.
+- **Excepciones**:
+  - EX-1: Si el módulo es núcleo (M4, M9 o M2), el sistema rechaza la desactivación con un mensaje en español.
+  - EX-2: Si activar el módulo exige otro que está inactivo, o desactivarlo afectaría a módulos activos que dependen de él, el sistema rechaza el cambio y nombra el módulo que bloquea.
+  - EX-3: Si el módulo no está disponible en el despliegue, el sistema rechaza la activación e indica que no está disponible.
+  - EX-4: Si el actor no es Superadmin (por ejemplo, Coordinación), el sistema responde `403`; Coordinación solo puede consultar el estado de su propio centro (CU-42).
+  - EX-5: Si el centro objetivo no existe, el sistema responde que no se encontró.
+- **Postcondiciones**:
+  1. El estado del módulo en el centro queda actualizado y visible para sus usuarios en 30 segundos o menos.
+  2. Los datos del módulo se conservan íntegros, esté activo o inactivo.
+  3. Con el módulo inactivo, todo acceso a sus endpoints responde `403` con `MODULE_DISABLED` (`404` en los endpoints públicos).
+  4. El cambio queda auditado.
+- **RF asociado**: RF-47
+- **HU asociada**: HU-44
+
+### CU-42: Consultar los módulos activos del centro
+- **Actor primario**: Usuario
+- **Módulo**: M4 Administración
+- **Precondiciones**:
+  1. El actor tiene sesión activa.
+  2. El actor pertenece a un centro (el caso del Superadmin, que no pertenece a uno, se trata en FA-3).
+- **Flujo principal**:
+  1. El sistema carga el estado de los módulos del centro del actor al iniciar sesión.
+  2. El sistema muestra en el menú, y habilita en las rutas, solo los módulos activos.
+  3. Si el actor es Coordinación, abre la lista de módulos de su centro.
+  4. El sistema muestra, para cada módulo, su nombre, si es núcleo y si está activo, sin controles para cambiarlo.
+- **Flujos alternos**:
+  - FA-1: Si el actor abre la ruta de un módulo inactivo (por ejemplo, un enlace guardado), el sistema no la muestra y lo lleva al inicio con un aviso amable.
+  - FA-2: Si una petición responde `MODULE_DISABLED` porque un módulo se desactivó durante la sesión, el sistema vuelve a cargar el estado, actualiza el menú y muestra un aviso amable en lugar de un error técnico.
+  - FA-3: Si el actor es Superadmin, que no pertenece a un centro, el sistema le muestra los módulos disponibles del despliegue y el estado por centro en la interfaz «Centros» (CU-41); el comportamiento definitivo está por confirmar (ERS §8, pregunta 12).
+- **Excepciones**:
+  - EX-1: Si no se puede cargar el estado de los módulos, el sistema avisa, reintenta y entretanto no habilita las rutas de módulos opcionales.
+  - EX-2: Si Coordinación intenta cambiar el estado de un módulo, el sistema lo impide (solo lectura).
+  - EX-3: Si el actor consulta el estado de otro centro, el sistema no lo devuelve (aislamiento entre centros).
+- **Postcondiciones**:
+  1. El menú y las rutas coinciden con los módulos activos del centro.
+  2. El servidor sigue siendo la barrera: ocultar un módulo en la interfaz no sustituye el rechazo `MODULE_DISABLED`.
+- **RF asociado**: RF-47
+- **HU asociada**: HU-45
+
+### CU-43: Renovar y cerrar la sesión
+- **Actor primario**: Usuario
+- **Módulo**: M4 Administración
+- **Precondiciones**:
+  1. El actor inició sesión (CU-01) y tiene una sesión vigente.
+- **Flujo principal**:
+  1. El actor trabaja con la sesión iniciada; el acceso dura poco.
+  2. Cuando el acceso vence, el sistema solicita uno nuevo con el token de renovación del navegador, sin intervención del actor.
+  3. El sistema valida el token de renovación, lo reemplaza por uno nuevo (rotación) e invalida el anterior.
+  4. El sistema emite un nuevo acceso y el trabajo del actor continúa sin pedirle de nuevo sus credenciales.
+  5. Al terminar, el actor elige «Cerrar sesión».
+  6. El sistema invalida en el servidor el token de renovación, descarta el acceso del navegador y muestra la pantalla de ingreso.
+- **Flujos alternos**:
+  - FA-1: Si el actor deja de usar el sistema hasta que el token de renovación vence, el sistema le pide iniciar sesión de nuevo (CU-01).
+  - FA-2: Si el actor cierra sesión, el token de renovación deja de servir de inmediato.
+- **Excepciones**:
+  - EX-1: Si se presenta un token de renovación que ya fue rotado, el sistema revoca la sesión, exige iniciar sesión de nuevo y registra el evento en la auditoría.
+  - EX-2: Si el token de renovación es inválido o fue revocado (por ejemplo, por un cambio de contraseña o un reinicio del segundo factor), el sistema informa que la sesión terminó y lleva al actor a la pantalla de ingreso.
+  - EX-3: Si se supera el límite de intentos de renovación, el sistema la rechaza temporalmente.
+  - EX-4: Si el cierre de sesión no puede contactar con el servidor, el sistema descarta el acceso local, informa que el cierre se completará al recuperar la conexión y lo reintenta.
+- **Postcondiciones**:
+  1. La sesión se renueva sin pedir credenciales mientras haya actividad dentro del plazo.
+  2. Tras cerrar sesión, el token de renovación no permite acceder.
+  3. Los eventos de seguridad (reutilización y revocación) quedan auditados.
+- **RF asociado**: RF-48
+- **HU asociada**: HU-46
+
+### CU-44: Cambiar la contraseña en el primer ingreso
+- **Actor primario**: Usuario
+- **Módulo**: M4 Administración
+- **Precondiciones**:
+  1. La cuenta fue creada con una contraseña temporal y tiene la marca de cambio obligatorio.
+  2. El actor conoce su contraseña temporal.
+- **Flujo principal**:
+  1. El actor ingresa con su contraseña temporal (CU-01).
+  2. El sistema detecta la marca de cambio obligatorio y muestra solo la pantalla de cambio de contraseña.
+  3. El actor escribe la contraseña actual, la nueva y la confirmación.
+  4. El sistema valida que la nueva contraseña cumpla la política vigente y sea distinta de la temporal.
+  5. El sistema guarda la nueva contraseña (almacenada como hash), quita la marca de cambio obligatorio y revoca las sesiones anteriores del actor.
+  6. El sistema registra el cambio en la auditoría, sin incluir la contraseña.
+  7. El sistema abre el panel según el rol del actor.
+- **Flujos alternos**:
+  - FA-1: Si el rol del actor exige segundo factor y aún no lo tiene configurado, el sistema lo lleva a configurarlo (CU-05) antes de abrir el panel.
+- **Excepciones**:
+  - EX-1: Si la confirmación no coincide con la nueva contraseña, el sistema lo señala y no cambia nada.
+  - EX-2: Si la nueva contraseña no cumple la política o es igual a la temporal, el sistema explica qué debe corregir y no la cambia.
+  - EX-3: Si la contraseña actual es incorrecta, el sistema cuenta el intento fallido para el bloqueo temporal (RF-48) y no cambia nada.
+  - EX-4: Si el actor intenta usar otra función antes de cambiar la contraseña, el sistema se lo impide y lo devuelve a la pantalla de cambio.
+- **Postcondiciones**:
+  1. La cuenta queda sin marca de cambio obligatorio y la contraseña temporal deja de servir.
+  2. Las sesiones anteriores quedan revocadas.
+  3. El cambio queda auditado.
+- **RF asociado**: RF-48
+- **HU asociada**: HU-47
+
+### CU-45: Reiniciar el segundo factor de un usuario
+- **Actor primario**: Superadmin
+- **Módulo**: M4 Administración
+- **Precondiciones**:
+  1. El actor tiene sesión activa como Superadmin, con el segundo factor verificado.
+  2. El usuario afectado tiene el segundo factor activo y comunicó la pérdida de su dispositivo; la verificación de su identidad se hace fuera del sistema (procedimiento por definir).
+- **Flujo principal**:
+  1. El actor busca al usuario en la lista de usuarios.
+  2. El actor elige «Reiniciar segundo factor» y escribe el motivo.
+  3. El sistema pide confirmación e indica que el usuario deberá configurar el segundo factor de nuevo.
+  4. El actor confirma.
+  5. El sistema elimina el secreto TOTP del usuario, desactiva su segundo factor y revoca sus sesiones.
+  6. El sistema registra en la auditoría quién reinició el factor, de quién, cuándo y por qué.
+  7. El sistema confirma el reinicio al actor.
+- **Flujos alternos**:
+  - FA-1: En su siguiente ingreso, el usuario debe configurar de nuevo el segundo factor (CU-05) antes de operar.
+  - FA-2: Si el actor cancela la confirmación, el sistema no cambia nada.
+- **Excepciones**:
+  - EX-1: Si el actor no es Superadmin, el sistema responde `403`.
+  - EX-2: Si el usuario no tiene el segundo factor activo, el sistema informa que no hay nada que reiniciar.
+  - EX-3: Si el actor intenta reiniciar su propio segundo factor, el sistema lo rechaza y exige a otro Superadmin (propuesta; el procedimiento para el último Superadmin está por definir, ERS §8, pregunta 14).
+- **Postcondiciones**:
+  1. El usuario queda sin segundo factor activo hasta que lo configure de nuevo.
+  2. Las sesiones del usuario quedan revocadas.
+  3. La operación queda auditada.
+- **RF asociado**: RF-48
+- **HU asociada**: HU-48
 
 ---
 
@@ -140,7 +290,7 @@
   5. El sistema refleja los cambios en el directorio.
 - **Flujos alternos**:
   - FA-1: Si la ficha ya existe para el programa y jornada, el sistema advierte posible duplicado.
-  - FA-2: Si la ficha tiene eventos activos, el sistema impide desactivarla hasta cerrarlos.
+  - FA-2: Si M1 está activo en el centro y la ficha tiene eventos de refrigerio activos, el sistema impide desactivarla hasta cerrarlos.
 - **Postcondiciones**:
   1. Programa y ficha registrados o actualizados.
   2. Directorio actualizado.
@@ -204,6 +354,216 @@
   1. Consentimiento registrado, consultable y revocable.
 - **RF asociado**: RF-11
 - **HU asociada**: HU-09
+
+---
+
+## M1 Servicio de alimentación (opcional, posterior al MVP)
+
+> **Módulo opcional, posterior al MVP.** Casos de uso recuperados de la v0.1 del documento (commit `23e160d`) con su identificador y su texto originales: la v0.2 solo conservó sus títulos en una tabla de congelados. CU-22 y CU-34 se listaban bajo M2 y M5; por su objeto, el evento de refrigerio, se agrupan aquí. Respecto del original, la v0.3 cambia solo el módulo y añade las líneas «Adición v0.3» (SEG-08 y activación por centro).
+
+### CU-10: Crear evento de refrigerio
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos sobre el centro.
+  2. Existen fichas activas con aprendices.
+- **Flujo principal**:
+  1. El actor crea un evento con fecha, jornada y fichas convocadas.
+  2. El sistema calcula los cupos según las reglas configuradas.
+  3. El actor revisa el consolidado de cupos y ajusta si es necesario.
+  4. El actor publica el evento.
+  5. El sistema activa el evento y dispara la convocatoria.
+- **Flujos alternos**:
+  - FA-1: Si no hay fichas seleccionadas, el sistema impide publicar el evento.
+  - FA-2: Si el cálculo de cupos no coincide con lo esperado, el actor ajusta cupos (CU-13) antes de publicar.
+- **Postcondiciones**:
+  1. Evento activo con cupos calculados y reglas registradas.
+  2. Convocatoria disparada.
+- **RF asociado**: RF-12, RF-13
+- **HU asociada**: HU-10, HU-11
+
+### CU-11: Convocar aprendices
+- **Actor primario**: Sistema
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. Existe un evento publicado.
+  2. Los aprendices convocados tienen consentimiento vigente.
+- **Flujo principal**:
+  1. El sistema identifica los aprendices de las fichas del evento.
+  2. El sistema genera la convocatoria con enlace o código de confirmación.
+  3. El sistema envía la convocatoria por el hub de notificaciones según preferencias.
+  4. El sistema registra convocados, notificados y confirmados.
+- **Flujos alternos**:
+  - FA-1: Si un canal falla, el hub aplica la cascada de fallback (CU-18).
+  - FA-2: Si un aprendiz no tiene consentimiento, el sistema lo excluye de la convocatoria y lo reporta.
+- **Postcondiciones**:
+  1. Convocatoria enviada y registrada.
+  2. Consolidado del evento actualizado.
+- **RF asociado**: RF-14
+- **HU asociada**: HU-12
+
+### CU-12: Confirmar asistencia
+- **Actor primario**: Aprendiz
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El aprendiz recibió la convocatoria.
+  2. La ventana de confirmación está abierta.
+- **Flujo principal**:
+  1. El aprendiz abre el enlace o ingresa el código de la convocatoria.
+  2. El sistema muestra el detalle del evento (fecha, jornada, lugar).
+  3. El aprendiz confirma o rechaza su asistencia.
+  4. El sistema registra la respuesta y actualiza el consolidado.
+- **Flujos alternos**:
+  - FA-1: Si la ventana de confirmación venció, el sistema informa que el plazo terminó.
+  - FA-2: Si el aprendiz cambia su respuesta dentro de la ventana, el sistema actualiza el registro.
+  - FA-3 (Adición v0.3, ADR-0019): Si M1 no está activo para el centro del evento, el enlace público responde que no existe (`404`) sin revelar el centro.
+  - FA-4 (Adición v0.3, SEG-08): Si el aprendiz ya figura como «entregado», la confirmación posterior no cambia su estado.
+- **Postcondiciones**:
+  1. Respuesta registrada en el evento.
+  2. Consolidado actualizado en tiempo real.
+- **RF asociado**: RF-15
+- **HU asociada**: HU-13
+
+### CU-13: Ajustar cupos
+- **Actor primario**: Auxiliar Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de operación.
+  2. Existe un evento en borrador o activo.
+- **Flujo principal**:
+  1. El actor selecciona el evento y el ítem de cupo a ajustar.
+  2. El actor ingresa el nuevo valor y el motivo del ajuste.
+  3. El sistema valida el cambio y recalcula el consolidado.
+  4. El sistema registra el ajuste en la auditoría.
+- **Flujos alternos**:
+  - FA-1: Si el nuevo valor es menor a las entregas ya registradas, el sistema advierte y solicita confirmación.
+  - FA-2: Si el actor no tiene permiso, el sistema rechaza la operación.
+- **Postcondiciones**:
+  1. Cupo ajustado con motivo auditado.
+  2. Consolidado recalculado.
+- **RF asociado**: RF-16
+- **HU asociada**: HU-14
+
+### CU-14: Registrar entrega de refrigerio
+- **Actor primario**: Auxiliar Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de operación.
+  2. Existe un evento activo en la jornada actual.
+- **Flujo principal**:
+  1. El actor abre el modo de entrega del evento.
+  2. El actor escanea el QR del aprendiz.
+  3. El sistema valida el código, el derecho y el estado de confirmación.
+  4. El sistema registra la entrega y muestra la confirmación visual.
+  5. El actor repite el proceso con cada aprendiz.
+- **Flujos alternos**:
+  - FA-1: Si el QR ya fue usado en el evento, el sistema muestra el motivo del rechazo.
+  - FA-2: Si el aprendiz no tiene derecho o no confirmó, el sistema muestra la advertencia correspondiente y permite continuar solo con autorización.
+  - FA-3: Si no hay conexión, el sistema registra la entrega localmente y la sincroniza al recuperar la red.
+  - FA-4: Si el aprendiz no tiene QR disponible, el actor registra la entrega manual buscando por documento o nombre, con motivo obligatorio.
+  - FA-5 (Adición v0.3, SEG-08): Un aprendiz tiene como máximo una entrega por evento; si ya existe, el sistema rechaza la segunda sin crear otro registro, aun si dos entregas llegan a la vez.
+- **Postcondiciones**:
+  1. Entrega registrada y auditada.
+  2. Consolidado del evento actualizado.
+- **RF asociado**: RF-17, RF-18
+- **HU asociada**: HU-15, HU-16
+
+### CU-15: Generar consolidado para cafetería
+- **Actor primario**: Cafetería
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con rol de cafetería.
+  2. Existen eventos activos para el día siguiente.
+- **Flujo principal**:
+  1. El actor consulta el consolidado del día.
+  2. El sistema muestra las cantidades por jornada y evento, con los ajustes y confirmaciones vigentes.
+  3. El actor marca la preparación del consolidado.
+  4. El sistema registra la marca de preparación.
+- **Flujos alternos**:
+  - FA-1: Si el consolidado cambia después de marcado, el sistema notifica la actualización a la cafetería.
+  - FA-2: Si no hay eventos para el día, el sistema muestra el consolidado vacío.
+- **Postcondiciones**:
+  1. Consolidado consultado y preparación marcada.
+- **RF asociado**: RF-19
+- **HU asociada**: HU-17
+
+### CU-16: Cerrar evento de refrigerio
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos sobre el centro.
+  2. El evento está activo y la jornada terminó.
+- **Flujo principal**:
+  1. El actor selecciona el evento y solicita el cierre.
+  2. El sistema calcula planificados, entregados, no reclamados y porcentaje de desperdicio.
+  3. El sistema genera el reporte de cierre.
+  4. El actor confirma el cierre.
+  5. El sistema bloquea nuevas entregas del evento.
+- **Flujos alternos**:
+  - FA-1: Si hay entregas pendientes de sincronización offline, el sistema espera la sincronización antes de cerrar.
+  - FA-2: Si el actor intenta cerrar un evento sin jornada terminada, el sistema advierte y solicita confirmación.
+- **Postcondiciones**:
+  1. Evento cerrado con reporte de cierre.
+  2. Datos disponibles para informes.
+- **RF asociado**: RF-20
+- **HU asociada**: HU-18
+
+### CU-17: Consultar historial de entregas
+- **Actor primario**: Aprendiz
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa.
+- **Flujo principal**:
+  1. El actor accede a su historial de entregas.
+  2. El sistema muestra los eventos con fecha, estado y resultado.
+  3. El actor consulta el detalle de una entrega.
+- **Flujos alternos**:
+  - FA-1: Si un rol autorizado consulta el historial de otro aprendiz, el sistema registra la lectura en la auditoría.
+  - FA-2: Si no hay entregas registradas, el sistema muestra el historial vacío.
+- **Postcondiciones**:
+  1. Historial consultado según el ámbito del rol.
+- **RF asociado**: RF-21
+- **HU asociada**: HU-19
+
+### CU-22: Programar recordatorios de evento
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos sobre el evento.
+  2. Existe un evento activo con convocados sin confirmar.
+- **Flujo principal**:
+  1. El actor configura los momentos de recordatorio (por ejemplo, 24 horas y 2 horas antes).
+  2. El sistema programa los recordatorios.
+  3. En cada momento, el sistema identifica a los convocados sin confirmar.
+  4. El sistema envía el recordatorio y registra el envío.
+- **Flujos alternos**:
+  - FA-1: Si el evento se cancela, el sistema cancela los recordatorios pendientes.
+  - FA-2: Si un convocado confirma antes del recordatorio, el sistema lo excluye del envío.
+  - FA-3 (Adición v0.3, ADR-0019): Si M1 está inactivo para el centro, el planificador omite el evento; los avisos ya encolados se entregan y, al reactivar el módulo, los recordatorios vencidos no se duplican.
+- **Postcondiciones**:
+  1. Recordatorios programados y enviados según configuración.
+- **RF asociado**: RF-27
+- **HU asociada**: HU-25
+
+### CU-34: Generar planilla de entrega exportable
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M1 Servicio de alimentación (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El actor tiene sesión activa con permisos de informes.
+  2. Existe un evento con datos de entrega.
+- **Flujo principal**:
+  1. El actor selecciona el evento.
+  2. El sistema genera la planilla (convocados, confirmados, entregados).
+  3. El actor exporta la planilla en PDF o Excel.
+  4. El sistema registra la exportación.
+- **Flujos alternos**:
+  - FA-1: Si el evento aún está activo, el sistema advierte que la planilla es preliminar.
+  - FA-2: Si no hay datos de entrega, el sistema genera la planilla con los convocados.
+  - FA-3 (Adición v0.3, ADR-0019): La planilla solo está disponible con M1 activo en el centro, aunque M5 esté activo; con M1 inactivo el sistema responde `MODULE_DISABLED`.
+- **Postcondiciones**:
+  1. Planilla exportada y consistente con los datos del evento.
+- **RF asociado**: RF-40
+- **HU asociada**: HU-37
 
 ---
 
@@ -416,15 +776,19 @@
 - **Precondiciones**:
   1. El actor tiene sesión activa con permisos de encuestas.
   2. La encuesta tiene respuestas registradas.
+  3. Si es anónima, la encuesta está cerrada y alcanza k ≥ 5 respuestas.
 - **Flujo principal**:
   1. El actor selecciona la encuesta.
-  2. El sistema muestra los resultados agregados por pregunta y segmento.
-  3. El actor exporta los resultados para el informe.
+  2. Si es anónima y sigue abierta, el sistema informa que debe cerrarla.
+  3. El actor cierra la encuesta; el sistema lo confirma y lo audita.
+  4. El sistema muestra los resultados agregados por pregunta y por segmento.
+  5. El actor exporta los resultados para el informe.
 - **Flujos alternos**:
-  - FA-1: Si un segmento tiene menos respuestas que el mínimo configurado, el sistema oculta ese desglose para proteger el anonimato.
-  - FA-2: Si no hay respuestas, el sistema lo informa.
+  - FA-1: Si la encuesta anónima no alcanza k ≥ 5 respuestas, no se muestra ningún agregado (ni global ni por ficha).
+  - FA-2: Si un segmento queda por debajo de k, sus respuestas se fusionan con el grupo visible más pequeño en «Otros»; nunca se publica el segmento aislado ni se permite deducirlo por resta.
+  - FA-3: Si no hay respuestas, el sistema lo informa.
 - **Postcondiciones**:
-  1. Resultados consultados y exportables.
+  1. Encuesta cerrada; resultados consultados y exportables solo si cumplen el umbral.
 - **RF asociado**: RF-35
 - **HU asociada**: HU-32
 
@@ -524,6 +888,7 @@
 - **Flujos alternos**:
   - FA-1: Si el periodo no tiene datos registrados, el sistema lo informa.
   - FA-2: Si hay actividades sin consolidar en el periodo, el sistema las excluye y lo advierte.
+  - FA-3: Si un módulo opcional está inactivo para el centro, el sistema omite su sección del informe; con M1 activo, incluye también los eventos, las entregas, los no reclamados y el desperdicio.
 - **Postcondiciones**:
   1. Informe consolidado generado sin doble digitación.
 - **RF asociado**: RF-41
@@ -542,6 +907,7 @@
 - **Flujos alternos**:
   - FA-1: Si no hay datos del periodo, el sistema muestra el tablero vacío con un mensaje.
   - FA-2: Si el actor no tiene permisos sobre un ámbito, el sistema limita los datos a su alcance.
+  - FA-3: Si un módulo opcional está inactivo para el centro, el sistema omite sus indicadores; con M1 activo, muestra también entregas, no reclamados y desperdicio.
 - **Postcondiciones**:
   1. Indicadores consultados y consistentes con los reportes exportables.
 - **RF asociado**: RF-42
@@ -571,7 +937,7 @@
 - **Postcondiciones**:
   1. Respuesta citada a su fuente y validada por una persona del área.
   2. Consulta registrada para trazabilidad.
-- **RF asociado**: RF-43
+- **RF asociado**: RF-43, RF-45
 - **HU asociada**: HU-40
 
 ### CU-38: Clasificar un mensaje por tema y tono
@@ -592,7 +958,7 @@
 - **Postcondiciones**:
   1. Mensaje con tema y tono, auditable y reproducible.
   2. Sin salida de datos a servicios externos.
-- **RF asociado**: RF-44
+- **RF asociado**: RF-44, RF-45
 - **HU asociada**: HU-41
 
 ### CU-39: Indexar la base documental local
@@ -614,7 +980,7 @@
 - **Postcondiciones**:
   1. Base documental indexada dentro de la infraestructura del área.
   2. Registro de indexación auditable y sin datos personales.
-- **RF asociado**: RF-45
+- **RF asociado**: RF-46
 - **HU asociada**: HU-42
 
 ### CU-40: Supervisar la base de conocimiento de la IA Local
@@ -641,46 +1007,264 @@
 
 ---
 
+## M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+
+> **Módulo opcional, posterior al MVP; sin diagnóstico.** Los CU de M3 son hipótesis derivadas de RF-49 a RF-57, que a su vez parten de la SPEC v0.2 y del modelo de amenazas (T-27 a T-29). Se confirman, ajustan o descartan con el diagnóstico de portería, que está pendiente (`docs/00-discovery/04-as-is-refrigerios.md`, §2). Todos los CU de este módulo exigen M3 activo en el centro; con M3 inactivo el sistema responde `MODULE_DISABLED`.
+
+### CU-46: Registrar el ingreso de un equipo portátil
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene la sesión de portería iniciada con segundo factor (CU-53).
+  2. El kiosco tiene conexión o, si no, cola local disponible (CU-52).
+- **Flujo principal**:
+  1. El actor elige «Registrar ingreso» en el kiosco.
+  2. El actor identifica al propietario y al equipo (CU-48, caso de uso incluido).
+  3. El sistema verifica que el equipo no tenga un ingreso abierto.
+  4. El actor revisa en pantalla el propietario y el equipo, y confirma.
+  5. El sistema registra el ingreso con fecha y hora, propietario, equipo y vigilante, y registra la operación en la auditoría en la misma transacción.
+  6. El sistema muestra una confirmación visual y deja el kiosco listo para el siguiente registro.
+- **Flujos alternos**:
+  - FA-1: Si el propietario es una persona externa sin registro, el actor la registra como visitante (CU-49) y continúa.
+  - FA-2: Si no hay conexión, el sistema guarda el ingreso en la cola local con un identificador generado en el dispositivo y lo muestra como «pendiente de sincronizar»; se envía después (CU-52).
+  - FA-3: Si el propietario ingresa varios equipos, el actor repite los pasos 2 a 6 sin volver a identificar al propietario.
+- **Excepciones**:
+  - EX-1: Si el equipo ya figura dentro del centro, el sistema lo advierte, no crea un segundo ingreso abierto y ofrece consultar el historial (CU-50).
+  - EX-2: Si el actor no confirma los datos, el sistema descarta el registro sin guardar nada.
+  - EX-3: Si la sesión de kiosco venció por inactividad, el sistema la cierra y exige iniciar sesión de nuevo (CU-53).
+  - EX-4: Si no se puede registrar la auditoría, el sistema no confirma el ingreso y pide reintentar.
+  - EX-5: Si M3 está inactivo en el centro, el sistema responde `MODULE_DISABLED` y no registra nada.
+- **Postcondiciones**:
+  1. Ingreso abierto registrado, con propietario, equipo, hora y vigilante.
+  2. Operación auditada.
+  3. A lo sumo un ingreso abierto por equipo.
+- **RF asociado**: RF-49
+- **HU asociada**: HU-49
+
+### CU-47: Registrar la salida de un equipo portátil
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene la sesión de portería iniciada con segundo factor (CU-53).
+  2. El kiosco tiene conexión o, si no, cola local disponible (CU-52).
+- **Flujo principal**:
+  1. El actor elige «Registrar salida» en el kiosco.
+  2. El actor identifica al propietario y al equipo (CU-48, caso de uso incluido).
+  3. El sistema localiza el ingreso abierto del equipo y verifica que quien lo retira es el propietario registrado.
+  4. El actor revisa la información y confirma la salida.
+  5. El sistema cierra el ingreso con fecha, hora y vigilante, y registra la operación en la auditoría en la misma transacción.
+  6. El sistema muestra una confirmación visual.
+- **Flujos alternos**:
+  - FA-1: Si no hay conexión, el sistema guarda la salida en la cola local y la sincroniza después (CU-52).
+  - FA-2: Si el equipo no tiene ingreso abierto (por ejemplo, entró antes de que existiera el sistema), el actor registra la salida con un motivo y el sistema la marca como anomalía en el historial y en los reportes.
+  - FA-3: Si quien retira el equipo no es el propietario registrado, el actor continúa solo con un motivo (por ejemplo, una autorización del propietario) y el sistema marca la salida como anomalía. El criterio exacto está por confirmar con el diagnóstico.
+- **Excepciones**:
+  - EX-1: Si el actor no confirma, el sistema no guarda nada.
+  - EX-2: Si la sesión de kiosco venció por inactividad, el sistema la cierra y exige iniciar sesión de nuevo (CU-53).
+  - EX-3: Si no se puede registrar la auditoría, el sistema no confirma la salida y pide reintentar.
+  - EX-4: Si M3 está inactivo en el centro, el sistema responde `MODULE_DISABLED` y no registra nada.
+- **Postcondiciones**:
+  1. Ingreso cerrado con la salida registrada, o salida anómala marcada con su motivo.
+  2. Operación auditada.
+- **RF asociado**: RF-50
+- **HU asociada**: HU-50
+
+### CU-48: Identificar al propietario y al equipo
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene la sesión de portería iniciada (CU-53).
+  2. Es un caso de uso incluido: lo ejecutan CU-46 y CU-47.
+- **Flujo principal**:
+  1. El actor busca por el serial del equipo, por el documento o por el nombre del propietario.
+  2. El sistema muestra los datos mínimos del propietario y los equipos asociados a él.
+  3. El actor selecciona el equipo.
+  4. El sistema devuelve el propietario y el equipo identificados al caso de uso que lo incluyó.
+- **Flujos alternos**:
+  - FA-1: Si el equipo no está registrado, el actor lo registra con serial, marca, modelo y propietario; el sistema valida que el serial sea único en el centro y audita el alta.
+  - FA-2: Si el propietario no figura en el directorio (persona externa), el actor lo registra como visitante (CU-49).
+  - FA-3: Si el actor cambia el propietario de un equipo, el sistema exige un motivo y audita el cambio.
+- **Excepciones**:
+  - EX-1: Si el serial ya está asignado a otro propietario vigente, el sistema lo rechaza y no crea un duplicado.
+  - EX-2: Si la búsqueda no devuelve resultados, el sistema lo informa y ofrece registrar el equipo o al visitante.
+  - EX-3: Si la búsqueda por nombre devuelve demasiadas coincidencias, el sistema pide el documento o el serial y no muestra listas extensas de personas (minimización de datos).
+- **Postcondiciones**:
+  1. Propietario y equipo identificados sin duplicados.
+  2. Solo se mostraron los datos mínimos del propietario.
+  3. Las altas y los cambios quedan auditados.
+- **RF asociado**: RF-51
+- **HU asociada**: HU-51
+
+### CU-49: Registrar un visitante
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene la sesión de portería iniciada (CU-53).
+- **Flujo principal**:
+  1. El actor elige «Registrar visitante».
+  2. El actor ingresa el documento, el nombre y el motivo o destino de la visita.
+  3. El sistema muestra el aviso de privacidad y la finalidad del tratamiento de los datos.
+  4. El actor informa al visitante y confirma el registro.
+  5. El sistema guarda al visitante, sin crear una cuenta, y lo asocia al ingreso en curso.
+  6. El sistema registra la operación en la auditoría.
+- **Flujos alternos**:
+  - FA-1: Si el visitante ya está registrado (mismo documento), el sistema reutiliza su registro y solo actualiza el motivo de la visita.
+  - FA-2: Si no hay conexión, el sistema guarda el registro en la cola local y lo sincroniza después (CU-52).
+- **Excepciones**:
+  - EX-1: Si falta el documento o el nombre, el sistema señala el dato faltante y no guarda.
+  - EX-2: Si el visitante no acepta el tratamiento de sus datos, el sistema no lo registra y el actor sigue el procedimiento de portería del centro (por definir con el diagnóstico).
+  - EX-3: Si el actor no tiene un rol autorizado, el sistema deniega la operación.
+- **Postcondiciones**:
+  1. Visitante registrado con los datos mínimos y la finalidad declarada, sin cuenta de usuario.
+  2. Operación auditada.
+- **RF asociado**: RF-52
+- **HU asociada**: HU-52
+
+### CU-50: Consultar el historial de ingresos y salidas
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene sesión activa con un rol autorizado.
+- **Flujo principal**:
+  1. El actor abre «Historial».
+  2. El actor aplica filtros (fecha, propietario, serial, estado, vigilante).
+  3. El sistema muestra los equipos que están dentro y los registros que corresponden al alcance del rol del actor.
+  4. El actor abre el detalle de un registro.
+  5. El sistema registra en la auditoría la consulta de datos personales y entrega el dato solo si el registro de auditoría se confirma.
+- **Flujos alternos**:
+  - FA-1: Si el actor es Coordinación Bienestar, el sistema muestra el historial completo de su centro.
+  - FA-2: Si hay anomalías abiertas, el sistema las destaca.
+  - FA-3: Si no hay registros para los filtros, el sistema lo informa.
+- **Excepciones**:
+  - EX-1: Si el actor intenta ver registros de otro centro, el sistema no los devuelve (aislamiento entre centros).
+  - EX-2: Si no se puede registrar la auditoría de la consulta, el sistema no entrega los datos personales.
+- **Postcondiciones**:
+  1. Consulta realizada dentro del alcance del rol.
+  2. Consulta auditada.
+- **RF asociado**: RF-53
+- **HU asociada**: HU-53
+
+### CU-51: Generar el reporte de portería
+- **Actor primario**: Coordinación Bienestar
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. M3 está activo en el centro y el actor tiene sesión activa con permisos sobre el centro.
+  2. Existen registros de portería en el periodo.
+- **Flujo principal**:
+  1. El actor selecciona el periodo (diario, semanal o mensual) y, si lo desea, filtros.
+  2. El sistema consolida los ingresos, las salidas, los equipos que permanecen dentro, las anomalías y los visitantes del periodo.
+  3. El actor revisa el reporte en pantalla.
+  4. El actor lo exporta (formatos por definir con el diagnóstico; por analogía con M5, PDF y Excel).
+  5. El sistema registra la exportación en la auditoría.
+- **Flujos alternos**:
+  - FA-1: Si hay registros sin sincronizar de algún dispositivo, el sistema lo advierte y marca el reporte como preliminar.
+  - FA-2: Si el periodo no tiene registros, el sistema lo informa.
+- **Excepciones**:
+  - EX-1: Si el actor no tiene permisos sobre el centro, el sistema deniega la operación.
+  - EX-2: Si M3 está inactivo en el centro, el sistema responde `MODULE_DISABLED`.
+- **Postcondiciones**:
+  1. Reporte consistente con el historial (RF-53).
+  2. Exportación auditada.
+  3. Exportables sin datos personales innecesarios.
+- **RF asociado**: RF-54
+- **HU asociada**: HU-54
+
+### CU-52: Sincronizar los registros de portería sin conexión
+- **Actor primario**: Sistema
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. El kiosco guardó registros en la cola local mientras no había conexión.
+  2. Se recuperó la conexión.
+- **Flujo principal**:
+  1. El sistema detecta que hay conexión y registros pendientes en la cola local.
+  2. El sistema envía los registros en el orden en que se crearon, cada uno con su identificador generado en el dispositivo.
+  3. El servidor guarda cada registro una sola vez (idempotencia por identificador) y responde su resultado.
+  4. El sistema marca como sincronizados los registros aceptados y muestra al vigilante cuántos quedan pendientes.
+  5. El sistema registra la sincronización en la auditoría.
+- **Flujos alternos**:
+  - FA-1: Si el servidor ya tiene un registro (reintento), responde que se aceptó sin crear un duplicado.
+  - FA-2: Si un registro contradice el estado del servidor (por ejemplo, la salida de un equipo sin ingreso abierto), el servidor lo conserva y lo marca como anomalía para revisión.
+  - FA-3: Si la conexión se pierde durante la sincronización, el sistema conserva los pendientes y reanuda desde el primero sin confirmar.
+- **Excepciones**:
+  - EX-1: Si el servidor rechaza un registro por un dato inválido, el sistema lo deja en una lista «con error» visible para el vigilante, sin descartarlo.
+  - EX-2: Si la sesión de kiosco venció, el sistema pide iniciar sesión (CU-53) antes de sincronizar y no pierde la cola.
+  - EX-3: Si el almacenamiento local está lleno, el sistema avisa y no acepta nuevos registros sin conexión hasta sincronizar.
+- **Postcondiciones**:
+  1. Cola local vacía, o con los errores visibles.
+  2. Cero duplicados.
+  3. Sincronización auditada.
+- **RF asociado**: RF-55
+- **HU asociada**: HU-55
+
+### CU-53: Iniciar la sesión de portería
+- **Actor primario**: Vigilante / Portería
+- **Módulo**: M3 Control de equipos portátiles en portería (opcional, posterior al MVP)
+- **Precondiciones**:
+  1. La cuenta del actor tiene el rol Vigilante / Portería en un centro con M3 activo.
+  2. El actor tiene el segundo factor configurado (CU-05).
+- **Flujo principal**:
+  1. El actor ingresa su usuario y su contraseña en el kiosco.
+  2. El sistema valida las credenciales (CU-01, caso de uso incluido).
+  3. El sistema solicita el código TOTP y el actor lo ingresa.
+  4. El sistema valida el código y abre la sesión en modo kiosco: pantalla fija con solo las funciones de portería del centro del actor.
+  5. El sistema inicia el temporizador de inactividad y lo reinicia con cada actividad.
+  6. Al terminar el turno o por inactividad, el sistema cierra la sesión.
+- **Flujos alternos**:
+  - FA-1: Si el actor no tiene el segundo factor configurado, el sistema lo lleva a configurarlo (CU-05) antes de operar.
+  - FA-2: Si el actor cierra la sesión al terminar su turno, el sistema invalida la sesión de kiosco.
+- **Excepciones**:
+  - EX-1: Si el código TOTP es inválido, el sistema lo informa y permite reintentar un número limitado de veces; tras superarlo, bloquea temporalmente la cuenta (RF-48).
+  - EX-2: Si M3 está inactivo en el centro del actor, el sistema rechaza el ingreso al kiosco con un mensaje claro (`MODULE_DISABLED`).
+  - EX-3: Si el actor intenta abrir funciones ajenas a la portería (fichas, contactos de emergencia, informes), el sistema se lo impide (`403`).
+- **Postcondiciones**:
+  1. Sesión de kiosco con segundo factor verificado y alcance mínimo.
+  2. Cierre automático por inactividad.
+  3. Acceso auditado.
+- **RF asociado**: RF-57
+- **HU asociada**: HU-56
+
+---
+
 ## Trazabilidad CU a RF (resumen)
 
 | CU | RF | CU | RF |
 |---|---|---|---|
-| CU-01 | RF-01 | CU-19 | RF-23 |
-| CU-02 | RF-02 | CU-20 | RF-24 |
-| CU-03 | RF-03 | CU-21 | RF-25, RF-26 |
-| CU-04 | RF-04 | CU-23 | RF-28 |
-| CU-05 | RF-05 | CU-24 | RF-29 |
-| CU-06 | RF-06, RF-07 | CU-25 | RF-30 |
-| CU-07 | RF-08, RF-09 | CU-26 | RF-31, RF-32 |
-| CU-08 | RF-10 | CU-27 | RF-33 |
-| CU-09 | RF-11 | CU-28 | RF-34 |
-| CU-18 | RF-22 | CU-29 | RF-35 |
-| CU-30 | RF-36 | CU-31 | RF-37 |
-| CU-32 | RF-38 | CU-33 | RF-39 |
+| CU-01 | RF-01, RF-48 | CU-02 | RF-02 |
+| CU-03 | RF-03 | CU-04 | RF-04, RF-56 |
+| CU-05 | RF-05 | CU-06 | RF-06, RF-07 |
+| CU-07 | RF-08, RF-09 | CU-08 | RF-10 |
+| CU-09 | RF-11 | CU-10 | RF-12, RF-13 |
+| CU-11 | RF-14 | CU-12 | RF-15 |
+| CU-13 | RF-16 | CU-14 | RF-17, RF-18 |
+| CU-15 | RF-19 | CU-16 | RF-20 |
+| CU-17 | RF-21 | CU-18 | RF-22 |
+| CU-19 | RF-23 | CU-20 | RF-24, RF-25 |
+| CU-21 | RF-26 | CU-22 | RF-27 |
+| CU-23 | RF-28 | CU-24 | RF-29 |
+| CU-25 | RF-30, RF-31 | CU-26 | RF-32 |
+| CU-27 | RF-33 | CU-28 | RF-34 |
+| CU-29 | RF-35 | CU-30 | RF-36 |
+| CU-31 | RF-37 | CU-32 | RF-38 |
+| CU-33 | RF-39 | CU-34 | RF-40 |
 | CU-35 | RF-41 | CU-36 | RF-42 |
-| CU-37 | RF-43 | CU-38 | RF-44 |
-| CU-39 | RF-45 | CU-40 | RF-46 |
+| CU-37 | RF-43, RF-45 | CU-38 | RF-44, RF-45 |
+| CU-39 | RF-46 | CU-40 | RF-46 |
+| CU-41 | RF-47 | CU-42 | RF-47 |
+| CU-43 | RF-48 | CU-44 | RF-48 |
+| CU-45 | RF-48 | CU-46 | RF-49 |
+| CU-47 | RF-50 | CU-48 | RF-51 |
+| CU-49 | RF-52 | CU-50 | RF-53 |
+| CU-51 | RF-54 | CU-52 | RF-55 |
+| CU-53 | RF-57 |  |  |
 
-## Casos de uso fuera del alcance (congelados)
+## Casos de uso retirados: ninguno vigente
 
-Los siguientes casos de uso se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27). Se conservan con su título original para no perder la trazabilidad ni el histórico; **no se reimplementan ni se renumeran**.
-
-| CU retirado | Título original | Motivo del retiro |
-|---|---|---|
-| CU-10 | Crear evento de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-11 | Convocar aprendices | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-12 | Confirmar asistencia | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-13 | Ajustar cupos | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-14 | Registrar entrega de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-15 | Generar consolidado para cafetería | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-16 | Cerrar evento de refrigerio | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-17 | Consultar historial de entregas | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-22 | Programar recordatorios de evento | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
-| CU-34 | Generar planilla de entrega exportable | Módulo M1 (servicio de alimentación): fuera del alcance del proyecto |
+No hay casos de uso retirados vigentes. CU-10 a CU-17, CU-22 y CU-34 estuvieron congelados entre el 2026-10-27 (ADR-0018) y el 2026-10-30 (ADR-0019) y volvieron como casos de uso del módulo opcional M1, con su identificador y su texto originales. Nada se renumeró ni se reutilizó. Cuando un caso de uso salga del alcance se registrará aquí con su título original y su motivo, sin borrarlo.
 
 ## Registro de cambios
 
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-09 | Creación del borrador a partir del ERS v0.1 |
-| 0.2 | 2026-10-27 | Ajuste de alcance: se retiran CU-10 a CU-17, CU-22 y CU-34 (congelados) y se incorporan CU-37 a CU-40 para M11 IA Local. Actores y flujos de M4, M2 y M5 ajustados al alcance vigente. Totales: 30 CU y 31 HU referenciadas |
+| 0.2 | 2026-10-27 | Ajuste de alcance: se retiran CU-10 a CU-17, CU-22 y CU-34 (congelados) y se incorporan CU-37 a CU-40 para M11 IA Local. Actores y flujos de M4, M2 y M5 ajustados al alcance vigente. Totales de esa versión: 30 CU y 31 HU referenciadas (cifras históricas; las vigentes están en el ERS §11) |
+| 0.3 | 2026-10-30 | Alcance regional y módulos opcionales (ADR-0019): CU-10 a CU-17, CU-22 y CU-34 recuperan su identificador y su texto originales como casos de uso del módulo opcional M1, con las adiciones por SEG-08 y por activación por centro. Se añaden CU-41 a CU-45 (M4: módulos por centro, sesión, primer ingreso y reinicio del segundo factor) y CU-46 a CU-53 (M3: portería, hipótesis sin diagnóstico), con las excepciones (EX) separadas de los flujos alternos. Se actualizan CU-01, CU-03, CU-04, CU-05, CU-06, CU-35 y CU-36. Trazabilidad corregida con el ERS: RF-25 → CU-20, RF-31 → CU-25, RF-45 → CU-37 y CU-38, RF-46 → CU-39 y CU-40. Sin totales propios: las cifras vigentes están en el ERS §11 |

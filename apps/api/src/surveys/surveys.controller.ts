@@ -19,6 +19,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreateSurveyDto,
   SubmitSurveyDto,
@@ -34,7 +36,8 @@ interface HeaderReply {
 }
 
 @Controller('surveys')
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@ModuleGate('surveys')
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class SurveysController {
   constructor(private readonly surveys: SurveysService) {}
 
@@ -98,6 +101,17 @@ export class SurveysController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.surveys.submit(id, dto, request.user as AuthenticatedUser);
+  }
+
+  /** CU-29: cierra la encuesta; desde ahí se publican los resultados anónimos (SEG-06). */
+  @Post(':id/close')
+  @HttpCode(HttpStatus.OK)
+  @Roles(...MANAGE_ROLES)
+  close(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.surveys.close(id, request.user as AuthenticatedUser);
   }
 
   /** CU-29: resultados agregados por pregunta y segmento. */

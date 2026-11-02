@@ -20,6 +20,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   AdjustQuotaDto,
   CreateEventDto,
@@ -45,7 +47,8 @@ const CAFETERIA_ROLES: AppRole[] = [
 ];
 
 @Controller('events')
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@ModuleGate('snacks')
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class EventsController {
   constructor(private readonly events: EventsService) {}
 
@@ -169,9 +172,10 @@ export class EventsController {
   }
 }
 
-/** CU-17 / RF-21: historial de entregas de un aprendiz. */
+/** CU-17 / RF-21: historial de entregas de un aprendiz (también es M1: `snacks`). */
 @Controller('learners')
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@ModuleGate('snacks')
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class LearnerDeliveriesController {
   constructor(private readonly events: EventsService) {}
 

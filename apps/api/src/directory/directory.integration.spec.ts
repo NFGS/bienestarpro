@@ -1,4 +1,7 @@
 import 'reflect-metadata';
+
+// La web real envía esta cabecera; SameOriginGuard la exige en ingreso (ADR-0021).
+const SAME_ORIGIN = { 'sec-fetch-site': 'same-origin' } as const;
 import { ValidationPipe } from '@nestjs/common';
 import {
   FastifyAdapter,
@@ -6,7 +9,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { hash } from 'argon2';
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -19,6 +22,7 @@ const EMAILS = {
   coordA: 'm9.coord.a@bienestarpro.local',
   coordB: 'm9.coord.b@bienestarpro.local',
   instructor: 'm9.instructor@bienestarpro.local',
+  instructorLibre: 'm9.instructor.libre@bienestarpro.local',
   aprendiz: 'm9.aprendiz@bienestarpro.local',
 };
 
@@ -31,6 +35,7 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
   let coordAToken: string;
   let coordBToken: string;
   let instructorToken: string;
+  let instructorLibreToken: string;
   let instructorId: string;
   let groupAId: string;
   let groupA2Id: string;
@@ -41,6 +46,7 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
     const first = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier, password: PASSWORD },
     });
     expect(first.statusCode).toBe(200);
@@ -66,6 +72,7 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
     const second = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: {
         identifier,
         password: PASSWORD,
@@ -80,6 +87,7 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/login',
+      headers: SAME_ORIGIN,
       payload: { identifier, password: PASSWORD },
     });
     expect(res.statusCode).toBe(200);
@@ -148,6 +156,14 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
           passwordHash,
           role: 'instructor',
         },
+        {
+          centerId: centerA,
+          document: '660000005',
+          email: EMAILS.instructorLibre,
+          name: 'Instructor A sin fichas',
+          passwordHash,
+          role: 'instructor',
+        },
       ])
       .returning();
     instructorId = inserted.find((u) => u.email === EMAILS.instructor)!.id;
@@ -155,7 +171,8 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
     coordAToken = await loginWithTotp(EMAILS.coordA);
     coordBToken = await loginWithTotp(EMAILS.coordB);
     instructorToken = await login(EMAILS.instructor);
-  });
+    instructorLibreToken = await login(EMAILS.instructorLibre);
+  }, 60_000);
 
   afterAll(async () => {
     await cleanupTenant(centerA);
@@ -302,6 +319,73 @@ describe('Directorio maestro M9 (RF-06 a RF-11 + RLS)', () => {
     };
     expect(body.learners).toHaveLength(1);
     expect(body.instructors[0].roleInGroup).toBe('director');
+  });
+
+  it('SEG-05 / L8: el instructor solo lista a los aprendices de las fichas que imparte', async () => {
+    // Un aprendiz en la ficha que el instructor NO imparte (groupA2Id).
+    const foreignLearner = await app.inject({
+      method: 'POST',
+      url: '/api/learners',
+      headers: { authorization: `Bearer ${coordAToken}` },
+      payload: {
+        groupId: groupA2Id,
+        document: '1098765433',
+        fullName: 'Aprendiz de otra ficha M9',
+      },
+    });
+    expect(foreignLearner.statusCode).toBe(201);
+    const foreignLearnerId = foreignLearner.json().id as string;
+
+    const idsOf = (response: { json: () => unknown }): string[] =>
+      (response.json() as { id: string }[]).map((learner) => learner.id);
+    const listLearners = (token: string, query = '') =>
+      app.inject({
+        method: 'GET',
+        url: `/api/learners${query}`,
+        headers: { authorization: `Bearer ${token}` },
+      });
+
+    // Coordinación ve a todo el centro.
+    const all = await listLearners(coordAToken);
+    expect(all.statusCode).toBe(200);
+    expect(idsOf(all)).toEqual(expect.arrayContaining([learnerId, foreignLearnerId]));
+
+    // Instructor asignado: solo la ficha que imparte.
+    const mine = await listLearners(instructorToken);
+    expect(mine.statusCode).toBe(200);
+    expect(idsOf(mine)).toEqual([learnerId]);
+
+    // Pedir expresamente una ficha ajena no la revela: lista vacía (200, no 403).
+    const foreign = await listLearners(instructorToken, `?groupId=${groupA2Id}`);
+    expect(foreign.statusCode).toBe(200);
+    expect(foreign.json()).toEqual([]);
+
+    // Su propia ficha con el filtro explícito funciona.
+    const ownByFilter = await listLearners(instructorToken, `?groupId=${groupAId}`);
+    expect(idsOf(ownByFilter)).toEqual([learnerId]);
+
+    // Instructor sin ninguna ficha asignada: no ve a nadie (falla cerrado).
+    const unassigned = await listLearners(instructorLibreToken);
+    expect(unassigned.statusCode).toBe(200);
+    expect(unassigned.json()).toEqual([]);
+
+    // Si se le asigna la ficha ajena, entonces sí la ve (el criterio es la asignación).
+    const assign = await app.inject({
+      method: 'POST',
+      url: `/api/groups/${groupA2Id}/instructors`,
+      headers: { authorization: `Bearer ${coordAToken}` },
+      payload: {
+        instructorId: (
+          await db
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.email, EMAILS.instructorLibre))
+        )[0].id,
+        roleInGroup: 'instructor',
+      },
+    });
+    expect(assign.statusCode).toBe(201);
+    expect(idsOf(await listLearners(instructorLibreToken))).toEqual([foreignLearnerId]);
   });
 
   it('RLS: el centro B no ve ni toca los datos del centro A (y viceversa)', async () => {

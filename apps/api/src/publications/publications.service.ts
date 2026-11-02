@@ -4,10 +4,15 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
-import { resolveSegmentLearners, validateSegment } from '../common/segments';
+import {
+  findSegmentReader,
+  resolveSegmentLearners,
+  segmentsIncludeReader,
+  validateSegment,
+} from '../common/segments';
 import { DbService } from '../db/db.module';
 import {
   publicationMetrics,
@@ -20,6 +25,8 @@ import {
   PublicationMetricDto,
   UpdatePublicationDto,
 } from './dto/publications.dto';
+
+const MANAGER_ROLES: readonly string[] = ['superadmin', 'coordinacion'];
 
 /** Fecha de hoy en hora de Colombia (UTC-5) para las métricas por día. */
 function todayInColombia(): string {
@@ -46,12 +53,24 @@ export class PublicationsService {
     return actor.centerId;
   }
 
+  private isManager(actor: AuthenticatedUser): boolean {
+    return MANAGER_ROLES.includes(actor.role);
+  }
+
+  /**
+   * Gestión (superadmin y coordinación): todas las publicaciones del centro, con segmentos
+   * y totales agregados. Cualquier otro rol (SEG-16 / L8): solo las publicadas cuyo público
+   * lo incluye (sin segmentos = todo el centro; con segmentos, ser aprendiz de ese
+   * segmento), sin borradores ni conteos.
+   */
   async list(actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
+    const manager = this.isManager(actor);
     return this.dbService.withTenant(centerId, async (db) => {
       const rows = await db
         .select()
         .from(publications)
+        .where(manager ? undefined : eq(publications.status, 'publicada'))
         .orderBy(desc(publications.createdAt));
       if (rows.length === 0) {
         return [];
@@ -61,6 +80,32 @@ export class PublicationsService {
         .select()
         .from(publicationSegments)
         .where(inArray(publicationSegments.publicationId, ids));
+      const segmentsOf = (publicationId: string) =>
+        segments
+          .filter((segment) => segment.publicationId === publicationId)
+          .map((segment) => ({
+            segmentType: segment.segmentType,
+            segmentValue: segment.segmentValue,
+          }));
+
+      if (!manager) {
+        const reader = await findSegmentReader(db, actor);
+        return rows
+          .filter((publication) =>
+            segmentsIncludeReader(segmentsOf(publication.id), reader),
+          )
+          .map((publication) => ({
+            id: publication.id,
+            type: publication.type,
+            title: publication.title,
+            content: publication.content,
+            status: publication.status,
+            publishedAt: publication.publishedAt,
+            createdAt: publication.createdAt,
+            segments: segmentsOf(publication.id),
+          }));
+      }
+
       const totals = await db
         .select({
           publicationId: publicationMetrics.publicationId,
@@ -73,12 +118,7 @@ export class PublicationsService {
         .groupBy(publicationMetrics.publicationId);
       return rows.map((publication) => ({
         ...publication,
-        segments: segments
-          .filter((segment) => segment.publicationId === publication.id)
-          .map((segment) => ({
-            segmentType: segment.segmentType,
-            segmentValue: segment.segmentValue,
-          })),
+        segments: segmentsOf(publication.id),
         totals: totals.find((total) => total.publicationId === publication.id) ?? {
           views: 0,
           reads: 0,
@@ -190,26 +230,39 @@ export class PublicationsService {
         .select()
         .from(publicationSegments)
         .where(eq(publicationSegments.publicationId, id));
+      // Solo aprendices con consentimiento vigente (D1b); `enqueue` resuelve su cuenta (L4).
       const recipients = (await resolveSegmentLearners(db, segments)).map(
-        (learner) => ({ name: learner.fullName, email: learner.email }),
+        (learner) => ({ learnerId: learner.id, name: learner.fullName, email: learner.email }),
       );
+      // El UPDATE condicional es el cerrojo (L7): con un doble clic, la segunda petición espera a la
+      // primera, vuelve a evaluar `status = 'borrador'`, no encuentra fila y recibe 409. Solo una
+      // difunde.
       const [updated] = await db
         .update(publications)
         .set({ status: 'publicada', publishedAt: new Date() })
-        .where(eq(publications.id, id))
+        .where(and(eq(publications.id, id), eq(publications.status, 'borrador')))
         .returning();
-      return { publication: updated, recipients };
+      if (!updated) {
+        throw new ConflictException('La publicación ya fue publicada');
+      }
+      // Los avisos entran al outbox en esta MISMA transacción (ADR-0004 D1): si algo falla, la
+      // publicación se revierte y no hay avisos; si se confirma, los avisos están garantizados.
+      const enqueued = await this.notifications.enqueue(
+        {
+          centerId,
+          eventType: 'generico',
+          source: { type: 'publication', id },
+          recipients,
+          payload: {
+            detail: `${updated.title} — ${updated.content.slice(0, 140)}`,
+            critical: false,
+          },
+        },
+        db,
+      );
+      return { publication: updated, recipients, queued: enqueued.queued };
     });
 
-    const enqueued = await this.notifications.enqueue({
-      centerId,
-      eventType: 'generico',
-      recipients: result.recipients,
-      payload: {
-        detail: `${result.publication.title} — ${result.publication.content.slice(0, 140)}`,
-        critical: false,
-      },
-    });
     await this.audit.record({
       action: 'publication.published',
       entity: 'publication',
@@ -219,13 +272,13 @@ export class PublicationsService {
       centerId,
       detail: {
         recipients: result.recipients.length,
-        queued: enqueued.queued,
+        queued: result.queued,
       },
     });
     return {
       ...result.publication,
       recipients: result.recipients.length,
-      notificationsQueued: enqueued.queued,
+      notificationsQueued: result.queued,
     };
   }
 
@@ -244,6 +297,21 @@ export class PublicationsService {
         .limit(1);
       if (!publication) {
         throw new NotFoundException('Publicación no encontrada');
+      }
+      if (!this.isManager(actor)) {
+        // SEG-16: solo quien puede leer la publicación (publicada y dirigida a su
+        // segmento) puede registrar una interacción; para el resto "no existe".
+        const segments = await db
+          .select()
+          .from(publicationSegments)
+          .where(eq(publicationSegments.publicationId, id));
+        const reader = await findSegmentReader(db, actor);
+        if (
+          publication.status !== 'publicada' ||
+          !segmentsIncludeReader(segments, reader)
+        ) {
+          throw new NotFoundException('Publicación no encontrada');
+        }
       }
       if (publication.status !== 'publicada') {
         throw new ConflictException('La publicación no está activa');
@@ -273,6 +341,7 @@ export class PublicationsService {
     });
   }
 
+  /** Serie diaria agregada: solo gestión (la ruta lo exige con @Roles; SEG-16). */
   async metrics(id: string, actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
     return this.dbService.withTenant(centerId, async (db) => {

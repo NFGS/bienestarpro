@@ -1,4 +1,10 @@
-import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
+import { serializeError } from '../logging/sanitize';
 import { MeetingsService } from './meetings.service';
 
 /**
@@ -9,6 +15,7 @@ import { MeetingsService } from './meetings.service';
  */
 @Injectable()
 export class MeetingsScheduler implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(MeetingsScheduler.name);
   private timer?: NodeJS.Timeout;
 
   constructor(private readonly meetings: MeetingsService) {}
@@ -19,13 +26,23 @@ export class MeetingsScheduler implements OnModuleInit, OnModuleDestroy {
       return;
     }
     this.timer = setInterval(() => {
-      void this.runReminders().catch((error) =>
-        console.error('[reuniones] planificador:', error),
-      );
+      void this.tick();
     }, 30_000);
     setTimeout(() => {
-      void this.runReminders().catch(() => undefined);
+      void this.tick();
     }, 2_000);
+  }
+
+  /** Una pasada del planificador: un fallo se registra (sin parámetros de consulta) y no detiene el temporizador. */
+  private async tick(): Promise<void> {
+    try {
+      await this.runReminders();
+    } catch (error) {
+      this.logger.error(
+        'Falló la pasada de recordatorios de reuniones.',
+        serializeError(error).stack,
+      );
+    }
   }
 
   onModuleDestroy(): void {
@@ -34,8 +51,11 @@ export class MeetingsScheduler implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /** Público para pruebas: ejecuta una pasada de recordatorios. */
-  async runReminders(): Promise<number> {
-    return this.meetings.runReminders();
+  /**
+   * Público para pruebas: ejecuta una pasada de recordatorios. `options.centerIds` la limita a esos
+   * centros (ver `MeetingsService.runReminders`); el temporizador la llama sin opciones.
+   */
+  async runReminders(options: { centerIds?: readonly string[] } = {}): Promise<number> {
+    return this.meetings.runReminders(options);
   }
 }

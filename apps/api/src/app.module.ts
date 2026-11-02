@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
+import { CenterModulesModule } from './center-modules/center-modules.module';
 import { CentersModule } from './centers/centers.module';
 import { DbModule } from './db/db.module';
 import { DirectoryModule } from './directory/directory.module';
@@ -20,6 +21,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     UsersModule,
     CentersModule,
+    CenterModulesModule,
     DirectoryModule,
     EventsModule,
     NotificationsModule,

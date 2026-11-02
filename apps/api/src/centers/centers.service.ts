@@ -1,11 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { isUniqueViolation } from '../db/db-errors';
 import { DbService } from '../db/db.module';
 import { centers } from '../db/schema';
 import { CreateCenterDto } from './dto/create-center.dto';
@@ -33,10 +35,20 @@ export class CentersService {
   }
 
   async create(dto: CreateCenterDto, actor: AuthenticatedUser) {
-    const [created] = await this.dbService.db
-      .insert(centers)
-      .values({ name: dto.name, region: dto.region ?? 'Quindío' })
-      .returning();
+    let created: typeof centers.$inferSelect;
+    try {
+      [created] = await this.dbService.db
+        .insert(centers)
+        .values({
+          name: dto.name,
+          region: dto.region ?? 'Quindío',
+          code: dto.code ?? null,
+        })
+        .returning();
+    } catch (error) {
+      this.rethrowDuplicateCode(error, dto.code);
+      throw error;
+    }
     await this.audit.record({
       action: 'center.created',
       entity: 'center',
@@ -44,7 +56,7 @@ export class CentersService {
       actorId: actor.id,
       actorEmail: actor.email,
       centerId: created.id,
-      detail: { name: created.name },
+      detail: { name: created.name, code: created.code },
     });
     return created;
   }
@@ -57,14 +69,23 @@ export class CentersService {
     if (dto.region !== undefined) {
       changes.region = dto.region;
     }
+    if (dto.code !== undefined) {
+      changes.code = dto.code;
+    }
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException('No hay cambios por aplicar');
     }
-    const [updated] = await this.dbService.db
-      .update(centers)
-      .set(changes)
-      .where(eq(centers.id, id))
-      .returning();
+    let updated: typeof centers.$inferSelect | undefined;
+    try {
+      [updated] = await this.dbService.db
+        .update(centers)
+        .set(changes)
+        .where(eq(centers.id, id))
+        .returning();
+    } catch (error) {
+      this.rethrowDuplicateCode(error, dto.code);
+      throw error;
+    }
     if (!updated) {
       throw new NotFoundException('Centro no encontrado');
     }
@@ -78,5 +99,15 @@ export class CentersService {
       detail: { changes: dto },
     });
     return updated;
+  }
+
+  /**
+   * `centers.code` es la única restricción de unicidad de la tabla (además de la clave
+   * primaria), así que una violación de unicidad significa «código repetido» (409).
+   */
+  private rethrowDuplicateCode(error: unknown, code: string | null | undefined): void {
+    if (isUniqueViolation(error)) {
+      throw new ConflictException(`Ya existe un centro con el código «${code ?? ''}».`);
+    }
   }
 }

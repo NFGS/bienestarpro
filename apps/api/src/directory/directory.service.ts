@@ -8,8 +8,12 @@ import {
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
-import { isUniqueViolation } from '../db/db-errors';
-import { DbService } from '../db/db.module';
+import { hasValidConsent, type ConsentSubjectType } from '../common/consent';
+import { normalizeEmail } from '../common/email';
+import { taughtGroupIds } from '../common/instructor-scope';
+import { linkableUserId } from '../common/learner-account';
+import { isUniqueViolation, uniqueViolationConstraint } from '../db/db-errors';
+import { DbService, type Database } from '../db/db.module';
 import {
   consents,
   groupInstructors,
@@ -18,6 +22,8 @@ import {
   programs,
   users,
 } from '../db/schema';
+import { NOTIFICATION_REASON } from '../notifications/notification-states';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   AssignInstructorDto,
   CreateGroupDto,
@@ -33,6 +39,39 @@ import {
 import { CreateProgramDto, UpdateProgramDto } from './dto/programs.dto';
 
 /**
+ * Columnas de un consentimiento que salen por la API (RF-11). Quedan fuera los datos del
+ * representante legal (nombre y documento de un tercero) y la referencia a la evidencia: se guardan
+ * como prueba de la autorización, no para mostrarlos a todo el que lee el directorio (minimización,
+ * Ley 1581; D1b).
+ */
+const PUBLIC_CONSENT_COLUMNS = {
+  id: consents.id,
+  centerId: consents.centerId,
+  learnerId: consents.learnerId,
+  policyVersion: consents.policyVersion,
+  subjectType: consents.subjectType,
+  grantedAt: consents.grantedAt,
+  revokedAt: consents.revokedAt,
+};
+
+/** 409 que dice qué dato del aprendiz se repite dentro del centro. */
+function learnerConflict(error: unknown): ConflictException | undefined {
+  if (!isUniqueViolation(error)) {
+    return undefined;
+  }
+  switch (uniqueViolationConstraint(error)) {
+    case 'learners_center_email_unique':
+      return new ConflictException('Ya existe un aprendiz con ese correo en el centro');
+    case 'learners_user_id_unique':
+      return new ConflictException(
+        'La cuenta con ese correo ya está vinculada a otro aprendiz del centro',
+      );
+    default:
+      return new ConflictException('Ya existe un aprendiz con ese documento en el centro');
+  }
+}
+
+/**
  * CU-06 a CU-09 / RF-06 a RF-11 — Directorio maestro (M9).
  * Todas las operaciones pasan por `DbService.withTenant` (contexto RLS).
  */
@@ -41,6 +80,7 @@ export class DirectoryService {
   constructor(
     private readonly dbService: DbService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private tenant(actor: AuthenticatedUser): string {
@@ -213,7 +253,7 @@ export class DirectoryService {
       const consentRows =
         learnerIds.length > 0
           ? await db
-              .select()
+              .select(PUBLIC_CONSENT_COLUMNS)
               .from(consents)
               .where(inArray(consents.learnerId, learnerIds))
           : [];
@@ -321,6 +361,11 @@ export class DirectoryService {
       if (query.groupId) {
         conditions.push(eq(learners.groupId, query.groupId));
       }
+      // SEG-05 / L8: el instructor solo ve a los aprendices de las fichas que imparte
+      // (mismo criterio que listGroups); una ficha ajena en ?groupId= devuelve lista vacía.
+      if (actor.role === 'instructor') {
+        conditions.push(inArray(learners.groupId, taughtGroupIds(db, actor.id)));
+      }
       return db
         .select()
         .from(learners)
@@ -329,8 +374,13 @@ export class DirectoryService {
     });
   }
 
+  /**
+   * RF-08. El correo se guarda NORMALIZADO y es único por centro; si una cuenta del centro tiene ese
+   * correo (y no está vinculada a otro aprendiz), queda vinculada (`user_id`; D1b, hallazgo L4).
+   */
   async createLearner(dto: CreateLearnerDto, actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
+    const email = normalizeEmail(dto.email);
     try {
       const created = await this.dbService.withTenant(centerId, async (db) => {
         const [group] = await db
@@ -348,7 +398,9 @@ export class DirectoryService {
             groupId: dto.groupId,
             document: dto.document,
             fullName: dto.fullName,
-            email: dto.email ?? null,
+            email,
+            userId: await linkableUserId(db, centerId, email),
+            isMinor: dto.isMinor ?? false,
           })
           .returning();
         return row;
@@ -359,19 +411,20 @@ export class DirectoryService {
         'learner',
         created.id,
         centerId,
-        { groupId: created.groupId },
+        { groupId: created.groupId, linkedAccount: created.userId !== null },
       );
       return created;
     } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictException(
-          'Ya existe un aprendiz con ese documento en el centro',
-        );
-      }
-      throw error;
+      throw learnerConflict(error) ?? error;
     }
   }
 
+  /**
+   * RF-08. El correo se normaliza y el vínculo con la cuenta SIGUE al correo: al cambiarlo se
+   * recalcula (D1b, L4). Al RETIRAR al aprendiz, sus avisos que aún no salieron se cancelan en la
+   * misma transacción (motivo `aprendiz_retirado`; ADR-0011 D1). Sus datos NO se borran: el borrado
+   * o la anonimización por retención es una decisión jurídica pendiente (R-02).
+   */
   async updateLearner(
     id: string,
     dto: UpdateLearnerDto,
@@ -382,8 +435,12 @@ export class DirectoryService {
     if (dto.fullName !== undefined) {
       changes.fullName = dto.fullName;
     }
-    if (dto.email !== undefined) {
-      changes.email = dto.email;
+    const emailChanged = dto.email !== undefined;
+    if (emailChanged) {
+      changes.email = normalizeEmail(dto.email);
+    }
+    if (dto.isMinor !== undefined) {
+      changes.isMinor = dto.isMinor;
     }
     if (dto.status !== undefined) {
       changes.status = dto.status;
@@ -392,21 +449,41 @@ export class DirectoryService {
     if (Object.keys(changes).length === 0) {
       throw new BadRequestException('No hay cambios por aplicar');
     }
-    const updated = await this.dbService.withTenant(centerId, async (db) => {
-      const [row] = await db
-        .update(learners)
-        .set(changes)
-        .where(eq(learners.id, id))
-        .returning();
-      return row;
-    });
-    if (!updated) {
+    let result: { row: typeof learners.$inferSelect; cancelled: number } | undefined;
+    try {
+      result = await this.dbService.withTenant(centerId, async (db) => {
+        if (emailChanged) {
+          changes.userId = await linkableUserId(db, centerId, changes.email ?? null, id);
+        }
+        const [row] = await db
+          .update(learners)
+          .set(changes)
+          .where(eq(learners.id, id))
+          .returning();
+        if (!row) {
+          return undefined;
+        }
+        const cancelled =
+          dto.status === 'retirado'
+            ? await this.notifications.cancelPendingForLearner(
+                db,
+                id,
+                NOTIFICATION_REASON.LEARNER_RETIRED,
+              )
+            : 0;
+        return { row, cancelled };
+      });
+    } catch (error) {
+      throw learnerConflict(error) ?? error;
+    }
+    if (!result) {
       throw new NotFoundException('Aprendiz no encontrado');
     }
     await this.auditChange(actor, 'learner.updated', 'learner', id, centerId, {
       changes: dto,
+      ...(dto.status === 'retirado' ? { notificationsCancelled: result.cancelled } : {}),
     });
-    return updated;
+    return result.row;
   }
 
   // ---------- Instructores por ficha (RF-09) ----------
@@ -506,12 +583,26 @@ export class DirectoryService {
 
   // ---------- Consentimientos (RF-11) ----------
 
+  /**
+   * Registra la autorización (RF-11; D1b, SEG-07). La versión del aviso ya la validó el DTO contra
+   * `KNOWN_POLICY_VERSIONS`. Si el aprendiz está marcado como menor de edad, solo vale la del
+   * representante legal, con su nombre y su documento (ADR-0011 D4); si no, 400 con el motivo. Los
+   * datos del representante solo se guardan cuando autoriza él (minimización). La política de
+   * tratamiento y el aviso de privacidad son documentos jurídicos: aquí solo se registra cuál se aceptó.
+   */
   async grantConsent(
     learnerId: string,
     dto: GrantConsentDto,
     actor: AuthenticatedUser,
   ) {
     const centerId = this.tenant(actor);
+    const subjectType: ConsentSubjectType = dto.subjectType ?? 'titular';
+    const byGuardian = subjectType === 'representante_legal';
+    if (byGuardian && (!dto.guardianName || !dto.guardianDocument)) {
+      throw new BadRequestException(
+        'Para registrar la autorización del representante legal indica su nombre y su documento.',
+      );
+    }
     const created = await this.dbService.withTenant(centerId, async (db) => {
       const [learner] = await db
         .select()
@@ -521,14 +612,23 @@ export class DirectoryService {
       if (!learner) {
         throw new NotFoundException('Aprendiz no encontrado');
       }
+      if (learner.isMinor && !byGuardian) {
+        throw new BadRequestException(
+          'El aprendiz es menor de edad: la autorización debe darla su representante legal. Registra el consentimiento como «representante_legal» con el nombre y el documento del representante.',
+        );
+      }
       const [row] = await db
         .insert(consents)
         .values({
           centerId,
           learnerId,
           policyVersion: dto.policyVersion,
+          subjectType,
+          guardianName: byGuardian ? (dto.guardianName ?? null) : null,
+          guardianDocument: byGuardian ? (dto.guardianDocument ?? null) : null,
+          evidenceRef: dto.evidenceRef ?? null,
         })
-        .returning();
+        .returning(PUBLIC_CONSENT_COLUMNS);
       return row;
     });
     await this.auditChange(
@@ -537,32 +637,60 @@ export class DirectoryService {
       'learner',
       learnerId,
       centerId,
-      { policyVersion: dto.policyVersion },
+      { policyVersion: dto.policyVersion, subjectType },
     );
     return created;
   }
 
+  /**
+   * Revoca un consentimiento (RF-11; D1b, ADR-0011 D3). Si al aprendiz no le queda otro vigente, en
+   * la MISMA transacción se cancelan sus avisos que aún no salieron (motivo `consentimiento_revocado`);
+   * desde ese momento no entra en ninguna difusión (`resolveSegmentLearners`, `enqueue` y el
+   * despachador exigen consentimiento vigente) y la lectura de sus contactos de emergencia queda
+   * bloqueada (409). No se borra ningún dato: el borrado o la anonimización por retención es una
+   * decisión jurídica pendiente (R-02).
+   */
   async revokeConsent(consentId: string, actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
-    const updated = await this.dbService.withTenant(centerId, async (db) => {
+    const result = await this.dbService.withTenant(centerId, async (db) => {
       const [row] = await db
         .update(consents)
         .set({ revokedAt: new Date() })
         .where(and(eq(consents.id, consentId), isNull(consents.revokedAt)))
-        .returning();
-      return row;
+        .returning(PUBLIC_CONSENT_COLUMNS);
+      if (!row) {
+        return undefined;
+      }
+      const cancelled = (await this.stillConsented(db, row.learnerId))
+        ? 0
+        : await this.notifications.cancelPendingForLearner(
+            db,
+            row.learnerId,
+            NOTIFICATION_REASON.CONSENT_REVOKED,
+          );
+      return { consent: row, cancelled };
     });
-    if (!updated) {
+    if (!result) {
       throw new NotFoundException('Consentimiento no encontrado o ya revocado');
     }
     await this.auditChange(
       actor,
       'consent.revoked',
       'learner',
-      updated.learnerId,
+      result.consent.learnerId,
       centerId,
-      { consentId },
+      { consentId, notificationsCancelled: result.cancelled },
     );
-    return updated;
+    return result.consent;
+  }
+
+  /** ¿Le queda al aprendiz algún consentimiento vigente? (`common/consent.ts`). */
+  private async stillConsented(db: Database, learnerId: string): Promise<boolean> {
+    const [learner] = await db
+      .select({ consented: hasValidConsent() })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    return learner?.consented === true;
   }
 }

@@ -11,6 +11,19 @@ import * as schema from './schema';
 
 export type Database = PostgresJsDatabase<typeof schema>;
 
+const DEFAULT_POOL_MAX = 10;
+
+/**
+ * Tamaño del pool de conexiones: `DATABASE_POOL_MAX` (entero ≥ 1; por defecto 10). Cada transacción
+ * `withTenant` retiene UNA conexión hasta terminar, así que ninguna operación debe pedir una segunda
+ * mientras tiene la primera abierta: con un pool de 1 se vería como un bloqueo. Las pruebas de
+ * fiabilidad del hub de notificaciones lo reducen a 1 para demostrarlo.
+ */
+export function databasePoolMax(env: Readonly<Record<string, string | undefined>> = process.env): number {
+  const value = Number(env.DATABASE_POOL_MAX);
+  return Number.isInteger(value) && value >= 1 ? value : DEFAULT_POOL_MAX;
+}
+
 /**
  * Conexión única a PostgreSQL (drizzle + postgres.js).
  * Cierra el pool al apagar la aplicación (evita procesos colgados en pruebas).
@@ -25,7 +38,7 @@ export class DbService implements OnApplicationShutdown {
     if (!url) {
       throw new Error('DATABASE_URL no está definida (revisa apps/api/.env)');
     }
-    this.client = postgres(url, { max: 10 });
+    this.client = postgres(url, { max: databasePoolMax() });
     this.db = drizzle(this.client, { schema });
   }
 

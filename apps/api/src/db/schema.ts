@@ -1,13 +1,18 @@
+import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
+  check,
   date,
   index,
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -20,14 +25,25 @@ import {
  * rebanada son de identidad (pre-tenant) y se protegen por rol de aplicación.
  */
 
-export const centers = pgTable('centers', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  name: text('name').notNull(),
-  region: text('region').notNull().default('Quindío'),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const centers = pgTable(
+  'centers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    region: text('region').notNull().default('Quindío'),
+    /**
+     * Código corto y único del centro (p. ej. «CCYT»), ADR-0019. Opcional: mayúsculas y
+     * dígitos, de 2 a 12 caracteres (restricción `centers_code_format`, migración 0023).
+     */
+    code: text('code').unique(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check('centers_code_format', sql`${table.code} ~ '^[A-Z0-9]{2,12}$'`),
+  ],
+);
 
 export const users = pgTable('users', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -45,10 +61,95 @@ export const users = pgTable('users', {
   totpSecret: text('totp_secret'),
   /** Fecha de activación del segundo factor; nulo = no configurado. */
   totpEnabledAt: timestamp('totp_enabled_at', { withTimezone: true }),
+  /**
+   * Último paso de tiempo TOTP (RFC 6238) aceptado al iniciar sesión; nulo = ninguno.
+   * Un código de ese paso o de uno anterior se rechaza: impide reutilizar un código
+   * observado (SEG-04). El paso actual ronda 6e7, así que cabe en un `number` seguro.
+   */
+  totpLastStep: bigint('totp_last_step', { mode: 'number' }),
+  /**
+   * Contraseña temporal (ADR-0021, SEG-12): la cuenta que crea un administrador nace con `true` y,
+   * mientras siga así, la guarda solo deja usar `/auth/me`, `/auth/change-password` y el
+   * enrolamiento TOTP (`auth/password-change.decorator.ts`).
+   */
+  mustChangePassword: boolean('must_change_password').notNull().default(false),
+  /** Último cambio de contraseña hecho por la propia persona; nulo = nunca la cambió. */
+  passwordChangedAt: timestamp('password_changed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * Tokens de renovación (ADR-0021). Solo se guarda el SHA-256 del token (32 bytes aleatorios en
+ * base64url): el valor viaja únicamente en la cookie `httpOnly`. Cada inicio de sesión abre una
+ * FAMILIA; cada renovación marca el token usado (`rotated_at`) e inserta su sucesor en la misma
+ * familia. Presentar un token ya rotado revoca la familia entera (reutilización, RFC 9700 §4.14).
+ *
+ * Sin IP ni agente de usuario (minimización, Ley 1581). RLS FORCE con la política
+ * `app.auth_scope = 'sessions'` (migración 0027): solo `auth/sessions.service.ts` fija ese ajuste,
+ * y `auth/refresh-tokens.architecture.spec.ts` impide importar la tabla fuera de `auth/`.
+ */
+export const refreshTokens = pgTable(
+  'refresh_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    familyId: uuid('family_id').notNull(),
+    /** SHA-256 (hexadecimal) del token; el token nunca se guarda. */
+    tokenHash: text('token_hash').notNull(),
+    /** El inicio de sesión verificó el segundo factor: la renovación lo conserva y nunca lo eleva. */
+    totpVerified: boolean('totp_verified').notNull(),
+    /** Computador compartido: ventana de inactividad corta y cookie de sesión. */
+    sharedDevice: boolean('shared_device').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    /** Vencimiento deslizante: min(emisión + ventana, máximo absoluto de la familia). */
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Máximo absoluto de la familia (se hereda en cada rotación). */
+    absoluteExpiresAt: timestamp('absolute_expires_at', { withTimezone: true }).notNull(),
+    rotatedAt: timestamp('rotated_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    /** logout | reuse_detected | password_changed | account_disabled | totp_reset */
+    revokedReason: text('revoked_reason'),
+  },
+  (table) => [
+    uniqueIndex('refresh_tokens_token_hash_unique').on(table.tokenHash),
+    index('refresh_tokens_family_idx').on(table.familyId),
+    index('refresh_tokens_user_idx').on(table.userId),
+    check(
+      'refresh_tokens_revoked_reason_valid',
+      sql`${table.revokedReason} is null or ${table.revokedReason} in ('logout', 'reuse_detected', 'password_changed', 'account_disabled', 'totp_reset')`,
+    ),
+  ],
+);
+
+/**
+ * Registro de módulos activables por centro (ADR-0019). Una fila por centro y módulo; sin fila
+ * rige el valor por defecto del catálogo (`center-modules/module-catalog.ts`), así que agregar
+ * un módulo nuevo no exige rellenar filas. Tabla multi-tenant con RLS FORCE (migración 0023):
+ * toda consulta pasa por `DbService.withTenant` (el superadmin usa el centro objetivo, sin
+ * suplantación). `config` queda reservada y sin consumidor en el MVP.
+ */
+export const centerModules = pgTable(
+  'center_modules',
+  {
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    moduleKey: text('module_key').notNull(),
+    enabled: boolean('enabled').notNull(),
+    config: jsonb('config').notNull().default({}),
+    updatedBy: uuid('updated_by').references(() => users.id),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.centerId, table.moduleKey] })],
+);
 
 /**
  * Bitácora de auditoría (RF-04): solo inserción.
@@ -134,7 +235,20 @@ export const learners = pgTable(
       .references(() => groups.id),
     document: text('document').notNull(),
     fullName: text('full_name').notNull(),
+    /**
+     * Correo NORMALIZADO: minúsculas y sin espacios (`learners_email_normalized`, migración 0026).
+     * Único por centro (`learners_center_email_unique`): sin vínculo explícito, con él se resuelve la
+     * cuenta del aprendiz de forma inequívoca (D1b, hallazgo L4). Normalizar: `common/email.ts`.
+     */
     email: text('email'),
+    /**
+     * Cuenta del aprendiz: vínculo explícito aprendiz↔usuario (D1b, hallazgo L4). Nulo = sin cuenta
+     * o sin vínculo (rige el respaldo por correo normalizado, `common/learner-account.ts`). Un
+     * usuario se vincula a lo sumo a un aprendiz (`learners_user_id_unique`).
+     */
+    userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Menor de edad: su consentimiento lo otorga el representante legal (ADR-0011 D4, SEG-07). */
+    isMinor: boolean('is_minor').notNull().default(false),
     status: text('status').notNull().default('activo'),
     retiredAt: timestamp('retired_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -145,6 +259,14 @@ export const learners = pgTable(
     unique('learners_center_document_unique').on(
       table.centerId,
       table.document,
+    ),
+    uniqueIndex('learners_center_email_unique').on(table.centerId, table.email),
+    uniqueIndex('learners_user_id_unique')
+      .on(table.userId)
+      .where(sql`${table.userId} is not null`),
+    check(
+      'learners_email_normalized',
+      sql`${table.email} is null or (${table.email} = lower(btrim(${table.email})) and ${table.email} <> '')`,
     ),
   ],
 );
@@ -173,21 +295,47 @@ export const groupInstructors = pgTable(
   ],
 );
 
-/** Consentimientos de tratamiento de datos (Ley 1581): versionados y revocables. */
-export const consents = pgTable('consents', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  centerId: uuid('center_id')
-    .notNull()
-    .references(() => centers.id),
-  learnerId: uuid('learner_id')
-    .notNull()
-    .references(() => learners.id),
-  policyVersion: text('policy_version').notNull(),
-  grantedAt: timestamp('granted_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  revokedAt: timestamp('revoked_at', { withTimezone: true }),
-});
+/**
+ * Consentimientos de tratamiento de datos (Ley 1581): versionados y revocables. «Vigente» =
+ * no revocado y, si el aprendiz es menor de edad, otorgado por su representante legal
+ * (`common/consent.ts`, D1b / SEG-07).
+ */
+export const consents = pgTable(
+  'consents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    learnerId: uuid('learner_id')
+      .notNull()
+      .references(() => learners.id),
+    /** Versión del aviso de privacidad aceptada: una de `KNOWN_POLICY_VERSIONS` (`common/consent.ts`). */
+    policyVersion: text('policy_version').notNull(),
+    /** Quién autoriza: `titular` o `representante_legal` (menores de edad, ADR-0011 D4). */
+    subjectType: text('subject_type').notNull().default('titular'),
+    /** Representante legal (obligatorio si `subject_type = 'representante_legal'`). */
+    guardianName: text('guardian_name'),
+    guardianDocument: text('guardian_document'),
+    /** Referencia a la evidencia de la autorización (radicado, ubicación del formato); el documento NO se guarda aquí. */
+    evidenceRef: text('evidence_ref'),
+    grantedAt: timestamp('granted_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('consents_learner_idx').on(table.learnerId),
+    check(
+      'consents_subject_type_valid',
+      sql`${table.subjectType} in ('titular', 'representante_legal')`,
+    ),
+    check(
+      'consents_guardian_required',
+      sql`${table.subjectType} <> 'representante_legal' or (${table.guardianName} is not null and ${table.guardianDocument} is not null)`,
+    ),
+  ],
+);
 
 /**
  * M10 — Contactos de emergencia (rebanada 5). Datos sensibles: registro solo
@@ -429,20 +577,36 @@ export const notificationPreferences = pgTable('notification_preferences', {
     .defaultNow(),
 });
 
-export const outbox = pgTable('outbox', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  centerId: uuid('center_id')
-    .notNull()
-    .references(() => centers.id),
-  eventType: text('event_type').notNull(),
-  payload: jsonb('payload').notNull(),
-  /** pendiente | publicado */
-  status: text('status').notNull().default('pendiente'),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  publishedAt: timestamp('published_at', { withTimezone: true }),
-});
+export const outbox = pgTable(
+  'outbox',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    eventType: text('event_type').notNull(),
+    payload: jsonb('payload').notNull(),
+    /**
+     * pendiente | reclamado | publicado. Transiciones y reglas en
+     * `notifications/notification-states.ts` (D1a, hallazgo L2).
+     */
+    status: text('status').notNull().default('pendiente'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    /** Arrendamiento del reclamo: una fila `reclamado` vencida vuelve a poder reclamarse. */
+    claimedUntil: timestamp('claimed_until', { withTimezone: true }),
+    /** Instancia del relay que sostiene el reclamo (solo `reclamado`). */
+    claimedBy: text('claimed_by'),
+  },
+  (table) => [
+    // El reclamo solo mira lo que aún no se publicó; las filas `publicado` no dejan de crecer.
+    index('outbox_unpublished_idx')
+      .on(table.createdAt)
+      .where(sql`${table.status} <> 'publicado'`),
+  ],
+);
 
 export const notifications = pgTable(
   'notifications',
@@ -454,17 +618,44 @@ export const notifications = pgTable(
     outboxId: uuid('outbox_id')
       .notNull()
       .references(() => outbox.id),
+    /** Se conserva por compatibilidad; el origen general es `source_type` + `source_id`. */
     eventId: uuid('event_id').references(() => events.id),
+    /**
+     * Origen del aviso (M2 no depende de M1): event | publication | survey | meeting. Sin clave
+     * foránea a propósito: apunta a tablas de módulos distintos y opcionales.
+     */
+    sourceType: text('source_type'),
+    sourceId: uuid('source_id'),
     type: text('type').notNull(),
+    /**
+     * Cuenta del destinatario: con ella el despachador aplica sus preferencias y su horario
+     * silencioso. Si el productor no la indica, `enqueue` la resuelve (D1b, hallazgo L4).
+     */
     recipientUserId: uuid('recipient_user_id').references(() => users.id),
+    /**
+     * Aprendiz destinatario, si lo es: el despachador exige su consentimiento vigente y la
+     * revocación o el retiro cancelan sus avisos pendientes (D1b, SEG-07).
+     */
+    recipientLearnerId: uuid('recipient_learner_id').references(() => learners.id, {
+      onDelete: 'set null',
+    }),
     recipientName: text('recipient_name'),
     recipientEmail: text('recipient_email'),
     recipientPhone: text('recipient_phone'),
     channelAttempted: text('channel_attempted'),
     channelEffective: text('channel_effective'),
-    /** pendiente | sent | delivered | read | failed */
+    /**
+     * pendiente | enviando | sent | delivered | read | failed. Transiciones y reglas en
+     * `notifications/notification-states.ts` (D1a, hallazgo L2).
+     */
     status: text('status').notNull().default('pendiente'),
+    /**
+     * Motivo de un final sin envío (`skipped`, `cancelled`) o de una excepción registrada (aviso
+     * crítico entregado en horario silencioso). Códigos de `NOTIFICATION_REASON` (D1b).
+     */
+    statusReason: text('status_reason'),
     templateVersion: integer('template_version'),
+    /** Intentos por canal acumulados (la cascada cuenta uno por canal probado). */
     attempts: integer('attempts').notNull().default(0),
     lastError: text('last_error'),
     payload: jsonb('payload').notNull(),
@@ -474,10 +665,21 @@ export const notifications = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
+    /** Arrendamiento del envío (solo `enviando`): vencido, otra instancia puede reintentarlo. */
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    /** Ficha única del reclamo vigente: solo quien la tiene puede escribir el resultado. */
+    lockedBy: text('locked_by'),
+    /** Próximo intento (aviso diferido o reintento con retroceso). NULL = disponible ya. */
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }),
+    /** Rondas de entrega fallidas hasta ahora (cada una recorre toda la cascada de canales). */
+    retryCount: integer('retry_count').notNull().default(0),
   },
   (table) => [
     index('notifications_event_idx').on(table.eventId),
     index('notifications_status_idx').on(table.status),
+    index('notifications_outbox_idx').on(table.outboxId),
+    index('notifications_source_idx').on(table.sourceType, table.sourceId),
+    index('notifications_recipient_learner_idx').on(table.recipientLearnerId),
   ],
 );
 
@@ -488,27 +690,33 @@ export const notifications = pgTable(
  * umbral mínimo de respuestas. La estructura se congela al publicar.
  */
 
-export const surveys = pgTable('surveys', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  centerId: uuid('center_id')
-    .notNull()
-    .references(() => centers.id),
-  title: text('title').notNull(),
-  description: text('description').notNull(),
-  /** true = no se almacena el identificador del respondiente (RN-08). */
-  anonymous: boolean('anonymous').notNull().default(false),
-  /** borrador | publicada | cerrada */
-  status: text('status').notNull().default('borrador'),
-  /** Umbral de respuestas para mostrar desgloses por segmento. */
-  minResponses: integer('min_responses').notNull().default(5),
-  authorId: uuid('author_id')
-    .notNull()
-    .references(() => users.id),
-  publishedAt: timestamp('published_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+export const surveys = pgTable(
+  'surveys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    title: text('title').notNull(),
+    description: text('description').notNull(),
+    /** true = no se almacena el identificador del respondiente (RN-08). */
+    anonymous: boolean('anonymous').notNull().default(false),
+    /** borrador | publicada | cerrada */
+    status: text('status').notNull().default('borrador'),
+    /** Umbral de respuestas para mostrar desgloses por segmento (k ≥ 5, SEG-06). */
+    minResponses: integer('min_responses').notNull().default(5),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check('surveys_min_responses_min', sql`${table.minResponses} >= 5`),
+  ],
+);
 
 export const surveyQuestions = pgTable('survey_questions', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -565,10 +773,37 @@ export const surveyResponses = pgTable('survey_responses', {
   learnerId: uuid('learner_id').references(() => learners.id),
   /** Ficha del respondiente al momento de responder (segmento, no identidad). */
   groupId: uuid('group_id').references(() => groups.id),
-  submittedAt: timestamp('submitted_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  /**
+   * Solo la fecha, sin hora (SEG-06): la marca exacta permitiría correlacionar una respuesta con
+   * el momento en que una persona la envió. El desglose por fecha no forma parte de los resultados.
+   */
+  submittedAt: date('submitted_at').notNull().defaultNow(),
 });
+
+/**
+ * Participación en una encuesta (SEG-06). Impide que un aprendiz responda dos veces —también en
+ * las anónimas, donde la respuesta no guarda su identificador— y NO se vincula con la respuesta ni
+ * con una hora: solo dice «esta persona participó en esta encuesta». La clave primaria compuesta
+ * hace la unicidad en la base, no solo en el servicio.
+ */
+export const surveyParticipation = pgTable(
+  'survey_participation',
+  {
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    surveyId: uuid('survey_id')
+      .notNull()
+      .references(() => surveys.id, { onDelete: 'cascade' }),
+    learnerId: uuid('learner_id')
+      .notNull()
+      .references(() => learners.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.surveyId, table.learnerId] }),
+    index('survey_participation_learner_idx').on(table.learnerId),
+  ],
+);
 
 export const surveyAnswers = pgTable('survey_answers', {
   id: uuid('id').primaryKey().defaultRandom(),

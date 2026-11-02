@@ -3,6 +3,8 @@ import { and, eq } from 'drizzle-orm';
 import type { Database } from '../db/db.module';
 import { groups, learners, programs } from '../db/schema';
 import { JOURNEYS } from '../directory/dto/groups.dto';
+import { hasValidConsent } from './consent';
+import { findLearnerForAccount } from './learner-account';
 
 /** Referencia de segmento compartida por M6 (publicaciones) y M7 (encuestas). */
 export interface SegmentRef {
@@ -54,7 +56,13 @@ export async function validateSegment(
   }
 }
 
-/** Resuelve los aprendices activos del segmento (sin segmentos = todo el centro). */
+/**
+ * Resuelve los aprendices activos del segmento (sin segmentos = todo el centro) a los que se les
+ * puede avisar: los que tienen consentimiento VIGENTE (RF-11, RN-09; paquete D1b, SEG-07). Quien
+ * lo revocó, quien nunca lo otorgó y el menor de edad sin autorización de su representante legal
+ * quedan fuera de las difusiones (publicaciones, encuestas y fichas convocadas a reuniones). Ver la
+ * decisión «vigente, no solo no revocado» en `common/consent.ts`.
+ */
 export async function resolveSegmentLearners(
   db: Database,
   segments: SegmentRef[],
@@ -71,12 +79,10 @@ export async function resolveSegmentLearners(
       email: learner.email,
     });
   };
+  const reachable = and(eq(learners.status, 'activo'), hasValidConsent());
 
   if (segments.length === 0) {
-    const all = await db
-      .select()
-      .from(learners)
-      .where(eq(learners.status, 'activo'));
+    const all = await db.select().from(learners).where(reachable);
     for (const learner of all) {
       add(learner);
     }
@@ -88,12 +94,7 @@ export async function resolveSegmentLearners(
       const rows = await db
         .select()
         .from(learners)
-        .where(
-          and(
-            eq(learners.groupId, segment.segmentValue),
-            eq(learners.status, 'activo'),
-          ),
-        );
+        .where(and(eq(learners.groupId, segment.segmentValue), reachable));
       for (const learner of rows) {
         add(learner);
       }
@@ -105,12 +106,69 @@ export async function resolveSegmentLearners(
       .select({ learner: learners })
       .from(learners)
       .innerJoin(groups, eq(learners.groupId, groups.id))
-      .where(
-        and(eq(column, segment.segmentValue), eq(learners.status, 'activo')),
-      );
+      .where(and(eq(column, segment.segmentValue), reachable));
     for (const row of rows) {
       add(row.learner);
     }
   }
   return [...map.values()];
+}
+
+/** Ubicación de un lector en la estructura del centro: con ella se decide si un segmento lo incluye. */
+export interface SegmentReader {
+  groupId: string;
+  journey: string | null;
+  programId: string | null;
+}
+
+/**
+ * Ficha del aprendiz activo de la cuenta: el vinculado a ella o, sin vínculo, el de su mismo correo
+ * normalizado (`findLearnerForAccount`, D1b / L4; mismo criterio de las encuestas disponibles,
+ * CU-28). `null` si la cuenta no corresponde a un aprendiz del centro activo. Requiere el `db` de
+ * `withTenant` (RLS).
+ */
+export async function findSegmentReader(
+  db: Database,
+  account: { id: string; email: string },
+): Promise<SegmentReader | null> {
+  const learner = await findLearnerForAccount(db, account);
+  if (!learner) {
+    return null;
+  }
+  const [group] = await db
+    .select()
+    .from(groups)
+    .where(eq(groups.id, learner.groupId))
+    .limit(1);
+  return {
+    groupId: learner.groupId,
+    journey: group?.journey ?? null,
+    programId: group?.programId ?? null,
+  };
+}
+
+/**
+ * ¿El lector pertenece al público de los segmentos? Sin segmentos = todo el centro (como en
+ * `resolveSegmentLearners`); con segmentos hace falta ser un aprendiz cuya ficha, jornada o
+ * programa coincida con alguno.
+ */
+export function segmentsIncludeReader(
+  segments: SegmentRef[],
+  reader: SegmentReader | null,
+): boolean {
+  if (segments.length === 0) {
+    return true;
+  }
+  if (!reader) {
+    return false;
+  }
+  return segments.some((segment) => {
+    if (segment.segmentType === 'ficha') {
+      return segment.segmentValue === reader.groupId;
+    }
+    if (segment.segmentType === 'jornada') {
+      return segment.segmentValue === reader.journey;
+    }
+    return segment.segmentValue === reader.programId;
+  });
 }

@@ -9,7 +9,9 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
-import { DbService } from '../db/db.module';
+import { CenterModulesService } from '../center-modules/center-modules.service';
+import { taughtGroupIds } from '../common/instructor-scope';
+import { DbService, type Database } from '../db/db.module';
 import { NotificationsService } from '../notifications/notifications.service';
 import type { EnqueueRecipient } from '../notifications/notifications.service';
 import {
@@ -47,6 +49,7 @@ export class EventsService {
     private readonly dbService: DbService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly modules: CenterModulesService,
   ) {}
 
   private tenant(actor: AuthenticatedUser): string {
@@ -105,8 +108,8 @@ export class EventsService {
     actor: AuthenticatedUser,
   ) {
     const centerId = this.tenant(actor);
-    const recipients: EnqueueRecipient[] = [];
     const result = await this.dbService.withTenant(centerId, async (db) => {
+      const recipients: EnqueueRecipient[] = [];
       const [event] = await db
         .select()
         .from(events)
@@ -168,7 +171,11 @@ export class EventsService {
             learnerId: learner.id,
             qrToken,
           });
+          // `learnerId`: `enqueue` resuelve la cuenta (preferencias, L4) y descarta el aviso si el
+          // aprendiz no tiene consentimiento vigente (D1b, SEG-07). La participación (cupo y QR)
+          // no cambia: excluirla es una decisión del área pendiente antes de activar M1.
           recipients.push({
+            learnerId: learner.id,
             name: learner.fullName,
             email: learner.email ?? null,
             payload: { confirmUrl: buildConfirmUrl(qrToken) },
@@ -209,34 +216,46 @@ export class EventsService {
         .where(eq(events.id, id))
         .returning();
 
-      return { event: updated, participants: participants.length };
+      // RF-14 / RF-22: la convocatoria entra al hub multicanal por el outbox, en esta MISMA
+      // transacción (ADR-0004 D1, L7): publicar y avisar se confirman o se revierten juntos.
+      const enqueued = await this.notifications.enqueue(
+        {
+          centerId,
+          eventType: 'evento_convocatoria',
+          eventId: id,
+          recipients,
+          payload: {
+            eventId: id,
+            date: updated.date,
+            journey: updated.journey,
+            critical: false,
+          },
+        },
+        db,
+      );
+
+      return {
+        event: updated,
+        participants: participants.length,
+        queued: enqueued.queued,
+      };
     });
 
     await this.auditChange(actor, 'event.published', id, centerId, {
       participants: result.participants,
-    });
-
-    // RF-14 / RF-22: la convocatoria entra al hub multicanal por el outbox.
-    const enqueued = await this.notifications.enqueue({
-      centerId,
-      eventType: 'evento_convocatoria',
-      eventId: id,
-      recipients,
-      payload: {
-        eventId: id,
-        date: result.event.date,
-        journey: result.event.journey,
-        critical: false,
-      },
     });
     await this.auditChange(
       actor,
       'event.notifications_enqueued',
       id,
       centerId,
-      { queued: enqueued.queued },
+      { queued: result.queued },
     );
-    return { ...result, notificationsQueued: enqueued.queued };
+    return {
+      event: result.event,
+      participants: result.participants,
+      notificationsQueued: result.queued,
+    };
   }
 
   // ---------- Consultas ----------
@@ -702,10 +721,16 @@ export class EventsService {
   async learnerHistory(actor: AuthenticatedUser, learnerId: string) {
     const centerId = this.tenant(actor);
     return this.dbService.withTenant(centerId, async (db) => {
+      // SEG-05 / L8: el instructor solo consulta a aprendices de sus fichas; para él un
+      // aprendiz de otra ficha "no existe" (mismo 404 que el detalle de ficha ajena).
+      const conditions = [eq(learners.id, learnerId)];
+      if (actor.role === 'instructor') {
+        conditions.push(inArray(learners.groupId, taughtGroupIds(db, actor.id)));
+      }
       const [learner] = await db
         .select()
         .from(learners)
-        .where(eq(learners.id, learnerId))
+        .where(and(...conditions))
         .limit(1);
       if (!learner) {
         throw new NotFoundException('Aprendiz no encontrado');
@@ -738,20 +763,48 @@ export class EventsService {
 
   // ---------- RF-15: confirmación pública por token ----------
 
+  /**
+   * Confirmación sin sesión: el token QR es la capacidad de acceso. Es un endpoint público de un
+   * módulo opcional (`snacks`, ADR-0019 regla 3), así que no puede usar `@ModuleGate`: resuelve el
+   * centro desde el recurso y comprueba el módulo aquí.
+   *
+   * El centro del token solo se conoce al resolverlo, y `event_participants` tiene RLS FORCE: la
+   * única forma de resolverlo sin migración es la propia función `confirm_event_participation`
+   * (SECURITY DEFINER), que además aplica el cambio. Por eso todo ocurre en UNA transacción: si el
+   * módulo está inactivo en ese centro se lanza el 404 DENTRO de ella y la confirmación se deshace
+   * sin dejar rastro (ni estado, ni `confirmed_at`, ni bitácora). La respuesta es idéntica a la de un
+   * token inexistente: quien sondea no averigua que el módulo existe. El estado del módulo se lee
+   * con la misma conexión (`isEnabled(..., tx)`), sin pedir una segunda al pool desde un endpoint
+   * expuesto. El límite de uso del grupo `public` (rate-limit.ts) actúa antes de llegar aquí.
+   *
+   * Pendiente (SEG-08, paquete B6): endurecer la función para que no pise `entregado` y, entonces,
+   * resolver el centro con una función de solo lectura en lugar de aplicar y deshacer.
+   */
   async confirmByToken(dto: PublicConfirmationDto) {
-    const result = await this.dbService.db.execute(
-      sql`select * from confirm_event_participation(${dto.token}::uuid, ${dto.attending})`,
-    );
-    const row = (result as unknown as {
-      outcome: string;
-      participant_id: string | null;
-      event_id: string | null;
-      center_id: string | null;
-      learner_id: string | null;
-    }[])[0];
+    const invalidLink = () => new NotFoundException('Enlace de confirmación inválido');
+    const row = await this.dbService.db.transaction(async (tx) => {
+      const result = await tx.execute(
+        sql`select * from confirm_event_participation(${dto.token}::uuid, ${dto.attending})`,
+      );
+      const found = (result as unknown as {
+        outcome: string;
+        participant_id: string | null;
+        event_id: string | null;
+        center_id: string | null;
+        learner_id: string | null;
+      }[])[0];
+      if (found?.center_id) {
+        // `center_id` sale de la función (confiable), no del cuerpo de la petición.
+        await tx.execute(sql`select set_config('app.centro_id', ${found.center_id}, true)`);
+        if (!(await this.modules.isEnabled(found.center_id, 'snacks', tx as unknown as Database))) {
+          throw invalidLink();
+        }
+      }
+      return found;
+    });
 
     if (!row || row.outcome === 'token_not_found') {
-      throw new NotFoundException('Enlace de confirmación inválido');
+      throw invalidLink();
     }
     if (row.outcome === 'event_not_active') {
       throw new ConflictException('El evento no está disponible');

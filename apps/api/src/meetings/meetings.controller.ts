@@ -19,6 +19,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CancelMeetingDto,
   CommitmentStatusDto,
@@ -32,7 +34,8 @@ import { MeetingsService } from './meetings.service';
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
 
 @Controller('meetings')
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@ModuleGate('meetings')
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class MeetingsController {
   constructor(private readonly meetings: MeetingsService) {}
 

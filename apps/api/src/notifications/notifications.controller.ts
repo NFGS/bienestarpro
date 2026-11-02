@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -17,8 +18,11 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { Roles } from '../auth/roles.decorator';
 import type { AppRole } from '../auth/roles.constants';
 import { RolesGuard } from '../auth/roles.guard';
+import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
+import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreateTemplateDto,
+  NotificationsBySourceQueryDto,
   PreferencesDto,
   UpdateTemplateDto,
 } from './dto/notifications.dto';
@@ -27,8 +31,13 @@ import { NotificationsService } from './notifications.service';
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
 const ACUSES_ROLES: AppRole[] = ['superadmin', 'coordinacion', 'auxiliar'];
 
+/**
+ * M2 Notificaciones (núcleo, sin compuerta). La excepción es `GET /events/:id/notifications`: son
+ * los acuses de un evento de refrigerios, así que pertenece a M1 (`snacks`) y lleva `@ModuleGate`
+ * a nivel de método. `ModuleEnabledGuard` va en la clase y no afecta a las demás rutas.
+ */
 @Controller()
-@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard, ModuleEnabledGuard)
 export class NotificationsController {
   constructor(private readonly notifications: NotificationsService) {}
 
@@ -86,9 +95,30 @@ export class NotificationsController {
     );
   }
 
-  /** CU-21 / RF-26: acuses de entrega de las notificaciones de un evento. */
+  /**
+   * CU-21 / RF-26: acuses de los avisos de un origen (publicación, encuesta, reunión o evento).
+   * Es del núcleo M2: no depende de M1 ni de ningún módulo opcional. Solo gestión.
+   */
+  @Get('notifications')
+  @Roles(...MANAGE_ROLES)
+  listBySource(
+    @Query() query: NotificationsBySourceQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.notifications.listBySource(
+      request.user as AuthenticatedUser,
+      query.sourceType,
+      query.sourceId,
+    );
+  }
+
+  /**
+   * CU-21 / RF-26: acuses de entrega de las notificaciones de un evento. Delega en
+   * `GET /notifications` con el origen `event`; sigue en M1 (`snacks`).
+   */
   @Get('events/:id/notifications')
   @Roles(...ACUSES_ROLES)
+  @ModuleGate('snacks')
   listEventNotifications(
     @Param('id', ParseUUIDPipe) eventId: string,
     @Req() request: AuthenticatedRequest,
