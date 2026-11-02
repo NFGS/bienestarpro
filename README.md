@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/NFGS/bienestarpro/actions/workflows/ci.yml/badge.svg)](https://github.com/NFGS/bienestarpro/actions/workflows/ci.yml)
 
-> Sistema de gestión integral para el área de Bienestar al Aprendiz — Centro de Comercio y Turismo, SENA Regional Quindío (Armenia).
+> Sistema de gestión integral para las áreas de Bienestar al Aprendiz de la Regional Quindío del SENA. Centro piloto: Centro de Comercio y Turismo (CCYT, Armenia).
 
-BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que centraliza la gestión operativa y la comunicación del área de Bienestar al Aprendiz: notificaciones multicanal (correo, WhatsApp y push), fichas por jornada, contactos de emergencia, noticias y campañas, encuestas, reuniones y agenda, informes consolidados y una aplicación de **IA Local** que responde con citas sobre la normativa y los manuales del área, con ejecución dentro de la infraestructura del área.
+BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que centraliza la gestión operativa y la comunicación de las áreas de Bienestar al Aprendiz de los centros de formación de la Regional Quindío, en un solo despliegue multi-centro con los datos de cada centro aislados: notificaciones multicanal (correo, WhatsApp y push), fichas por jornada, contactos de emergencia, noticias y campañas, encuestas, reuniones y agenda, informes consolidados y una aplicación de **IA Local** que responde con citas sobre la normativa y los manuales del área, con ejecución dentro de la infraestructura del área. Cada centro activa solo los módulos que necesita.
 
 > **Estado del proyecto:** en desarrollo. El piloto de 1–2 fichas **no ha comenzado**.
 
@@ -18,10 +18,10 @@ BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que central
 | Fase | Estado |
 |---|---|
 | 0 — Discovery | En curso — instrumentos listos; sesiones de campo pendientes |
-| 1 — Requisitos | Documentados (ERS v0.2: 34 RF, 30 casos de uso, 31 historias de usuario, 9 diagramas por módulo) — pendientes de validar con el área |
-| 2 — Arquitectura | Documentado (14 ADR redactados, modelo de datos, threat model, referencia) |
+| 1 — Requisitos | Documentados (ver el ERS, los casos de uso y las historias de usuario) — pendientes de validar con el área |
+| 2 — Arquitectura | Documentado (ADR, modelo de datos, threat model, referencia); topología de producción propuesta en ADR-0020 |
 | 3 — UX | En curso (prototipo, design system v0.1, capturas e instrumento de validación listos; falta la validación con usuarios) |
-| 4 — Construcción + piloto | En curso (rebanada 8 completa: M8 Reuniones; siguiente: M5 Informes y M11 IA Local) |
+| 4 — Construcción + piloto | En curso: módulos de gestión, M5 Informes y M11 IA Local implementados; faltan el piloto con el área y los productos de investigación |
 | 5 — Post-piloto (evaluación pre/post y SUS) | Pendiente |
 | 6 — Cierre y productos de investigación | Pendiente |
 
@@ -31,21 +31,28 @@ BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que central
 |---|---|
 | Especificación del sistema | [`SPEC.md`](./SPEC.md) |
 | Reglas para agentes y desarrolladores | [`AGENTS.md`](./AGENTS.md) |
+| Política de seguridad y reporte de vulnerabilidades | [`SECURITY.md`](./SECURITY.md) |
 | Decisiones de arquitectura (ADRs) | [`docs/adr/`](./docs/adr/) |
 | Discovery (Fase 0) | [`docs/00-discovery/`](./docs/00-discovery/) |
 | Requisitos (Fase 1) | [`docs/01-requisitos/`](./docs/01-requisitos/) |
 | Arquitectura (Fase 2) | [`docs/02-arquitectura/`](./docs/02-arquitectura/) |
 | UX (Fase 3) | [`docs/03-ux/`](./docs/03-ux/) |
 | Construcción (Fase 4) | [`docs/04-construccion/`](./docs/04-construccion/) |
+| Plan del MVP regional | [`docs/04-construccion/01-plan-mvp-regional.md`](./docs/04-construccion/01-plan-mvp-regional.md) |
+| Hallazgos de la auditoría previa a la entrega (2026-10-30) | [`docs/04-construccion/02-hallazgos-auditoria-pre-entrega-2026-10-30.md`](./docs/04-construccion/02-hallazgos-auditoria-pre-entrega-2026-10-30.md) |
+| Infraestructura (desarrollo local y receta de producción) | [`infra/README.md`](./infra/README.md) |
 | Investigación (I+D+i del SENA) | [`docs/sennova/`](./docs/sennova/) |
 
 ## Estructura del repositorio
 
-> **Alcance del proyecto.** El alcance vigente son **nueve módulos**: ocho de gestión y la aplicación de IA Local
-> (ADR-0018). El código del **servicio de alimentación** (`apps/api/src/events` y las pantallas de eventos y
-> entrega) y el de **control de equipos** se conserva en el repositorio como registro de lo construido, pero
-> **no forma parte del alcance** ni de lo que se valida en el piloto. La descripción del proyecto (ERS, casos de
-> uso, historias de usuario, protocolo, póster y ponencia) refleja el alcance vigente.
+> **Alcance del proyecto.** El producto sirve a toda la **Regional Quindío** y tiene **once módulos** (ADR-0019,
+> que reemplaza parcialmente a ADR-0018). El **MVP** son nueve: ocho de gestión y la aplicación de IA Local. Son
+> los que valida el piloto, que sigue siendo del Centro de Comercio y Turismo (CCYT) con 1–2 fichas. Los otros dos,
+> el **servicio de alimentación (M1)** y el **control de equipos portátiles (M3)**, son **módulos opcionales
+> posteriores al MVP** que cada centro activa o no. M1 reutiliza el código existente (`apps/api/src/events` y las
+> pantallas de eventos y entrega) y nace inactivo; M3 no se ha construido y sus requisitos (RF-49 a RF-57) están por confirmar en el ERS. Ninguno de los dos
+> forma parte de lo que se evalúa en el piloto. La relación entre el MVP, la investigación y los módulos
+> opcionales está en ADR-0019.
 
 ```
 BienestarPro/
@@ -79,7 +86,8 @@ BienestarPro/
 | IA/automatización | Python (FastAPI) + BullMQ (colas) |
 | Base de datos | PostgreSQL (con RLS multi-centro) |
 | Notificaciones | Hub propio: correo + WhatsApp + push web |
-| Despliegue piloto | Capas gratuitas (Neon, Upstash, Render, Vercel) — a definir con el área antes del piloto |
+| Despliegue de producción | Servidor propio del SENA con Docker Compose y Caddy (ADR-0020, propuesta pendiente de confirmación) |
+| Demostraciones | Capas gratuitas (Neon, Upstash, Render, Vercel), solo con datos sintéticos (ADR-0007) |
 
 Detalle completo y decisiones en [`SPEC.md`](./SPEC.md) y [`docs/adr/`](./docs/adr/).
 
@@ -92,7 +100,8 @@ Detalle completo y decisiones en [`SPEC.md`](./SPEC.md) y [`docs/adr/`](./docs/a
 
 ## Próximos pasos
 
-1. Ejecutar las sesiones de campo del discovery (instrumentos y guiones listos en `docs/00-discovery/`).
-2. Validar el prototipo con usuarios (guion e instrumento en `docs/03-ux/`).
-3. Cerrar la Fase 4: módulo M5 Informes y módulo M11 IA Local (base documental del área, consultas citadas y ejecución local).
-4. Preparar el piloto en 1–2 fichas con la información representativa entregada por el área (ADR-0013 D3).
+1. Cerrar los cimientos de seguridad y el registro de módulos activables por centro (ADR-0019), con pruebas de aislamiento entre dos centros.
+2. Validar con el área la base documental de M11 y ejecutar el piloto de M5/M11 con datos sintéticos.
+3. Validar con el líder del Semillero E-QUID y con el área de Bienestar el alcance regional (ADR-0019), y confirmar con TI del SENA la topología de producción (ADR-0020).
+4. Ejecutar las sesiones de campo del discovery (instrumentos y guiones listos en `docs/00-discovery/`) y validar el prototipo con usuarios (guion e instrumento en `docs/03-ux/`).
+5. Preparar el piloto en 1–2 fichas del CCYT con la información representativa entregada por el área (ADR-0013, ADR-0018).

@@ -67,7 +67,7 @@ funcionarios de Bienestar (coordinación y auxiliares), superadmin (TI).
   respeta preferencias, horario silencioso y límites anti-spam.
   **No afirmar** que WhatsApp y push estén en producción (hoy solo el adaptador de correo está operativo).
 - Automatización 100 % en código (sin n8n).
-- **IA Local** (diseño documentado en SPEC §2/§4, ADR-0002 y ADR-0009 pendiente de redactar):
+- **IA Local** (diseño documentado en SPEC §2/§4, ADR-0002 y ADR-0009):
   sidecar **Python (FastAPI)**; modelo de lenguaje **abierto ejecutado en equipo local con Ollama**;
   **RAG** (recuperación aumentada con generación, Lewis et al., 2020) con **embeddings locales** y
   **pgvector** en PostgreSQL; respuestas **con citas** a la fuente; clasificación de mensajes por tema y tono.
@@ -128,8 +128,17 @@ Correcciones respecto de la versión previa de 14 diapositivas:
 
 ## 9. Pendientes del autor que esta presentación hace visibles
 
-1. Actualizar `docs/01-requisitos/*` (ERS, CU, HU, matriz) al alcance nuevo y redactar RF/CU/HU de IA Local.
-2. Redactar **ADR-0009** (IA local y RAG) y confirmar el modelo y el hardware.
+1. ~~Actualizar requisitos y redactar RF/CU/HU de IA Local~~: hecho (ERS v0.3 y matriz con RF-43…46).
+2. ~~Redactar ADR-0009~~: redactado; confirmar modelo/hardware definitivo con la líder.
 3. Alinear **póster** y **proyecto (.docx)**: aún mencionan refrigerios y portátiles.
 4. Confirmar año de Valacich y George (2024) y el nombre del semillero/grupo/tutor.
 5. Sustituir la maqueta de IA por una **captura real** cuando exista la pantalla.
+
+
+## 10. Estado de implementación verificado (2026-11-02)
+
+- M5 Informes: backend de tablero/CSV y pantalla `ReportsPage`; **5/5** pruebas de integración y **2/2** web.
+- M11 IA Local: migración 0030 con pgvector, sidecar FastAPI, API NestJS, pantalla `LocalAiPage`; **9/9** pruebas del sidecar, **8/8** integración con doble y **1/1 RAG real** con `qwen3.5:2b` (citas y recuperación híbrida).
+- PWA, sesión ADR-0021, anonimato de encuestas y módulos por centro ya están implementados y verificados.
+- La IA Local se ejecuta en Ollama local; no se envía texto a servicios externos. El detector de datos personales es mínimo (correos/teléfonos) y la revisión humana sigue siendo obligatoria.
+- Cifras de la ponencia: se mantiene el alcance de **9 módulos** (8 de gestión + IA Local); M1/M3 permanecen fuera del alcance de la presentación, aunque su código histórico siga en el repositorio.

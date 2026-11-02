@@ -282,3 +282,14 @@ El error `-32001 Request timed out` de `ask_simple` **no era del servidor** (el 
 - **Seguridad (informe D):** 29 hallazgos (8 altos): credenciales por defecto públicas (migración `0005_app_role_no_superuser.sql:22`, `jwt-config.module.ts:12`, semilla `Demo1234*`), archivos Office en la raíz (S-04), TOTP sin límite de intentos (A-01), anonimato de encuestas débil en grupos pequeños (E-01/E-02) y brechas Ley 1581 (L-01..L-04). Detalle y plan en el informe D; **ningún secreto real versionado** (P-11 sigue OK).
 - **CI:** el HEAD commiteado falla 4/50 por la fecha fija de `events.integration.spec.ts`; la corrección está en el árbol de trabajo pendiente de commit.
 - **Nota de método:** los informes de la 1.ª ronda vivían en `/tmp/opencode/audit` y fueron borrados por limpieza externa; este documento es ahora la fuente única. Los artefactos de trabajo (scripts de corrección y renders de verificación) están en `/tmp/opencode/w` y deben persistirse en el repo si se van a reutilizar.
+
+
+## 13. Cierre de brechas del artefacto (2026-11-02)
+
+La auditoría de 2026-10-21 describía el estado de entonces. A esta fecha:
+
+- **M5 Informes:** implementado con tablero por centro, exportación CSV y pantalla `ReportsPage`; **5/5** pruebas de integración y **2/2** web. PDF/Excel y comparación entre periodos quedan como cierre operativo.
+- **M11 IA Local:** implementado de punta a punta: migración 0030 con pgvector, sidecar FastAPI, API NestJS y pantalla `LocalAiPage`; **9/9** pruebas del sidecar, **8/8** integración con doble y **1/1 RAG real** con `qwen3.5:2b` (citas y recuperación híbrida).
+- **PWA, sesión ADR-0021, anonimato de encuestas (D2), módulos por centro y TOTP** ya están implementados y verificados.
+- **Línea base, discovery, SUS, aval, licencia y DNDA** siguen siendo tareas externas de investigación; no se pueden sustituir con código.
+- **Cifras de la ponencia:** se mantiene el alcance de **9 módulos** (8 de gestión + IA Local). M1/M3 siguen fuera del alcance de la presentación, aunque su código histórico permanezca en el repositorio.
