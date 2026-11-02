@@ -95,3 +95,36 @@ async function deleteStaleCaches(): Promise<void> {
   const names = await self.caches.keys();
   await Promise.all(names.filter(isStaleAppCache).map((name) => self.caches.delete(name)));
 }
+
+// Web Push (M2/RF-23): el payload lo produce el API; el service worker solo lo muestra y abre
+// la aplicación al tocar la notificación. No se cachea ni se registra el contenido.
+self.addEventListener('push', (event) => {
+  const data = event.data?.json?.() as
+    | { title?: string; body?: string; url?: string }
+    | undefined;
+  const title = data?.title ?? 'BienestarPro';
+  const body = data?.body ?? 'Tienes un aviso nuevo.';
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: '/pwa-192x192.png',
+      badge: '/pwa-192x192.png',
+      data: { url: data?.url ?? '/' },
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(
+    (event.notification.data as { url?: string } | undefined)?.url ?? '/',
+    self.location.origin,
+  ).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      const existing = clients.find((client) => client.url === target);
+      if (existing) return existing.focus();
+      return self.clients.openWindow(target);
+    }),
+  );
+});

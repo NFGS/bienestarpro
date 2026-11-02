@@ -4,6 +4,7 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUrl,
   IsUUID,
   Matches,
   MaxLength,
@@ -53,6 +54,33 @@ export class UpdateTemplateDto {
   @MinLength(5)
   @MaxLength(2000)
   content!: string;
+}
+
+export class PushSubscriptionDto {
+  @IsUrl({ require_protocol: true })
+  @MaxLength(2048)
+  endpoint!: string;
+
+  @IsString()
+  @MinLength(16)
+  @MaxLength(200)
+  p256dh!: string;
+
+  @IsString()
+  @MinLength(8)
+  @MaxLength(100)
+  auth!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  userAgent?: string;
+}
+
+export class RemovePushSubscriptionDto {
+  @IsUrl({ require_protocol: true })
+  @MaxLength(2048)
+  endpoint!: string;
 }
 
 export class PreferencesDto {

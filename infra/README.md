@@ -51,6 +51,7 @@ La plantilla comentada es [`apps/api/.env.example`](../apps/api/.env.example). A
 | `TOTP_ENCRYPTION_KEY` | API | Obligatoria: hexadecimal de 32 bytes (64 caracteres) |
 | `REDIS_URL` | API | Colas de notificaciones. Obligatoria en producción |
 | `SMTP_URL`, `SMTP_FROM` | API | Correo. `SMTP_URL` es obligatoria en producción |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | API y PWA | Web Push (M2/RF-23). Sin el par VAPID el canal push queda apagado y la cascada sigue con WhatsApp/correo. Genera las claves con `npx web-push generate-vapid-keys`; la pública se entrega a la PWA y la privada nunca sale del servidor |
 | `CORS_ORIGINS` | API | Orígenes separados por coma. En producción: https, sin comodines, con el origen exacto (sin barra final) |
 | `JWT_ACCESS_TTL`, `PORT` | API | Opcionales (900 s y 3001) |
 | `HOST` | API | Dirección de escucha. Por defecto `127.0.0.1`; **obligatoria y explícita en producción** (ver «Red, límites de uso y cabeceras») |
@@ -64,6 +65,17 @@ La plantilla comentada es [`apps/api/.env.example`](../apps/api/.env.example). A
 | `VITE_API_URL` | `pnpm --filter @bienestarpro/web build:release` | Obligatoria en ese build; en el resto de builds no |
 
 Con `NODE_ENV=production` la API exige además: `JWT_SECRET` de 32 caracteres o más y sin marcadores de ejemplo; `TOTP_ENCRYPTION_KEY` sin patrones repetitivos; `REDIS_URL`, `SMTP_URL`, `CORS_ORIGINS` y `HOST` definidas; `NOTIFICATIONS_DEV_ECHO` distinto de `true`; y una clave de base de datos que no sea la de desarrollo. Si falta `TRUST_PROXY` en producción la API arranca, pero avisa (ver más abajo). Fuera de producción, un secreto débil solo produce una advertencia, así que **todo despliegue accesible desde Internet, incluida una demostración, debe arrancar con `NODE_ENV=production`**.
+
+### Web Push (M2)
+
+El hub entrega por push solo si la cuenta tiene una suscripción registrada desde la PWA; sin
+suscripción, el canal se omite y la cascada sigue con WhatsApp o correo. La PWA pide permiso y
+registra el navegador desde **Preferencias → Activar push en este navegador**. La API expone
+`GET /api/me/push-subscriptions/public-key`, `POST /api/me/push-subscriptions` y
+`DELETE /api/me/push-subscriptions`; cada fila queda aislada por centro con RLS. Las
+suscripciones que el proveedor rechaza con 404/410 se eliminan automáticamente. Para producción,
+genera el par VAPID una sola vez, guárdalo fuera del repositorio y define también un
+`VAPID_SUBJECT` de contacto (`mailto:` o `https:`).
 
 ### Red, límites de uso y cabeceras
 

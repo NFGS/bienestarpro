@@ -38,13 +38,15 @@
     "pino": "^10.4.0",
     "postgres": "^3.4.9",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@nestjs/testing": "^12.3.2",
     "@types/node": "^26.6.5",
     "@types/nodemailer": "^8.0.2",
     "@types/pdfkit": "^0.17.6",
+    "@types/web-push": "^3.6.4",
     "drizzle-kit": "^0.31.11",
     "oxlint": "^1.87.0",
     "tsx": "^4.23.15",

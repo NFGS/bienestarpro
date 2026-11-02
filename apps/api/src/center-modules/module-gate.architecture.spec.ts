@@ -98,6 +98,7 @@ const OWNERSHIP: Readonly<Record<string, ControllerOwnership>> = {
     },
   },
   NotificationsController: { module: 'notifications', methods: { listEventNotifications: 'snacks' } },
+  PushSubscriptionsController: { module: 'notifications', methods: {} },
   // ---- Opcionales ----
   PublicationsController: { module: 'publications' },
   SurveysController: { module: 'surveys' },

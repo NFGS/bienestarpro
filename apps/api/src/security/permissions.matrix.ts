@@ -163,6 +163,9 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('PATCH', '/api/notification-templates/:id', MANAGE, 'Crea la versión siguiente y deja la anterior como histórica.'),
   allow('GET', '/api/me/notification-preferences', ALL_ROLES, 'Preferencias propias; no hay forma de pedir las de otra persona.'),
   allow('PUT', '/api/me/notification-preferences', ALL_ROLES, 'Actualiza las preferencias propias.'),
+  allow('GET', '/api/me/push-subscriptions/public-key', ALL_ROLES, 'Clave pública VAPID; no es un secreto.'),
+  allow('POST', '/api/me/push-subscriptions', ALL_ROLES, 'Registra el navegador propio para recibir push.'),
+  allow('DELETE', '/api/me/push-subscriptions', ALL_ROLES, 'Elimina una suscripción push propia.'),
   allow('GET', '/api/notifications', MANAGE, 'Acuses de los avisos de un origen (?sourceType=&sourceId=: publicación, encuesta, reunión o evento); núcleo M2, sin payload ni token (SEG-21); ambos parámetros obligatorios (400).'),
   allow('GET', '/api/events/:id/notifications', DELIVERY, 'Acuses de un evento; sin payload ni token (SEG-21); delega en GET /api/notifications con origen `event`.', 'snacks'),
 

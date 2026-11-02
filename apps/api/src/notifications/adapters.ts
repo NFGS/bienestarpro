@@ -1,7 +1,11 @@
 import { Logger } from '@nestjs/common';
 import nodemailer from 'nodemailer';
+import { WebPushError, sendNotification, setVapidDetails } from 'web-push';
 import type { Transporter } from 'nodemailer';
 import { parseBoolean } from '../config/env-values';
+import type { DbService } from '../db/db.module';
+import { pushSubscriptions } from '../db/schema';
+import { and, eq } from 'drizzle-orm';
 import { maskEmail } from '../logging/sanitize';
 
 export type NotificationChannel = 'push' | 'whatsapp' | 'email';
@@ -19,6 +23,9 @@ export interface OutgoingMessage {
    * deduplicar por esta clave. En el correo viaja como `Message-ID`, igual en cada reintento.
    */
   idempotencyKey?: string;
+  /** Centro y cuenta del destinatario; push los necesita para resolver sus suscripciones. */
+  centerId?: string;
+  userId?: string;
 }
 
 export interface NotificationChannelAdapter {
@@ -105,13 +112,69 @@ export class WhatsAppAdapter implements NotificationChannelAdapter {
 
 export class PushAdapter implements NotificationChannelAdapter {
   readonly channel = 'push' as const;
+  private readonly logger = new Logger('PushAdapter');
 
-  async send(): Promise<{ providerId: string }> {
-    throw new Error('Canal push no configurado (VAPID pendiente de despliegue)');
+  constructor(private readonly dbService?: DbService) {}
+
+  async send(message: OutgoingMessage): Promise<{ providerId: string }> {
+    const publicKey = process.env.VAPID_PUBLIC_KEY;
+    const privateKey = process.env.VAPID_PRIVATE_KEY;
+    const subject = process.env.VAPID_SUBJECT ?? 'mailto:soporte@bienestarpro.local';
+    if (!publicKey || !privateKey) {
+      throw new Error('Canal push no configurado (faltan VAPID_PUBLIC_KEY/VAPID_PRIVATE_KEY)');
+    }
+    if (!this.dbService || !message.centerId || !message.userId) {
+      throw new Error('Canal push sin centro o cuenta destinataria');
+    }
+    setVapidDetails(subject, publicKey, privateKey);
+    const subscriptions = await this.dbService.withTenant(message.centerId, (db) =>
+      db
+        .select()
+        .from(pushSubscriptions)
+        .where(
+          and(
+            eq(pushSubscriptions.centerId, message.centerId as string),
+            eq(pushSubscriptions.userId, message.userId as string),
+          ),
+        ),
+    );
+    if (subscriptions.length === 0) {
+      throw new Error('La cuenta no tiene suscripciones push');
+    }
+    let delivered = 0;
+    for (const subscription of subscriptions) {
+      try {
+        await sendNotification(
+          {
+            endpoint: subscription.endpoint,
+            keys: { p256dh: subscription.p256dh, auth: subscription.auth },
+          },
+          JSON.stringify({ title: message.subject, body: message.body }),
+          { TTL: 3600, urgency: 'normal' },
+        );
+        delivered += 1;
+      } catch (error) {
+        if (error instanceof WebPushError && (error.statusCode === 404 || error.statusCode === 410)) {
+          await this.dbService.withTenant(message.centerId, (db) =>
+            db
+              .delete(pushSubscriptions)
+              .where(eq(pushSubscriptions.id, subscription.id)),
+          );
+        } else {
+          this.logger.warn(
+            `Push falló para una suscripción (${error instanceof Error ? error.message : 'error'})`,
+          );
+        }
+      }
+    }
+    if (delivered === 0) {
+      throw new Error('Ninguna suscripción push aceptó el mensaje');
+    }
+    return { providerId: `push-${delivered}` };
   }
 }
 
-export function buildAdapters(): NotificationChannelAdapter[] {
+export function buildAdapters(dbService?: DbService): NotificationChannelAdapter[] {
   const smtpUrl = process.env.SMTP_URL;
   const email: NotificationChannelAdapter = smtpUrl
     ? new SmtpEmailAdapter(
@@ -119,5 +182,5 @@ export function buildAdapters(): NotificationChannelAdapter[] {
         process.env.SMTP_FROM ?? 'BienestarPro <no-reply@bienestarpro.local>',
       )
     : new ConsoleEmailAdapter();
-  return [new PushAdapter(), new WhatsAppAdapter(), email];
+  return [new PushAdapter(dbService), new WhatsAppAdapter(), email];
 }

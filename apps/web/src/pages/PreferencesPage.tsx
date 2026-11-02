@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { getMyPreferences, updateMyPreferences } from '../lib/api';
+import {
+  getMyPreferences,
+  getPushPublicKey,
+  savePushSubscription,
+  updateMyPreferences,
+} from '../lib/api';
 
 const CHANNELS = [
   { value: 'push', label: 'Notificación push' },
@@ -25,6 +30,7 @@ export default function PreferencesPage({ token, onBack }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
 
   useEffect(() => {
     getMyPreferences(token)
@@ -70,6 +76,45 @@ export default function PreferencesPage({ token, onBack }: Props) {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function enablePush(): Promise<void> {
+    setPushBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Este navegador no admite notificaciones push.');
+      }
+      const { publicKey } = await getPushPublicKey(token);
+      if (!publicKey) {
+        throw new Error('El servidor no tiene configuradas las claves VAPID.');
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        throw new Error('No diste permiso para mostrar notificaciones.');
+      }
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey),
+      });
+      const json = subscription.toJSON();
+      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+        throw new Error('El navegador devolvió una suscripción incompleta.');
+      }
+      await savePushSubscription(token, {
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        userAgent: navigator.userAgent,
+      });
+      setNotice('Notificaciones push activadas en este navegador.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo activar push.');
+    } finally {
+      setPushBusy(false);
     }
   }
 
@@ -145,7 +190,28 @@ export default function PreferencesPage({ token, onBack }: Props) {
             {saving ? 'Guardando…' : 'Guardar preferencias'}
           </button>
         </form>
+        <p className="muted">
+          El canal push necesita permiso del navegador y una suscripción de este dispositivo.
+        </p>
+        <button
+          className="btn btn--secondary"
+          type="button"
+          onClick={() => void enablePush()}
+          disabled={pushBusy}
+        >
+          {pushBusy ? 'Activando…' : 'Activar push en este navegador'}
+        </button>
       </section>
     </main>
   );
+}
+
+function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
+  const padding = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  const bytes = new Uint8Array(new ArrayBuffer(raw.length));
+  for (let index = 0; index < raw.length; index += 1) {
+    bytes[index] = raw.charCodeAt(index);
+  }
+  return bytes;
 }

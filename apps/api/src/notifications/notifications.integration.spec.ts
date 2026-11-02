@@ -324,7 +324,8 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
     const row = (
       after as unknown as { attempts: number; channel_effective: string }[]
     )[0];
-    expect(row.attempts).toBe(3);
+    // Sin suscripción push registrada, la cascada prueba WhatsApp y correo (2 intentos).
+    expect(row.attempts).toBe(2);
     expect(row.channel_effective).toBe('email');
   }, 20000);
 

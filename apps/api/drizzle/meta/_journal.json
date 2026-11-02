@@ -246,6 +246,13 @@
       "when": 1793651723169,
       "tag": "0034_equipment_kiosk",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1793657856352,
+      "tag": "0035_smart_callisto",
+      "breakpoints": true
     }
   ]
 }

@@ -858,6 +858,37 @@ export function updateMyPreferences(
   });
 }
 
+/** Clave pública VAPID; `null` si el despliegue no configuró push. */
+export function getPushPublicKey(token: string): Promise<{ publicKey: string | null }> {
+  return request('/me/push-subscriptions/public-key', {
+    headers: authHeaders(token),
+  });
+}
+
+/** Registra el navegador actual para Web Push. */
+export function savePushSubscription(
+  token: string,
+  payload: { endpoint: string; p256dh: string; auth: string; userAgent?: string },
+): Promise<{ ok: boolean }> {
+  return request('/me/push-subscriptions', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Elimina la suscripción push de este navegador. */
+export function removePushSubscription(
+  token: string,
+  endpoint: string,
+): Promise<{ ok: boolean }> {
+  return request('/me/push-subscriptions', {
+    method: 'DELETE',
+    headers: authHeaders(token),
+    body: JSON.stringify({ endpoint }),
+  });
+}
+
 export function listEventNotifications(
   token: string,
   eventId: string,

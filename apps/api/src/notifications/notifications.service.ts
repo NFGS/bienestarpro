@@ -18,6 +18,7 @@ import {
   notificationTemplates,
   notifications,
   outbox,
+  pushSubscriptions,
 } from '../db/schema';
 import {
   NOTIFICATION_CHANNELS,
@@ -93,6 +94,7 @@ interface ClaimedDelivery {
   attempts: number;
   retryCount: number;
   recipientName: string | null;
+  recipientUserId: string | null;
   recipientEmail: string | null;
   recipientPhone: string | null;
   payload: Record<string, unknown>;
@@ -347,7 +349,7 @@ export class NotificationsService {
       params.source ??
       (params.eventId ? { type: 'event' as const, id: params.eventId } : undefined);
     const rows = resolution.recipients
-      .filter((recipient) => recipient.email || recipient.phone)
+      .filter((recipient) => recipient.email || recipient.phone || recipient.userId)
       .map((recipient) => ({
         centerId: params.centerId,
         outboxId: box.id,
@@ -611,11 +613,25 @@ export class NotificationsService {
       : null;
     const preferred =
       configuredChannels && configuredChannels.length > 0 ? configuredChannels : null;
-    const order = preferred ?? [...NOTIFICATION_CHANNELS];
+    const [pushSubscription] = item.recipientUserId
+      ? await db
+          .select({ id: pushSubscriptions.id })
+          .from(pushSubscriptions)
+          .where(
+            and(
+              eq(pushSubscriptions.centerId, item.centerId),
+              eq(pushSubscriptions.userId, item.recipientUserId),
+            ),
+          )
+          .limit(1)
+      : [];
+    const pushReady = Boolean(pushSubscription);
+    const possible = (channel: string): boolean => this.canAttempt(channel, item, pushReady);
+    const order = (preferred ?? [...NOTIFICATION_CHANNELS]).filter(possible);
     if (
       preferred &&
-      !preferred.some((channel) => this.canAttempt(channel, item)) &&
-      NOTIFICATION_CHANNELS.some((channel) => this.canAttempt(channel, item))
+      !preferred.some(possible) &&
+      NOTIFICATION_CHANNELS.some(possible)
     ) {
       return this.finishWithoutSending(
         db,
@@ -717,6 +733,7 @@ export class NotificationsService {
       attempts: claimed.attempts,
       retryCount: claimed.retryCount,
       recipientName: claimed.recipientName,
+      recipientUserId: claimed.recipientUserId,
       recipientEmail: claimed.recipientEmail,
       recipientPhone: claimed.recipientPhone,
       payload,
@@ -729,8 +746,14 @@ export class NotificationsService {
   /** ¿Hay adaptador y destino para ese canal? (el correo usa el correo; los demás, el teléfono). */
   private canAttempt(
     channel: string,
-    item: { recipientEmail: string | null; recipientPhone: string | null },
+    item: {
+      recipientUserId: string | null;
+      recipientEmail: string | null;
+      recipientPhone: string | null;
+    },
+    pushReady: boolean,
   ): boolean {
+    if (channel === 'push' && !pushReady) return false;
     return this.adapters.has(channel) && destinationFor(channel, item) !== null;
   }
 
@@ -808,6 +831,8 @@ export class NotificationsService {
           subject: rendered.subject,
           body: rendered.body,
           idempotencyKey: claim.id,
+          centerId: claim.centerId,
+          userId: claim.recipientUserId ?? undefined,
         });
         return { ok: true, channel, templateVersion: rendered.version, attempts };
       } catch (error) {
@@ -917,9 +942,14 @@ export class NotificationsService {
 /** Destino de un canal: el correo para `email`; el teléfono para los demás. `null` si no hay. */
 function destinationFor(
   channel: string,
-  recipient: { recipientEmail: string | null; recipientPhone: string | null },
+  recipient: {
+    recipientUserId: string | null;
+    recipientEmail: string | null;
+    recipientPhone: string | null;
+  },
 ): string | null {
-  return (channel === 'email' ? recipient.recipientEmail : recipient.recipientPhone) || null;
+  if (channel === 'push') return recipient.recipientUserId;
+  return channel === 'email' ? recipient.recipientEmail : recipient.recipientPhone;
 }
 
 /** Horario silencioso en formato HH:MM (hora de Colombia, UTC-5). */
