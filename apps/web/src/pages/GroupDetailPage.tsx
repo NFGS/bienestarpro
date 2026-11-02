@@ -87,7 +87,7 @@ export default function GroupDetailPage({ token, role, groupId, onBack }: Props)
   }, [token, groupId]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleAddLearner(event: FormEvent<HTMLFormElement>): Promise<void> {

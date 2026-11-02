@@ -10,6 +10,7 @@ import { describeError } from '../../lib/errors';
 import {
   flushEquipmentQueue,
   newClientUuid,
+  nowIso,
   queueOperation,
   queuedOperations,
 } from '../../equipment/offline-queue';
@@ -43,7 +44,7 @@ export default function KioskPanel({ token }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void refresh();
+    queueMicrotask(() => void refresh());
     const update = (): void => setOnline(navigator.onLine);
     const flush = (): void => {
       void flushEquipmentQueue(token).then((result) => {
@@ -56,7 +57,7 @@ export default function KioskPanel({ token }: Props) {
     };
     window.addEventListener('online', update);
     window.addEventListener('online', flush);
-    if (navigator.onLine) flush();
+    if (navigator.onLine) queueMicrotask(flush);
     return () => {
       window.removeEventListener('online', update);
       window.removeEventListener('online', flush);
@@ -80,7 +81,7 @@ export default function KioskPanel({ token }: Props) {
         await queueOperation({
           id: payload.entryClientUuid,
           kind: 'entry',
-          createdAt: new Date().toISOString(),
+          createdAt: nowIso(),
           payload,
         });
         setNotice('Sin conexión: el ingreso quedó en la cola local.');
@@ -98,7 +99,7 @@ export default function KioskPanel({ token }: Props) {
         await queueOperation({
           id: payload.entryClientUuid,
           kind: 'entry',
-          createdAt: new Date().toISOString(),
+          createdAt: nowIso(),
           payload,
         });
         setNotice('Sin red: el ingreso quedó en la cola local.');
@@ -124,7 +125,7 @@ export default function KioskPanel({ token }: Props) {
         await queueOperation({
           id: payload.exitClientUuid,
           kind: 'exit',
-          createdAt: new Date().toISOString(),
+          createdAt: nowIso(),
           payload,
         });
         setNotice('Sin conexión: la salida quedó en la cola local.');

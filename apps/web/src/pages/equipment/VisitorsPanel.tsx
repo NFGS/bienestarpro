@@ -27,7 +27,7 @@ export default function VisitorsPanel({ token }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void refresh();
+    queueMicrotask(() => void refresh());
   }, [refresh]);
 
   async function purge(): Promise<void> {

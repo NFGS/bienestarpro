@@ -64,7 +64,7 @@ export default function EventDetailPage({
   }, [token, eventId, role]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function refreshAcuses(): Promise<void> {

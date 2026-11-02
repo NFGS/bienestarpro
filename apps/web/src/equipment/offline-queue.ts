@@ -151,3 +151,8 @@ export function newClientUuid(): string {
   const hex = [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('');
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
+
+/** Marca temporal para operaciones encoladas; se aísla para no llamar Date durante el render. */
+export function nowIso(): string {
+  return new Date().toISOString();
+}

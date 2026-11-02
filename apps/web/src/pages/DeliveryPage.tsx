@@ -37,7 +37,7 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
   }, [token, eventId]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleScan(event: FormEvent<HTMLFormElement>): Promise<void> {

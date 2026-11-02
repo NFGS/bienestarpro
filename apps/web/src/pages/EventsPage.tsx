@@ -42,7 +42,7 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
   }, [token, status]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {

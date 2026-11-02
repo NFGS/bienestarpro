@@ -68,7 +68,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {

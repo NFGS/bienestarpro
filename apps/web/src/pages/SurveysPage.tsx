@@ -121,7 +121,7 @@ export default function SurveysPage({ token, onBack }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   function updateQuestion(key: number, patch: Partial<QuestionDraft>): void {

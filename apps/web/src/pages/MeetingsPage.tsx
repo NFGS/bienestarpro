@@ -70,7 +70,7 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   function toggleInvitee(key: string): void {

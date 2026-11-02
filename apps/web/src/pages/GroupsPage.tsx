@@ -55,7 +55,7 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
   }, [token, journey]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleCreateProgram(

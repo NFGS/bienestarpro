@@ -43,7 +43,7 @@ export default function InvitedMeetingsPage({ token, onBack, onOpen }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleRsvp(

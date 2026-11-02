@@ -207,7 +207,7 @@ export default function SurveyAnswerPage({ token, onBack }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   return (

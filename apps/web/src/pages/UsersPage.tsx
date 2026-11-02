@@ -47,7 +47,7 @@ export default function UsersPage({ token, onBack }: Props) {
   }, [token]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {

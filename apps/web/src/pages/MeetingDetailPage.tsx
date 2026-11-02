@@ -90,7 +90,7 @@ export default function MeetingDetailPage({
   }, [token, meetingId]);
 
   useEffect(() => {
-    void load();
+    queueMicrotask(() => void load());
   }, [load]);
 
   async function handleRsvp(status: 'confirmado' | 'rechazado'): Promise<void> {
