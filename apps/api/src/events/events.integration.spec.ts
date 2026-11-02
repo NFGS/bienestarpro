@@ -356,6 +356,20 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
     expect(qrDelivery.statusCode).toBe(201);
     expect(qrDelivery.json().idempotent).toBe(false);
 
+    // SEG-08: una confirmación pública posterior no puede devolver `entregado` a `confirmado`.
+    const afterDelivery = await app.inject({
+      method: 'POST',
+      url: '/api/public/confirmations',
+      payload: { token: tokensByLearner[learnerIds[0]], attending: true },
+    });
+    expect(afterDelivery.statusCode).toBe(200);
+    const statusAfter = await withContext(
+      (tx) =>
+        tx`select status from event_participants
+             where event_id = ${eventId} and learner_id = ${learnerIds[0]}`,
+    );
+    expect(statusAfter[0]!.status).toBe('entregado');
+
     const retry = await app.inject({
       method: 'POST',
       url: `/api/events/${eventId}/deliveries`,

@@ -4,16 +4,24 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { isUniqueViolation } from '../db/db-errors';
 import { DbService } from '../db/db.module';
-import { equipment as equipmentTable, equipmentLoans } from '../db/schema';
+import {
+  equipment as equipmentTable,
+  equipmentLoans,
+  equipmentVisits,
+  visitors,
+} from '../db/schema';
 import type {
   CreateEquipmentDto,
+  CreateKioskEntryDto,
+  CreateKioskExitDto,
   CreateLoanDto,
   UpdateEquipmentStatusDto,
+  UpsertVisitorDto,
 } from './dto/equipment.dto';
 
 /**
@@ -87,6 +95,10 @@ export class EquipmentService {
             code: dto.code.trim().toUpperCase(),
             name: dto.name.trim(),
             description: dto.description?.trim() ?? '',
+            serial: dto.serial?.trim() ?? null,
+            ownerName: dto.ownerName?.trim() ?? null,
+            ownerDocument: dto.ownerDocument?.trim() ?? null,
+            ownerType: dto.ownerType ?? 'aprendiz',
           })
           .returning();
         return row;
@@ -292,4 +304,284 @@ export class EquipmentService {
       }));
     });
   }
+
+  // ---------- Kiosco de portería (RF-49/50/55) ----------
+
+  private async equipmentFor(
+    db: Parameters<Parameters<DbService['withTenant']>[1]>[0],
+    centerId: string,
+    id?: string,
+    serial?: string,
+  ) {
+    if (!id && !serial) {
+      throw new BadRequestException('Indica el equipo por id o por serial');
+    }
+    const [item] = await db
+      .select()
+      .from(equipmentTable)
+      .where(
+        and(
+          eq(equipmentTable.centerId, centerId),
+          id ? eq(equipmentTable.id, id) : eq(equipmentTable.serial, serial!),
+        ),
+      )
+      .limit(1);
+    if (!item) throw new NotFoundException('Equipo no encontrado');
+    return item;
+  }
+
+  async kioskEntry(dto: CreateKioskEntryDto, actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    try {
+      const result = await this.dbService.withTenant(centerId, async (db) => {
+        const [previous] = await db
+          .select()
+          .from(equipmentVisits)
+          .where(eq(equipmentVisits.entryClientUuid, dto.entryClientUuid))
+          .limit(1);
+        if (previous) return { visit: previous, idempotent: true };
+        const item = await this.equipmentFor(db, centerId, dto.equipmentId, dto.serial);
+        const [open] = await db
+          .select()
+          .from(equipmentVisits)
+          .where(
+            and(
+              eq(equipmentVisits.equipmentId, item.id),
+              isNull(equipmentVisits.exitedAt),
+            ),
+          )
+          .limit(1);
+        if (open) {
+          throw new ConflictException({
+            message: 'El equipo ya figura dentro del centro.',
+            code: 'equipment_already_inside',
+          });
+        }
+        const [visit] = await db
+          .insert(equipmentVisits)
+          .values({
+            centerId,
+            equipmentId: item.id,
+            ownerName: dto.ownerName.trim(),
+            ownerDocument: dto.ownerDocument.trim(),
+            ownerType: dto.ownerType,
+            enteredAt: dto.enteredAt ? new Date(dto.enteredAt) : new Date(),
+            entryClientUuid: dto.entryClientUuid,
+            registeredByEntry: actor.id,
+          })
+          .returning();
+        await db
+          .update(equipmentTable)
+          .set({ status: 'prestado', updatedAt: new Date() })
+          .where(eq(equipmentTable.id, item.id));
+        return { visit, idempotent: false };
+      });
+      if (!result.idempotent) {
+        await this.audit.record({
+          action: 'equipment.kiosk_entry',
+          entity: 'equipment',
+          entityId: result.visit?.equipmentId ?? null,
+          actorId: actor.id,
+          actorEmail: actor.email,
+          centerId,
+          detail: { visitId: result.visit?.id },
+        });
+      }
+      return result;
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException({
+          message: 'El equipo ya figura dentro del centro.',
+          code: 'equipment_already_inside',
+        });
+      }
+      throw error;
+    }
+  }
+
+  async kioskExit(dto: CreateKioskExitDto, actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const result = await this.dbService.withTenant(centerId, async (db) => {
+      const [previous] = await db
+        .select()
+        .from(equipmentVisits)
+        .where(eq(equipmentVisits.exitClientUuid, dto.exitClientUuid))
+        .limit(1);
+      if (previous) return { visit: previous, idempotent: true };
+      const item = await this.equipmentFor(db, centerId, dto.equipmentId, dto.serial);
+      const [open] = await db
+        .select()
+        .from(equipmentVisits)
+        .where(
+          and(
+            eq(equipmentVisits.equipmentId, item.id),
+            isNull(equipmentVisits.exitedAt),
+          ),
+        )
+        .limit(1);
+      if (!open) {
+        throw new NotFoundException('No hay un ingreso abierto para ese equipo');
+      }
+      const mismatch =
+        dto.ownerDocument !== undefined &&
+        dto.ownerDocument.trim() !== open.ownerDocument;
+      if (mismatch && !dto.reason?.trim()) {
+        throw new ConflictException({
+          message: 'La salida la registra otra persona: indica el motivo.',
+          code: 'owner_mismatch',
+        });
+      }
+      const [visit] = await db
+        .update(equipmentVisits)
+        .set({
+          exitedAt: dto.exitedAt ? new Date(dto.exitedAt) : new Date(),
+          exitClientUuid: dto.exitClientUuid,
+          exitReason: dto.reason?.trim() ?? null,
+          anomaly: mismatch,
+          anomalyReason: mismatch ? dto.reason?.trim() ?? null : null,
+          registeredByExit: actor.id,
+        })
+        .where(eq(equipmentVisits.id, open.id))
+        .returning();
+      await db
+        .update(equipmentTable)
+        .set({ status: 'disponible', updatedAt: new Date() })
+        .where(eq(equipmentTable.id, item.id));
+      return { visit, idempotent: false };
+    });
+    if (!result.idempotent) {
+      await this.audit.record({
+        action: 'equipment.kiosk_exit',
+        entity: 'equipment',
+        entityId: result.visit?.equipmentId ?? null,
+        actorId: actor.id,
+        actorEmail: actor.email,
+        centerId,
+        detail: { visitId: result.visit?.id, anomaly: result.visit?.anomaly ?? false },
+      });
+    }
+    return result;
+  }
+
+  async inside(actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    return this.dbService.withTenant(centerId, async (db) =>
+      db
+        .select({
+          visit: equipmentVisits,
+          equipmentCode: equipmentTable.code,
+          equipmentName: equipmentTable.name,
+          serial: equipmentTable.serial,
+        })
+        .from(equipmentVisits)
+        .innerJoin(equipmentTable, eq(equipmentTable.id, equipmentVisits.equipmentId))
+        .where(
+          and(
+            eq(equipmentVisits.centerId, centerId),
+            isNull(equipmentVisits.exitedAt),
+          ),
+        )
+        .orderBy(equipmentVisits.enteredAt),
+    );
+  }
+
+  async history(
+    actor: AuthenticatedUser,
+    filters: { from?: string; to?: string; owner?: string; serial?: string; status?: string } = {},
+  ) {
+    const centerId = this.tenant(actor);
+    return this.dbService.withTenant(centerId, async (db) => {
+      const conditions = [eq(equipmentVisits.centerId, centerId)];
+      if (filters.from) conditions.push(gte(equipmentVisits.enteredAt, new Date(filters.from)));
+      if (filters.to) conditions.push(lte(equipmentVisits.enteredAt, new Date(filters.to)));
+      if (filters.owner) conditions.push(eq(equipmentVisits.ownerDocument, filters.owner));
+      if (filters.serial) conditions.push(eq(equipmentTable.serial, filters.serial));
+      if (filters.status === 'abierto') conditions.push(isNull(equipmentVisits.exitedAt));
+      if (filters.status === 'cerrado') conditions.push(sql`${equipmentVisits.exitedAt} is not null`);
+      if (filters.status === 'anomalia') conditions.push(eq(equipmentVisits.anomaly, true));
+      return db
+        .select({
+          visit: equipmentVisits,
+          equipmentCode: equipmentTable.code,
+          equipmentName: equipmentTable.name,
+          serial: equipmentTable.serial,
+        })
+        .from(equipmentVisits)
+        .innerJoin(equipmentTable, eq(equipmentTable.id, equipmentVisits.equipmentId))
+        .where(and(...conditions))
+        .orderBy(desc(equipmentVisits.enteredAt))
+        .limit(500);
+    });
+  }
+
+  async reportCsv(actor: AuthenticatedUser, from?: string, to?: string) {
+    const rows = await this.history(actor, { from, to });
+    const cell = (value: string | number | null): string => {
+      const text = String(value ?? '');
+      return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+    const lines = ['Fecha,Equipo,Serial,Propietario,Documento,Salida,Anomalia,Motivo'];
+    for (const row of rows) {
+      lines.push([
+        cell(row.visit.enteredAt.toISOString()),
+        cell(row.equipmentCode),
+        cell(row.serial),
+        cell(row.visit.ownerName),
+        cell(row.visit.ownerDocument),
+        cell(row.visit.exitedAt?.toISOString() ?? ''),
+        cell(row.visit.anomaly ? 'si' : 'no'),
+        cell(row.visit.anomalyReason),
+      ].join(','));
+    }
+    await this.audit.record({
+      action: 'equipment.report_exported',
+      entity: 'equipment',
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId: this.tenant(actor),
+      detail: { from: from ?? null, to: to ?? null, rows: rows.length },
+    });
+    return { filename: 'porteria.csv', csv: `\uFEFF${lines.join('\n')}` };
+  }
+
+  async upsertVisitor(dto: UpsertVisitorDto, actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const [row] = await this.dbService.withTenant(centerId, async (db) =>
+      db
+        .insert(visitors)
+        .values({
+          centerId,
+          document: dto.document.trim(),
+          name: dto.name.trim(),
+          phone: dto.phone?.trim() ?? null,
+          consentAt: new Date(dto.consentAt),
+        })
+        .onConflictDoUpdate({
+          target: [visitors.centerId, visitors.document],
+          set: {
+            name: dto.name.trim(),
+            phone: dto.phone?.trim() ?? null,
+            consentAt: new Date(dto.consentAt),
+          },
+        })
+        .returning(),
+    );
+    await this.audit.record({
+      action: 'equipment.visitor_registered',
+      entity: 'visitor',
+      entityId: row?.id ?? null,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+    });
+    return row;
+  }
+
+  async listVisitors(actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    return this.dbService.withTenant(centerId, async (db) =>
+      db.select().from(visitors).orderBy(desc(visitors.createdAt)),
+    );
+  }
+
 }

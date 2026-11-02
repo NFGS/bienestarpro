@@ -102,3 +102,90 @@ describe('M3 Equipos portátiles: inventario, préstamo y aislamiento', () => {
     expect(res.json()).toMatchObject({ code: 'MODULE_DISABLED', module: 'equipment' });
   });
 });
+
+
+describe('M3 kiosco, visitantes y reportes', () => {
+  it('registra ingreso por serial, evita duplicados, cierra con anomalía y exporta', async () => {
+    const ctx = await createTwoCenters({ tag: 'm3-kiosk', enableModules: ['equipment'] });
+    const { A } = ctx;
+    try {
+      const created = await ctx.call(A.users.coordinacion, 'POST', '/api/equipment', {
+        code: 'PC-K1',
+        name: 'Portátil kiosco',
+        serial: 'SN-K1',
+        ownerName: 'Ana Pérez',
+        ownerDocument: '1001',
+        ownerType: 'aprendiz',
+      });
+      expect(created.statusCode, created.body).toBe(201);
+
+      const entry = await ctx.call(A.users.porteria, 'POST', '/api/equipment/kiosk/entry', {
+        serial: 'SN-K1',
+        ownerName: 'Ana Pérez',
+        ownerDocument: '1001',
+        ownerType: 'aprendiz',
+        entryClientUuid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      });
+      expect(entry.statusCode, entry.body).toBe(201);
+      expect((entry.json() as { idempotent: boolean }).idempotent).toBe(false);
+
+      const retry = await ctx.call(A.users.porteria, 'POST', '/api/equipment/kiosk/entry', {
+        serial: 'SN-K1',
+        ownerName: 'Ana Pérez',
+        ownerDocument: '1001',
+        ownerType: 'aprendiz',
+        entryClientUuid: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      });
+      expect(retry.statusCode, retry.body).toBe(201);
+      expect((retry.json() as { idempotent: boolean }).idempotent).toBe(true);
+
+      const duplicate = await ctx.call(A.users.porteria, 'POST', '/api/equipment/kiosk/entry', {
+        serial: 'SN-K1',
+        ownerName: 'Ana Pérez',
+        ownerDocument: '1001',
+        ownerType: 'aprendiz',
+        entryClientUuid: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      });
+      expect(duplicate.statusCode).toBe(409);
+      expect(duplicate.json().code).toBe('equipment_already_inside');
+
+      const inside = await ctx.call(A.users.porteria, 'GET', '/api/equipment/kiosk/inside');
+      expect(inside.json()).toHaveLength(1);
+
+      const wrong = await ctx.call(A.users.porteria, 'POST', '/api/equipment/kiosk/exit', {
+        serial: 'SN-K1',
+        ownerDocument: '9999',
+        exitClientUuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      });
+      expect(wrong.statusCode).toBe(409);
+      expect(wrong.json().code).toBe('owner_mismatch');
+
+      const exit = await ctx.call(A.users.porteria, 'POST', '/api/equipment/kiosk/exit', {
+        serial: 'SN-K1',
+        ownerDocument: '9999',
+        reason: 'Retira la coordinación con autorización.',
+        exitClientUuid: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      });
+      expect(exit.statusCode, exit.body).toBe(201);
+      expect(exit.json()).toMatchObject({ idempotent: false, visit: { anomaly: true } });
+
+      const history = await ctx.call(A.users.porteria, 'GET', '/api/equipment/history?status=anomalia');
+      expect(history.json()).toHaveLength(1);
+      const report = await ctx.call(A.users.porteria, 'GET', '/api/equipment/report');
+      expect(report.statusCode, report.body).toBe(200);
+      expect(report.headers['content-type']).toContain('text/csv');
+      expect(report.body).toContain('SN-K1');
+
+      const visitor = await ctx.call(A.users.porteria, 'POST', '/api/equipment/visitors', {
+        document: 'V-100',
+        name: 'Visitante Uno',
+        consentAt: '2026-11-02T00:00:00.000Z',
+      });
+      expect(visitor.statusCode, visitor.body).toBe(201);
+      const visitors = await ctx.call(A.users.porteria, 'GET', '/api/equipment/visitors');
+      expect(visitors.json()).toHaveLength(1);
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+});

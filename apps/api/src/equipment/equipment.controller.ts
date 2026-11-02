@@ -10,6 +10,7 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth.service';
@@ -23,8 +24,11 @@ import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
 import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreateEquipmentDto,
+  CreateKioskEntryDto,
+  CreateKioskExitDto,
   CreateLoanDto,
   UpdateEquipmentStatusDto,
+  UpsertVisitorDto,
 } from './dto/equipment.dto';
 import { EquipmentService } from './equipment.service';
 
@@ -37,6 +41,10 @@ const READ_ROLES: AppRole[] = [
 ];
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion', 'porteria'];
 
+interface HeaderReply {
+  header(name: string, value: string): unknown;
+}
+
 /** M3 — Control de equipos portátiles (portería). */
 @Controller('equipment')
 @ModuleGate('equipment')
@@ -48,6 +56,82 @@ export class EquipmentController {
   @Roles(...READ_ROLES)
   list(@Req() request: AuthenticatedRequest) {
     return this.equipment.list(request.user as AuthenticatedUser);
+  }
+
+  @Get('kiosk/inside')
+  @Roles(...READ_ROLES)
+  inside(@Req() request: AuthenticatedRequest) {
+    return this.equipment.inside(request.user as AuthenticatedUser);
+  }
+
+  @Get('history')
+  @Roles(...READ_ROLES)
+  history(
+    @Req() request: AuthenticatedRequest,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('owner') owner?: string,
+    @Query('serial') serial?: string,
+    @Query('status') status?: string,
+  ) {
+    return this.equipment.history(request.user as AuthenticatedUser, {
+      from,
+      to,
+      owner,
+      serial,
+      status,
+    });
+  }
+
+  @Get('report')
+  @Roles(...READ_ROLES)
+  async report(
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) reply: HeaderReply,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    const { filename, csv } = await this.equipment.reportCsv(
+      request.user as AuthenticatedUser,
+      from,
+      to,
+    );
+    reply.header('Content-Type', 'text/csv; charset=utf-8');
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`);
+    return csv;
+  }
+
+  @Get('visitors')
+  @Roles(...READ_ROLES)
+  visitors(@Req() request: AuthenticatedRequest) {
+    return this.equipment.listVisitors(request.user as AuthenticatedUser);
+  }
+
+  @Post('kiosk/entry')
+  @Roles(...MANAGE_ROLES)
+  kioskEntry(
+    @Body() dto: CreateKioskEntryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.equipment.kioskEntry(dto, request.user as AuthenticatedUser);
+  }
+
+  @Post('kiosk/exit')
+  @Roles(...MANAGE_ROLES)
+  kioskExit(
+    @Body() dto: CreateKioskExitDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.equipment.kioskExit(dto, request.user as AuthenticatedUser);
+  }
+
+  @Post('visitors')
+  @Roles(...MANAGE_ROLES)
+  upsertVisitor(
+    @Body() dto: UpsertVisitorDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.equipment.upsertVisitor(dto, request.user as AuthenticatedUser);
   }
 
   @Get('loans')

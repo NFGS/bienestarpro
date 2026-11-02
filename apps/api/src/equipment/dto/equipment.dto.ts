@@ -2,6 +2,7 @@ import {
   IsIn,
   IsISO8601,
   IsOptional,
+  IsUUID,
   IsString,
   MaxLength,
   MinLength,
@@ -25,6 +26,25 @@ export class CreateEquipmentDto {
   @IsString()
   @MaxLength(500)
   description?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  serial?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  ownerName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  ownerDocument?: string;
+
+  @IsOptional()
+  @IsIn(BORROWER_TYPES)
+  ownerType?: (typeof BORROWER_TYPES)[number];
 }
 
 export class UpdateEquipmentStatusDto {
@@ -54,4 +74,83 @@ export class CreateLoanDto {
   @IsString()
   @MaxLength(1000)
   notes?: string;
+}
+
+export class CreateKioskEntryDto {
+  @IsOptional()
+  @IsUUID()
+  equipmentId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  serial?: string;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(160)
+  ownerName!: string;
+
+  @IsString()
+  @MinLength(4)
+  @MaxLength(20)
+  ownerDocument!: string;
+
+  @IsIn(BORROWER_TYPES)
+  ownerType!: (typeof BORROWER_TYPES)[number];
+
+  @IsUUID()
+  entryClientUuid!: string;
+
+  @IsOptional()
+  @IsISO8601()
+  enteredAt?: string;
+}
+
+export class CreateKioskExitDto {
+  @IsOptional()
+  @IsUUID()
+  equipmentId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  serial?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  ownerDocument?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+
+  @IsUUID()
+  exitClientUuid!: string;
+
+  @IsOptional()
+  @IsISO8601()
+  exitedAt?: string;
+}
+
+export class UpsertVisitorDto {
+  @IsString()
+  @MinLength(4)
+  @MaxLength(20)
+  document!: string;
+
+  @IsString()
+  @MinLength(3)
+  @MaxLength(160)
+  name!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  phone?: string;
+
+  @IsISO8601()
+  consentAt!: string;
 }

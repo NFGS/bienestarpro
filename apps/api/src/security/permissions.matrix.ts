@@ -225,6 +225,13 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('PATCH', '/api/equipment/:id/status', EQUIPMENT_MANAGE, 'Mantenimiento o baja; nunca con préstamo activo.', 'equipment'),
   allow('POST', '/api/equipment/:id/loans', EQUIPMENT_MANAGE, 'Registra la salida; una sola activa por equipo.', 'equipment'),
   allow('POST', '/api/equipment/loans/:loanId/return', EQUIPMENT_MANAGE, 'Registra la devolución y libera el equipo.', 'equipment'),
+  allow('GET', '/api/equipment/kiosk/inside', EQUIPMENT_READ, 'Equipos que están dentro del centro.', 'equipment'),
+  allow('GET', '/api/equipment/history', EQUIPMENT_READ, 'Historial de ingresos y salidas.', 'equipment'),
+  allow('GET', '/api/equipment/report', EQUIPMENT_READ, 'CSV del historial de portería.', 'equipment'),
+  allow('GET', '/api/equipment/visitors', EQUIPMENT_READ, 'Visitantes registrados en el centro.', 'equipment'),
+  allow('POST', '/api/equipment/kiosk/entry', EQUIPMENT_MANAGE, 'Registra el ingreso de un equipo.', 'equipment'),
+  allow('POST', '/api/equipment/kiosk/exit', EQUIPMENT_MANAGE, 'Registra la salida y marca anomalías.', 'equipment'),
+  allow('POST', '/api/equipment/visitors', EQUIPMENT_MANAGE, 'Registra o actualiza un visitante con consentimiento.', 'equipment'),
 
   // ---- M11 IA Local ----
   allow('GET', '/api/ai/documents', MANAGE, 'Base documental del centro; nunca regional en este corte.', 'local_ai'),

@@ -457,7 +457,9 @@ export const deliveries = pgTable('deliveries', {
   deliveredAt: timestamp('delivered_at', { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}, (table) => [
+  uniqueIndex('deliveries_participant_unique').on(table.participantId),
+]);
 
 /**
  * M6 — Noticias y campañas (rebanada 6). Publicación segmentada con
@@ -1031,6 +1033,12 @@ export const equipment = pgTable(
     code: text('code').notNull(),
     name: text('name').notNull(),
     description: text('description').notNull().default(''),
+    /** Serial del fabricante; único por centro cuando existe. */
+    serial: text('serial'),
+    ownerName: text('owner_name'),
+    ownerDocument: text('owner_document'),
+    /** aprendiz | instructor | funcionario | visitante */
+    ownerType: text('owner_type').notNull().default('aprendiz'),
     /** disponible | prestado | mantenimiento | baja */
     status: text('status').notNull().default('disponible'),
     createdAt: timestamp('created_at', { withTimezone: true })
@@ -1040,7 +1048,12 @@ export const equipment = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [unique('equipment_center_code_unique').on(table.centerId, table.code)],
+  (table) => [
+    unique('equipment_center_code_unique').on(table.centerId, table.code),
+    uniqueIndex('equipment_center_serial_unique')
+      .on(table.centerId, table.serial)
+      .where(sql`${table.serial} is not null`),
+  ],
 );
 
 export const equipmentLoans = pgTable(
@@ -1078,5 +1091,65 @@ export const equipmentLoans = pgTable(
     uniqueIndex('equipment_loans_active_unique')
       .on(table.equipmentId)
       .where(sql`${table.returnedAt} is null`),
+  ],
+);
+
+
+/** Visitantes de portería (M3, RF-52). Sin cuenta; consentimiento explícito y retención pendiente. */
+export const visitors = pgTable(
+  'visitors',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    document: text('document').notNull(),
+    name: text('name').notNull(),
+    phone: text('phone'),
+    consentAt: timestamp('consent_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [unique('visitors_center_document_unique').on(table.centerId, table.document)],
+);
+
+/**
+ * Estancia de un equipo en portería (M3, RF-49/50/55). Una sola estancia abierta por equipo;
+ * los UUID de cliente permiten sincronizar sin duplicados desde el kiosco offline.
+ */
+export const equipmentVisits = pgTable(
+  'equipment_visits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    equipmentId: uuid('equipment_id')
+      .notNull()
+      .references(() => equipment.id),
+    ownerName: text('owner_name').notNull(),
+    ownerDocument: text('owner_document').notNull(),
+    ownerType: text('owner_type').notNull().default('aprendiz'),
+    enteredAt: timestamp('entered_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    exitedAt: timestamp('exited_at', { withTimezone: true }),
+    entryClientUuid: uuid('entry_client_uuid').notNull().unique(),
+    exitClientUuid: uuid('exit_client_uuid').unique(),
+    exitReason: text('exit_reason'),
+    anomaly: boolean('anomaly').notNull().default(false),
+    anomalyReason: text('anomaly_reason'),
+    registeredByEntry: uuid('registered_by_entry').references(() => users.id),
+    registeredByExit: uuid('registered_by_exit').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('equipment_visits_center_idx').on(table.centerId, table.enteredAt),
+    uniqueIndex('equipment_visits_open_unique')
+      .on(table.equipmentId)
+      .where(sql`${table.exitedAt} is null`),
   ],
 );

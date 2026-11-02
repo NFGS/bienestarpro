@@ -1748,7 +1748,15 @@ export function listEquipment(token: string): Promise<EquipmentRow[]> {
 
 export function createEquipment(
   token: string,
-  payload: { code: string; name: string; description?: string },
+  payload: {
+    code: string;
+    name: string;
+    description?: string;
+    serial?: string;
+    ownerName?: string;
+    ownerDocument?: string;
+    ownerType?: 'aprendiz' | 'instructor' | 'funcionario' | 'visitante';
+  },
 ): Promise<EquipmentRow> {
   return request<EquipmentRow>('/equipment', {
     method: 'POST',

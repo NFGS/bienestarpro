@@ -27,6 +27,9 @@ export default function EquipmentPage({ token, role, onBack }: Props) {
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [serial, setSerial] = useState('');
+  const [ownerName, setOwnerName] = useState('');
+  const [ownerDocument, setOwnerDocument] = useState('');
   const [selected, setSelected] = useState<EquipmentRow | null>(null);
   const [borrowerName, setBorrowerName] = useState('');
   const [borrowerDocument, setBorrowerDocument] = useState('');
@@ -59,11 +62,22 @@ export default function EquipmentPage({ token, role, onBack }: Props) {
     setError(null);
     setBusy(true);
     try {
-      await createEquipment(token, { code, name, ...(description ? { description } : {}) });
+      await createEquipment(token, {
+        code,
+        name,
+        ...(description ? { description } : {}),
+        ...(serial ? { serial } : {}),
+        ...(ownerName ? { ownerName } : {}),
+        ...(ownerDocument ? { ownerDocument } : {}),
+        ...(ownerName || ownerDocument ? { ownerType: 'aprendiz' as const } : {}),
+      });
       setNotice(`Equipo «${name}» agregado al inventario.`);
       setCode('');
       setName('');
       setDescription('');
+      setSerial('');
+      setOwnerName('');
+      setOwnerDocument('');
       await load();
     } catch (err) {
       setError(describeError(err, 'No se pudo crear el equipo.'));
@@ -151,6 +165,18 @@ export default function EquipmentPage({ token, role, onBack }: Props) {
             <div className="field">
               <label htmlFor="equipment-description">Descripción</label>
               <input id="equipment-description" value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="equipment-serial">Serial</label>
+              <input id="equipment-serial" value={serial} onChange={(e) => setSerial(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="equipment-owner">Propietario</label>
+              <input id="equipment-owner" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="equipment-owner-document">Documento del propietario</label>
+              <input id="equipment-owner-document" value={ownerDocument} onChange={(e) => setOwnerDocument(e.target.value)} />
             </div>
             <button className="btn btn--primary" type="submit" disabled={busy}>
               Agregar
