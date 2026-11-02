@@ -17,6 +17,7 @@ M5/M11 ya está implementado y verificado; cada fila tiene un responsable y una 
 | E10 | Envío programado de informes M5 | Autor | Servidor y correo | Implementado con `ReportsScheduler` y el hub; validar en despliegue | ✔ técnico |
 | E11 | Detector avanzado de datos personales (nombres, contexto) | Autor | Política E8 | Detector léxico de correos/teléfonos/documentos implementado; NER pendiente | ◐ técnico |
 | E13 | Aprobar retención de visitantes (180 días) y borrado por titular | Jurídica | E8 | Política `06-politica-retencion-visitantes.md` aprobada | En cola |
+| E14 | Regenerar ponencia/póster con 11 módulos y cifras ERS | Autor/Diseño | Revisión editorial | PPTX/PDF con 11 módulos y verificación de cifras | En cola |
 | E12 | WhatsApp/push operativos | Autor + Meta/VAPID | Trámites | Adaptadores con credenciales y acuses | En cola externa |
 
 ## Regla

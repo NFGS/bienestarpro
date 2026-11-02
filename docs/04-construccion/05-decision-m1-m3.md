@@ -19,7 +19,7 @@ activa desde «Centros»; la decisión queda auditada.
 | Módulo | Implementado | Evidencia | Límite |
 |---|---|---|---|
 | M1 | Sí, código existente | Eventos, cupos, confirmación, entregas, consolidado y pruebas de M1 | Depende de la operación de cafetería; sigue apagado hasta que el centro lo active |
-| M3 | Núcleo y kiosco: inventario, serial/propietario, cambio de propietario, préstamo, entrada/salida, visitantes, historial, reportes y cola offline | Migraciones 0032/0034, API NestJS, `EquipmentPage` con paneles de kiosco/visitantes/historial, **6/6** pruebas de integración + 2 de cola | Revisión jurídica de la retención de visitantes (180 días) sigue en la cola externa |
+| M3 | Núcleo y kiosco: inventario, serial/propietario, cambio de propietario, préstamo, entrada/salida, visitantes, historial, reportes y cola offline | Migraciones 0032/0034, API NestJS, `EquipmentPage` con paneles de kiosco/visitantes/historial, **6/6** integración, 2 de cola y **E2E Chromium** de IndexedDB/offline/autenticación | Revisión jurídica de la retención de visitantes (180 días) sigue en la cola externa |
 
 ## Consecuencias documentales
 
