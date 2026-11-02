@@ -25,7 +25,7 @@ El área de Bienestar al Aprendiz del Centro de Comercio y Turismo (CCYT; SENA, 
 | 5 | M6 Noticias y campañas | Publicación segmentada + analítica básica | F4 | Sí | Activo |
 | 6 | M7 Encuestas | Pulso y encuestas con resultados agregados (doble uso: institucional e investigación) | F4 | Sí | Activo |
 | 7 | M8 Reuniones y agenda | Programación, RSVP y recordatorios; sincronización de calendarios | F4 | Sí | Activo |
-| 8 | M5 Informes | Informes consolidados, comparación de periodos y exportación CSV/Excel/PDF; tablero de indicadores | F4 (cierre) | Sí | Implementado; activable por centro |
+| 8 | M5 Informes | Informes consolidados, comparación de periodos, exportación CSV/Excel/PDF, tablero y envío programado por el hub | F4 (cierre) | Sí | Implementado; activable por centro |
 | 9 | M11 IA Local | Consulta de la normativa y los manuales del área con citas; clasificación de mensajes por tema y tono; ejecución local e indexación documental | F4 | Sí | Implementado; activable por centro (rollout apagado en centros existentes) |
 | 10 | M1 Servicio de alimentación (refrigerios) | Eventos de refrigerio: convocatoria, cupos por reglas, confirmación, entrega con QR y consolidado para cafetería. Reutiliza el código existente | Posterior al MVP | No | Inactivo |
 | 11 | M3 Control de equipos portátiles (portería) | Registro de ingreso y salida en modo kiosco, visitantes y reportes. Requisitos por confirmar (RF-49 a RF-57, ERS v0.3); sin código | Posterior al MVP | No | Inactivo y no disponible hasta que exista |

@@ -14,8 +14,8 @@ M5/M11 ya está implementado y verificado; cada fila tiene un responsable y una 
 | E7 | Registro DNDA del software | Autor + SENA | E6 | Radicado DNDA | En cola |
 | E8 | Revisión jurídica Ley 1581 (menores, retención, transferencia) | Jurídica | Política de tratamiento | Concepto y política publicada | En cola |
 | E9 | Prueba de red aislada del despliegue (M11) | Autor/DevOps | Servidor del área | Consulta respondida con salida a Internet bloqueada | En cola técnica |
-| E10 | Envío programado de informes M5 | Autor | Servidor y correo | Job/entrega programada verificada | En cola técnica |
-| E11 | Detector avanzado de datos personales (nombres, contexto) | Autor | Política E8 | Prueba con corpus real anonimizado | En cola técnica |
+| E10 | Envío programado de informes M5 | Autor | Servidor y correo | Implementado con `ReportsScheduler` y el hub; validar en despliegue | ✔ técnico |
+| E11 | Detector avanzado de datos personales (nombres, contexto) | Autor | Política E8 | Detector léxico de correos/teléfonos/documentos implementado; NER pendiente | ◐ técnico |
 | E12 | WhatsApp/push operativos | Autor + Meta/VAPID | Trámites | Adaptadores con credenciales y acuses | En cola externa |
 
 ## Regla

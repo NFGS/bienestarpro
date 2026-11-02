@@ -125,7 +125,7 @@ Diferencias con la auditoría del 2026-10-30, que contaba 19 OK, 8 PARCIAL y 7 F
 
 | RF | Requisito | CU | HU · CA | Prueba (spec · «it») | Evidencia | Estado | Brechas y notas |
 |---|---|---|---|---|---|---|---|
-| RF-41 | Generar informe consolidado periódico | CU-35 | HU-38.1–3 | `reports/reports.integration.spec.ts` · «la coordinación ve el consolidado de su centro», «exporta el consolidado en CSV» y «compara el periodo con el anterior y exporta XLSX/PDF» | — | ✔ | Tablero, CSV/XLSX/PDF y comparación de periodos implementados; el envío programado queda como automatización operativa. |
+| RF-41 | Generar informe consolidado periódico | CU-35 | HU-38.1–3 | `reports/reports.integration.spec.ts` · «la coordinación ve el consolidado de su centro», «exporta el consolidado en CSV» y «compara el periodo con el anterior y exporta XLSX/PDF» y «envía el informe programado por el hub» | — | ✔ | Tablero, CSV/XLSX/PDF, comparación y envío programado implementados. |
 | RF-42 | Consultar tablero de indicadores | CU-36 | HU-39.1–3 | `reports/reports.integration.spec.ts` · «el tablero está aislado por centro y no acepta un centerId del cliente»; `pages/ReportsPage.test.tsx` (web) | — | ✔ | Tablero por centro, tarjetas y exportación; roles de gestión. |
 
 ### 2.10 M11 IA Local
