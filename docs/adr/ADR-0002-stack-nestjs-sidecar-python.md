@@ -3,11 +3,11 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-10-09
 - **Decisores:** Nelson Fabián Gallego Sánchez (semillerista / desarrollador principal), dirección técnica del proyecto
-- **Relacionados:** SPEC §4; ADR-0003; ADR-0004; ADR-0009 (RAG del producto, Fase 5)
+- **Relacionados:** SPEC §4; ADR-0003; ADR-0004; ADR-0009 (IA local y RAG del módulo M11, en redacción); ADR-0019 (alcance regional y módulos activables); ADR-0020 (topología de despliegue)
 
 ## Contexto y problema
 
-BienestarPro necesita una API modular por dominios (9 módulos del piloto), mantenible por un equipo semillero pequeño, con PWA en TypeScript que comparta contratos con el backend. A la vez, los frentes de datos e IA (ETL de importaciones, generación de informes, RAG de la Fase 5) viven mucho mejor en el ecosistema Python. El equipo tiene experiencia en NestJS y Python; el hardware y el presupuesto son limitados y cada runtime adicional cuesta operación.
+BienestarPro necesita una API modular por dominios (once módulos en el producto, nueve de ellos en el MVP; ADR-0019), mantenible por un equipo semillero pequeño, con PWA en TypeScript que comparta contratos con el backend. A la vez, los frentes de datos e IA (ETL de importaciones, generación de informes, RAG de la IA Local, módulo M11) viven mucho mejor en el ecosistema Python. El equipo tiene experiencia en NestJS y Python; el hardware y el presupuesto son limitados y cada runtime adicional cuesta operación.
 
 ## Alternativas consideradas
 
@@ -44,3 +44,7 @@ Usaremos **NestJS con adaptador Fastify** como core (monolito modular por domini
 
 - `SPEC.md` §4 (arquitectura de alto nivel)
 - `docs/01-requisitos/01-ers-borrador-v0.1.md` (RNF-11 observabilidad)
+
+## Nota posterior (2026-10-30)
+
+Se actualizaron la línea de contexto y la lista de relacionados, que decían «9 módulos del piloto» y «RAG de la Fase 5». El producto tiene once módulos y el MVP nueve, entre ellos M11 (IA Local), cuyo RAG corre en el sidecar Python ([ADR-0019](./ADR-0019-alcance-regional-y-modulos-activables.md); M11 entró al MVP con ADR-0018). La decisión del stack no cambia.

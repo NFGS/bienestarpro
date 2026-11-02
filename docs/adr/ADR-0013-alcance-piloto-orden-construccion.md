@@ -50,3 +50,12 @@ El cliente interno (área de Bienestar al Aprendiz) decidió que el piloto inclu
 ## Nota posterior (2026-10-27)
 
 El alcance del piloto se ajustó después de esta decisión: el módulo de servicio de alimentación y el de control de equipos quedan **fuera del alcance del proyecto** y la aplicación de IA Local **entra** (ADR-0018). El software de los módulos retirados se conserva en el repositorio. Los identificadores de los requisitos no se renumeran.
+
+## Nota posterior (2026-10-30)
+
+[ADR-0019](./ADR-0019-alcance-regional-y-modulos-activables.md) **reemplaza parcialmente a [ADR-0018](./ADR-0018-alcance-cierre-modulos-y-conservacion-codigo.md)** y ajusta de nuevo lo anterior:
+
+- El producto sirve a toda la Regional Quindío y tiene **once módulos**. El **MVP son nueve**: M4, M9, M2, M10, M6, M7, M8, M5 y M11. Son los que valida el piloto, que sigue siendo del CCYT con 1–2 fichas.
+- M1 (servicio de alimentación) y M3 (control de equipos) vuelven al producto como **módulos opcionales posteriores al MVP**, que cada centro activa o no. Siguen fuera de la evaluación.
+- Las menciones de este ADR a «9 módulos» (D1) y al orden de construcción (D3, con M1 en tercer lugar y M11 en la Fase 5) describen el alcance de 2026-10-09. El orden vigente es: cimientos de seguridad y registro de módulos, luego M11 y M5, y M1 y M3 después del MVP (ADR-0019).
+- D2, D4 y D5 siguen vigentes: rebanadas verticales, todo cambio de alcance se documenta antes de implementarse y vinculación de semilleristas adicionales como mitigación de capacidad.

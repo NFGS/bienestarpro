@@ -124,7 +124,7 @@ _(Tecnología obligatoria, formularios, políticas, límites de tiempo, quién d
 
 ## Nota de alcance (2026-10-27)
 
-Se retiraron de la lista las sesiones de los roles de servicio de alimentación y de control de equipos: esos procesos quedaron fuera del alcance del proyecto (ADR-0018). Sus códigos originales se conservan en el historial del repositorio.
+Se retiraron de la lista las sesiones de los roles de servicio de alimentación y de control de equipos: esos procesos quedaron fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Sus códigos originales se conservan en el historial del repositorio.
 
 ## Registro de cambios
 

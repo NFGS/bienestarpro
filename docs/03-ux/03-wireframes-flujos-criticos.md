@@ -3,7 +3,7 @@
 **Estado:** Borrador v0.1 — Fase 3 (UX).
 **Fecha:** 2026-10-12.
 **Artefacto:** `docs/03-ux/prototipo/index.html` (prototipo estático autocontenido: CSS embebido con los tokens del design system, iconos SVG en línea, sin CDN ni fuentes externas, navegable con enlaces).
-**Fuentes:** `02-design-system.md` v0.2 (fuente de verdad de tokens, componentes y reglas) · `02-casos-de-uso.md` v0.2 (los CU de los flujos A, B y C aquí documentados quedaron congelados) · `00-revision-muestras-diseno.md` v0.1 (patrones aprobados: tarjetas, chips de estado, navegación simple) · `01-ers-borrador-v0.1.md` v0.2 (RF y HU de los flujos vigentes).
+**Fuentes:** `02-design-system.md` v0.2 (fuente de verdad de tokens, componentes y reglas) · `02-casos-de-uso.md` v0.2 (los CU de los flujos A, B y C aquí documentados quedaron congelados) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) · `00-revision-muestras-diseno.md` v0.1 (patrones aprobados: tarjetas, chips de estado, navegación simple) · `01-ers-borrador-v0.1.md` v0.2 (RF y HU de los flujos vigentes).
 
 ---
 
@@ -15,7 +15,7 @@ servir de estímulo para la validación con usuarios (sección 9).
 
 > **Alcance vigente.** Estos tres flujos (A: confirmar asistencia a un evento; B: registrar la
 > entrega; C: consolidar la preparación del día) pertenecen a los módulos de servicio de alimentación
-> del área y de control de equipos, que **quedaron fuera del alcance del proyecto** (ADR-0018). Se
+> del área y de control de equipos, que **quedaron fuera del alcance del proyecto** (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Se
 > documentan aquí porque el prototipo, sus capturas y las mediciones de accesibilidad y de
 > usabilidad **sí existen** y son evidencia del trabajo de diseño de la Fase 3. Los flujos que
 > corresponden al alcance vigente están en §12.
@@ -354,7 +354,7 @@ formato de observación y hoja resumen (`04-instrumento-validacion.md` v0.2); cu
 
 ### Guion de la Fase 3 (flujos fuera del alcance) — evidencia histórica
 
-Se conserva tal como se ejecutó, con los flujos que hoy están fuera del alcance (ADR-0018). Sus
+Se conserva tal como se ejecutó, con los flujos que hoy están fuera del alcance (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Sus
 resultados son evidencia de usabilidad de la Fase 3 y no se repiten.
 
 | # | Tarea (consigna al participante) | Camino esperado | Se mide |

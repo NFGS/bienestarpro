@@ -111,14 +111,14 @@ Entender la operación real de comunicación y de gestión de la información de
 
 ## 9. Instrumentos fuera del alcance (congelados)
 
-Los instrumentos siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27) y se conservan con su identificador original como registro histórico. No se reimplementan ni se renumeran; el software asociado permanece en el repositorio.
+Los instrumentos siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) y se conservan con su identificador original como registro histórico. No se reimplementan ni se renumeran; el software asociado permanece en el repositorio.
 
 | Artefacto retirado | Contenido original | Motivo del retiro |
 |---|---|---|
-| `04-as-is-refrigerios.md` | AS-IS del módulo de servicio de alimentación del área (M1) | Módulo fuera del alcance del proyecto (ADR-0018) |
-| Módulo de control de equipos (M3) | Diagnóstico y registro de equipos en portería | Módulo fuera del alcance del proyecto (ADR-0018) |
+| `04-as-is-refrigerios.md` | AS-IS del módulo de servicio de alimentación del área (M1) | Módulo fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
+| Módulo de control de equipos (M3) | Diagnóstico y registro de equipos en portería | Módulo fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
 
-**Nota sobre las métricas de línea base.** La línea base vigente es de **13 indicadores** (C1–C4 de comunicación, P1–P3 de población, S1–S2 de satisfacción). Las 7 métricas del servicio de alimentación (R1–R7) y las 3 de control de equipos (T1–T3) se retiran porque corresponden a procesos fuera del alcance del proyecto: no hay un módulo construido para ellos, de modo que no existe comparación pre/post posible en el piloto.
+**Nota sobre las métricas de línea base.** La línea base vigente es de **13 indicadores** (C1–C4 de comunicación, P1–P3 de población, S1–S2 de satisfacción). Las 7 métricas del servicio de alimentación (R1–R7) y las 3 de control de equipos (T1–T3) se retiran porque corresponden a procesos fuera del alcance del proyecto (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019): no hay un módulo construido para ellos, de modo que no existe comparación pre/post posible en el piloto.
 
 ## Registro de cambios
 

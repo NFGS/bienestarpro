@@ -1,10 +1,12 @@
 # Protocolo de Investigación — BienestarPro
 
-**Estado:** Versión 1.0 — alineada con el alcance vigente del proyecto (nueve módulos: ocho de gestión y la aplicación de IA Local). Campos que dependen del Semillero de investigación E-QUID se marcan como `[por confirmar]`.
+**Estado:** Versión 1.0 — alineada con el alcance vigente del proyecto (nueve módulos del MVP: ocho de gestión y la aplicación de IA Local). Campos que dependen del Semillero de investigación E-QUID se marcan como `[por confirmar]`.
 
 **Fecha:** 2026-10-27
 
 **Formato:** alineado a una estructura académica estándar para proyectos de investigación aplicada. Se ajustará a los formatos vigentes del Semillero de investigación E-QUID cuando se reciban.
+
+> **Nota de alcance (2026-10-30).** El producto BienestarPro sirve a toda la Regional Quindío en un solo despliegue multi-centro y tiene once módulos; el MVP son nueve ([ADR-0019](../adr/ADR-0019-alcance-regional-y-modulos-activables.md), que reemplaza parcialmente a ADR-0018). **Esto no cambia la investigación:** el caso de estudio y el piloto siguen siendo el Centro de Comercio y Turismo (CCYT), con 1–2 fichas. No se evalúan otros centros ni los dos módulos opcionales posteriores al MVP (servicio de alimentación, M1, y control de equipos, M3). Los objetivos, las preguntas de investigación y el diseño metodológico se mantienen sin cambios. En este documento, «nueve módulos» se refiere al MVP, que es lo que evalúa el piloto. Las menciones a capas gratuitas en la infraestructura (justificación económica y §10) describen las demostraciones con datos sintéticos; la producción propuesta es un servidor propio del SENA con Docker Compose, cuyo costo directo adicional es cero si la institución aporta el equipo ([ADR-0020](../adr/ADR-0020-topologia-de-despliegue-de-referencia.md), propuesta pendiente de confirmación).
 
 ---
 

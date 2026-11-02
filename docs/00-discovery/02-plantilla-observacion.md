@@ -83,7 +83,7 @@
 
 ## Nota de alcance (2026-10-27)
 
-La observación de un proceso operativo de servicio y el registro de equipos en portería quedaron fuera del alcance del proyecto (ADR-0018) y no forman parte de este instrumento. Sus bloques anteriores se conservan en el historial del repositorio con su identificador original.
+La observación de un proceso operativo de servicio y el registro de equipos en portería quedaron fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) y no forman parte de este instrumento. Sus bloques anteriores se conservan en el historial del repositorio con su identificador original.
 
 ## Registro de cambios
 

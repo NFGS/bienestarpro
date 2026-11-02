@@ -43,4 +43,14 @@
 #   PUT http://localhost:5055/api/settings  {"auto_delete_files":"no"}
 #   (es PUT, no PATCH; y para embeber siempre: "always", no "yes").
 # =============================================================================
-services: {}
+# --- Aplicada 2026-10-30 (SEG-14): enlazar la API y la interfaz SOLO a loopback ---
+# Con network_mode: host la app escuchaba en 0.0.0.0:5055 y 0.0.0.0:8502 (visibles en la
+# red Wi-Fi y en Tailscale, y la API respondía 200 sin credenciales). La imagen oficial
+# admite estas dos variables; la red host se conserva porque SurrealDB, la pasarela
+# (127.0.0.1:5098) y el MCP de opencode se alcanzan por 127.0.0.1.
+# Reversión: restaurar docker-compose.override.yml.bak-20261030 y `docker compose up -d open_notebook`.
+services:
+  open_notebook:
+    environment:
+      API_HOST: "127.0.0.1"
+      FRONTEND_BIND_HOST: "127.0.0.1"

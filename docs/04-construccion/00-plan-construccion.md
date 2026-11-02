@@ -4,7 +4,9 @@
 
 **Fecha:** 2026-10-13
 
-**Decisión que lo gobierna:** ADR-0013 (alcance del piloto: 9 módulos, rebanadas verticales, orden de construcción).
+**Decisión que lo gobierna:** ADR-0013 (alcance del piloto en su versión de 2026-10-13: 9 módulos, con M1 y sin M11; rebanadas verticales, orden de construcción).
+
+> **Nota de alcance (2026-10-30).** Este plan registra la construcción hasta la rebanada 8 con el alcance de ADR-0013, anterior a ADR-0018 y ADR-0019; su historial de rebanadas no se modifica. El alcance vigente es otro: el producto sirve a toda la Regional Quindío con once módulos, el MVP son nueve (M4, M9, M2, M10, M6, M7, M8, M5 y M11) y M1 y M3 son módulos opcionales posteriores al MVP ([ADR-0019](../adr/ADR-0019-alcance-regional-y-modulos-activables.md), que reemplaza parcialmente a ADR-0018). El orden de construcción vigente (cimientos de seguridad y registro de módulos, luego M11 y M5) está en [`01-plan-mvp-regional.md`](./01-plan-mvp-regional.md). El staging en capas gratuitas de §6 es una demostración con datos sintéticos; la producción propuesta es un servidor propio del SENA ([ADR-0020](../adr/ADR-0020-topologia-de-despliegue-de-referencia.md)). Los hallazgos de la auditoría previa a la entrega que alimentan el nuevo plan están en [`02-hallazgos-auditoria-pre-entrega-2026-10-30.md`](./02-hallazgos-auditoria-pre-entrega-2026-10-30.md).
 
 ---
 

@@ -4,7 +4,7 @@
 **Propósito:** medir el "dolor" actual para justificar el proyecto y comparar después del piloto (métricas pre/post).
 **Instrucciones:** capturar una semana típica (sin eventos extraordinarios) y una semana pico (campaña, jornada de alta actividad o convocatoria masiva). Registrar la fuente de cada dato.
 
-> **Nota de alcance (2026-10-27).** La línea base vigente es de **13 indicadores**: comunicación (C1–C4), población (P1–P3), satisfacción (S1–S2) y base documental para la IA Local (D1–D4). Antes se definían 19 métricas, de las cuales 16 aplicaban al piloto; las 7 del servicio de alimentación (R1–R7) y las 3 de control de equipos (T1–T3) se retiran porque esos procesos quedaron fuera del alcance del proyecto (ADR-0018).
+> **Nota de alcance (2026-10-27).** La línea base vigente es de **13 indicadores**: comunicación (C1–C4), población (P1–P3), satisfacción (S1–S2) y base documental para la IA Local (D1–D4). Antes se definían 19 métricas, de las cuales 16 aplicaban al piloto; las 7 del servicio de alimentación (R1–R7) y las 3 de control de equipos (T1–T3) se retiran porque esos procesos quedaron fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019).
 
 ## 1. Comunicación
 
@@ -51,12 +51,12 @@
 
 ## 6. Instrumentos fuera del alcance (congelados)
 
-Los indicadores siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27). Se conservan con su identificador original como registro histórico; no se reimplementan ni se renumeran.
+Los indicadores siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Se conservan con su identificador original como registro histórico; no se reimplementan ni se renumeran.
 
 | Indicador retirado | Contenido original | Motivo del retiro |
 |---|---|---|
-| R1 a R7 | Indicadores del servicio de alimentación del área (cantidades preparadas, entregadas, no reclamadas, tiempo de armado y de entrega, reprocesos) | Módulo fuera del alcance del proyecto (ADR-0018) |
-| T1 a T3 | Indicadores de control de equipos (registros por día, tiempo por registro, incidentes por mes) | Módulo fuera del alcance del proyecto (ADR-0018) |
+| R1 a R7 | Indicadores del servicio de alimentación del área (cantidades preparadas, entregadas, no reclamadas, tiempo de armado y de entrega, reprocesos) | Módulo fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
+| T1 a T3 | Indicadores de control de equipos (registros por día, tiempo por registro, incidentes por mes) | Módulo fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
 
 ## Registro de cambios
 

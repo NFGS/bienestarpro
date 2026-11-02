@@ -7,7 +7,7 @@
 
 ## Contexto y problema
 
-Los momentos críticos del sistema ocurren donde la conectividad es dudosa: el punto de entrega de refrigerios (aulas, patios) y la portería (registro de portátiles, Fase 5). Si el registro falla cuando no hay red, el proceso se rompe justo cuando más importa. Los usuarios del punto de entrega tienen baja alfabetización digital: la interfaz debe ser simple y resistente. No hay presupuesto ni equipo para desarrollar y mantener dos aplicaciones nativas (Android/iOS).
+Los momentos críticos del sistema ocurren donde la conectividad es dudosa: el punto de entrega de refrigerios (aulas, patios) y la portería (registro de portátiles, posterior al MVP). Si el registro falla cuando no hay red, el proceso se rompe justo cuando más importa. Los usuarios del punto de entrega tienen baja alfabetización digital: la interfaz debe ser simple y resistente. No hay presupuesto ni equipo para desarrollar y mantener dos aplicaciones nativas (Android/iOS).
 
 ## Alternativas consideradas
 
@@ -29,9 +29,9 @@ Los momentos críticos del sistema ocurren donde la conectividad es dudosa: el p
 Usaremos **PWA offline-first** con estas reglas:
 
 - **D1 —** Shell de la aplicación precacheado (Workbox); estrategias de caché explícitas por tipo de dato; nada se cachea "por accidente".
-- **D2 —** Operaciones críticas (entrega de refrigerios; kiosco de portería en Fase 5) usan **cola local en IndexedDB**: la operación se registra en el dispositivo y se sincroniza al recuperar la red.
+- **D2 —** Operaciones críticas (entrega de refrigerios; kiosco de portería, posterior al MVP) usan **cola local en IndexedDB**: la operación se registra en el dispositivo y se sincroniza al recuperar la red.
 - **D3 —** **Idempotencia por UUID generado en el cliente**: sincronizar dos veces no duplica entregas ni registros.
-- **D4 —** El modo kiosco (pantalla fija, sesión de portería con TOTP) se diseña desde ahora aunque se implemente en Fase 5, para no rehacer la arquitectura del cliente.
+- **D4 —** El modo kiosco (pantalla fija, sesión de portería con TOTP) se diseña desde ahora aunque se implemente en una etapa posterior al MVP, para no rehacer la arquitectura del cliente.
 - **D5 —** Instalable en Android, iOS y escritorio; verificación con auditoría de instalabilidad (RNF-12).
 
 ## Consecuencias
@@ -50,3 +50,7 @@ Usaremos **PWA offline-first** con estas reglas:
 
 - `SPEC.md` §4 (PWA offline-first)
 - `docs/01-requisitos/01-ers-borrador-v0.1.md` (RF-17, RNF-02, RNF-12)
+
+## Nota posterior (2026-10-30)
+
+La etiqueta «Fase 5» que este ADR daba al kiosco de portería (contexto, D2 y D4) se sustituyó por «posterior al MVP», porque choca con la fase 5 del proyecto (evaluación post-piloto). M3 es hoy un módulo opcional posterior al MVP ([ADR-0019](./ADR-0019-alcance-regional-y-modulos-activables.md)). La decisión no cambia.

@@ -50,3 +50,5 @@ Usaremos **capas gratuitas gestionadas** para el piloto, con estas reglas:
 
 - `SPEC.md` §4 (despliegue piloto) y §9 (riesgos)
 - `docs/01-requisitos/01-ers-borrador-v0.1.md` (RNF-05, RNF-06)
+
+> **Nota 2026-10-30:** para producción ver [ADR-0020](./ADR-0020-topologia-de-despliegue-de-referencia.md); este ADR se mantiene para demostraciones con datos sintéticos.

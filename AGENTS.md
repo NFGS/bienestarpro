@@ -4,7 +4,7 @@ Reglas para agentes de IA y desarrolladores que trabajen en este repositorio. Co
 
 ## Contexto
 
-- Cliente: área de Bienestar al Aprendiz, Centro de Comercio y Turismo (SENA, Armenia, Quindío).
+- Cliente: área de Bienestar al Aprendiz de la Regional Quindío (SENA). Centro piloto y caso de estudio: Centro de Comercio y Turismo (CCYT, Armenia).
 - Doble marco: proyecto formativo ADSO + proyecto de I+D+i SENNOVA (semillero).
 - Usuarios con baja alfabetización digital: la simplicidad de la interfaz es un requisito, no un lujo.
 
@@ -23,7 +23,7 @@ Reglas para agentes de IA y desarrolladores que trabajen en este repositorio. Co
 | Base de datos | PostgreSQL (RLS multi-tenant por centro) |
 | Caché/colas | Redis + BullMQ |
 | Automatización | 100% en código (sin n8n) |
-| Despliegue piloto | Capas gratuitas; migración a VPS documentada en ADR |
+| Despliegue | Producción: servidor propio con Docker Compose y Caddy (ADR-0020, propuesta). Capas gratuitas solo para demostraciones con datos sintéticos (ADR-0007) |
 
 ## Estándares no negociables
 
@@ -50,3 +50,4 @@ Reglas para agentes de IA y desarrolladores que trabajen en este repositorio. Co
 3. Toda notificación saliente respeta preferencias de usuario, horario silencioso y rate-limits.
 4. WhatsApp y correo se consumen siempre detrás de adaptadores (el proveedor se decide en ADR).
 5. Antes de declarar una tarea terminada: `lint`, `typecheck` y pruebas en verde.
+6. Los módulos son activables por centro (ADR-0019): todo endpoint de un módulo opcional lleva `@ModuleGate` y toda prueba de un módulo opcional verifica `MODULE_DISABLED` y el aislamiento entre centros.

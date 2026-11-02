@@ -1,10 +1,10 @@
 # ADR-0018: Alcance del proyecto — retiro documental de los módulos de servicio de alimentación y control de equipos
 
-- **Estado:** Aceptada (reunión de alcance con el área de Bienestar al Aprendiz, 2026-10-27; pendiente de firma del líder del Semillero E-QUID en la presentación del encuentro)
+- **Estado:** Reemplazada parcialmente por ADR-0019 (2026-10-30)
 - **Fecha:** 2026-10-27
 - **Decisores:** Nelson Fabián Gallego Sánchez (semillerista, autor del proyecto) · coordinación del área de Bienestar al Aprendiz (reunión de 2026-10-27) · líder del Semillero E-QUID
 - **Ámbito:** Alcance documental del proyecto (qué módulos se documentan y se presentan). **No** elimina el software ya construido: el del módulo de servicio de alimentación se conserva intacto, en espera de decisión posterior (ver Opciones y Consecuencias).
-- **Relacionados:** [ADR-0013](./ADR-0013-alcance-piloto-orden-construccion.md) (alcance del piloto y orden de construcción) · [ADR-0002](./ADR-0002-stack-nestjs-sidecar-python.md) (stack del core) · `docs/sennova/ponencia-v2/src/05-alcance-documental-v2.md` · `SPEC.md` v0.3 · `docs/01-requisitos/01-ers-borrador-v0.1.md` v0.2
+- **Relacionados:** [ADR-0019](./ADR-0019-alcance-regional-y-modulos-activables.md) (alcance regional y módulos activables; reemplaza parcialmente a este ADR) · [ADR-0013](./ADR-0013-alcance-piloto-orden-construccion.md) (alcance del piloto y orden de construcción) · [ADR-0002](./ADR-0002-stack-nestjs-sidecar-python.md) (stack del core) · `docs/sennova/ponencia-v2/src/05-alcance-documental-v2.md` · `SPEC.md` v0.3 · `docs/01-requisitos/01-ers-borrador-v0.1.md` v0.2
 
 ## Contexto y problema
 
@@ -75,3 +75,7 @@ python3 docs/adr/firmar_adr_0018.py --nombre "Nombre completo" --fecha AAAA-MM-D
 El script cambia el estado de este ADR a «Aceptada y firmada», rellena la fila anterior, actualiza la fila
 y la bitácora del índice `docs/adr/README.md` y comprueba que no quede ninguna referencia a la firma
 pendiente. No firma en nombre de nadie: exige el nombre explícito de quien firma.
+
+## Nota posterior (2026-10-30)
+
+[ADR-0019](./ADR-0019-alcance-regional-y-modulos-activables.md) reemplaza parcialmente este ADR. Las menciones de arriba a «nueve módulos» corresponden hoy al **MVP**; el producto tiene **once** módulos. El servicio de alimentación (M1) y el control de equipos (M3) vuelven al producto como módulos opcionales posteriores al MVP, inactivos por defecto en cada centro, y siguen fuera de la evaluación de la investigación. Siguen vigentes: la ponencia muestra nueve módulos, la IA Local pertenece al MVP, el semillero se llama E-QUID, el software de M1 se conserva y el bloque de aprobación. La tabla «Reemplazo parcial de ADR-0018» de ADR-0019 detalla qué se reemplaza.

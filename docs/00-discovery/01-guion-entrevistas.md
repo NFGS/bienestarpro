@@ -24,7 +24,7 @@
 | E8 | Entrevista de marco investigativo | Líder del Semillero E-QUID + director de grupo | 60 min | Este guion + `07-checklist-sennova.md` |
 | O1 | Observación | Operación de comunicación y atención del área | según jornada | `02-plantilla-observacion.md` |
 
-> **Nota de alcance (2026-10-27).** Se retiraron los bloques de los roles de servicio de alimentación y de control de equipos: esos procesos quedan fuera del alcance del proyecto (ADR-0018). Entra el bloque del «Responsable de la IA Local», que supervisa la base documental del área.
+> **Nota de alcance (2026-10-27).** Se retiraron los bloques de los roles de servicio de alimentación y de control de equipos: esos procesos quedan fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Entra el bloque del «Responsable de la IA Local», que supervisa la base documental del área.
 
 ---
 
@@ -146,12 +146,12 @@
 
 ## Bloques fuera del alcance (congelados)
 
-Los bloques siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27). Se conservan con su identificador original como registro histórico; no se reimplementan ni se renumeran.
+Los bloques siguientes se retiraron del alcance del proyecto (reunión con el área de Bienestar al Aprendiz, 2026-10-27) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019). Se conservan con su identificador original como registro histórico; no se reimplementan ni se renumeran.
 
 | Bloque retirado | Contenido original | Motivo del retiro |
 |---|---|---|
-| E3 (versión anterior) | Cafetería (preparación) | Módulo de servicio de alimentación fuera del alcance del proyecto (ADR-0018) |
-| E4 (versión anterior) | Portería / vigilancia (registro de equipos) | Módulo de control de equipos fuera del alcance del proyecto (ADR-0018) |
+| E3 (versión anterior) | Cafetería (preparación) | Módulo de servicio de alimentación fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
+| E4 (versión anterior) | Portería / vigilancia (registro de equipos) | Módulo de control de equipos fuera del alcance del proyecto (ADR-0018) (desde 2026-10-30, módulo opcional posterior al MVP: ADR-0019) |
 
 ## Registro de cambios
 
