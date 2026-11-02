@@ -1,0 +1,23 @@
+@startuml dcu-m1
+left to right direction
+skinparam packageStyle rectangle
+title DCU-M1 — Servicio de alimentación
+
+actor "Coordinación de Bienestar" as COOR
+rectangle "Sistema" as SIS <<system>>
+actor "Aprendiz" as APRE
+actor "Auxiliar de Bienestar" as AUXI
+actor "Cafetería" as CAFE
+
+usecase "CU-10\nCrear evento de refrigerio" as CU10
+usecase "CU-11\nConvocar aprendices" as CU11
+usecase "CU-12\nConfirmar asistencia" as CU12
+usecase "CU-13\nAjustar cupos" as CU13
+usecase "CU-14\nRegistrar entrega de refrigerio" as CU14
+usecase "CU-15\nGenerar consolidado para cafetería" as CU15
+usecase "CU-16\nCerrar evento de refrigerio" as CU16
+usecase "CU-17\nConsultar historial de entregas" as CU17
+usecase "CU-22\nProgramar recordatorios de evento" as CU22
+usecase "CU-34\nGenerar planilla de entrega exportable" as CU34
+
+@enduml

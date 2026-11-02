@@ -33,7 +33,7 @@ Generado por `contraste.mjs` (relación de luminancia relativa). Umbrales: texto
 | V2 | Etiquetas de módulo (DM Sans 700, 30 px) | `#202A19` | `#F6F6F6` | 13.81:1 | 4.5:1 | Cumple |
 | V2 | «Bienestar» (DM Sans 700, 66 px) (texto grande) | `#002C45` | `#FFFFFF` | 14.52:1 | 3:1 | Cumple |
 | V2 | «Pro» (verde de título, DM Sans 700, 66 px) (texto grande) | `#029E0F` | `#FFFFFF` | 3.56:1 | 3:1 | Cumple |
-| V2 | Ícono blanco sobre círculo verde profundo (los nueve mosaicos, iguales) | `#FFFFFF` | `#007832` | 5.63:1 | 3:1 | Cumple |
+| V2 | Ícono blanco sobre círculo verde profundo (los once mosaicos, iguales) | `#FFFFFF` | `#007832` | 5.63:1 | 3:1 | Cumple |
 | V2 | Hoja de cálculo: ícono verde profundo sobre verde claro | `#007832` | `#E4F3DA` | 4.86:1 | 3:1 | Cumple |
 | V2 | Formulario: ícono navy sobre blanco | `#00304D` | `#FFFFFF` | 13.73:1 | 3:1 | Cumple |
 | V2 | Chat: ícono blanco sobre navy | `#FFFFFF` | `#00304D` | 13.73:1 | 3:1 | Cumple |

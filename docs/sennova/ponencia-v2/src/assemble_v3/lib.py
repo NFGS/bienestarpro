@@ -30,8 +30,8 @@ Cambios aplicados (los 13 de la líder + los que se derivan de ellos):
  13. Conclusiones parciales: sin «Registrar el software (DNDA)»; entra «Mejora continua».
 
 Salidas (raíz del repo):
-    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx
-    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3) (sin animaciones).pptx
+    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx
+    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4) (sin animaciones).pptx
 """
 from __future__ import annotations
 

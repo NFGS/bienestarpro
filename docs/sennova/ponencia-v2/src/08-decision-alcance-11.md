@@ -13,7 +13,7 @@ reconstrucción editorial. No cambia el código ni los requisitos.
 | Casos de uso | **53** |
 | Historias de usuario | **57** |
 | Requisitos no funcionales | **14** |
-| ADR redactados | **14** |
+| ADR redactados | **18** |
 
 ## Módulos
 

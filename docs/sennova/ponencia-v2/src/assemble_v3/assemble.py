@@ -31,8 +31,8 @@ Ajuste posterior del autor (2026-10-27), tras el cambio 6:
   · Fuera el objetivo de validación (SUS y pre/post): quedan 4 específicos en rejilla 2×2.
 
 Salidas (raíz del repo):
-    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx
-    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3) (sin animaciones).pptx
+    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx
+    Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4) (sin animaciones).pptx
 """
 from __future__ import annotations
 
@@ -60,8 +60,8 @@ PANELS = BASE / "panels"
 VIDEO = BASE / "video"
 USER_BASE = BASE / "usuario/BASE-usuario-ajustada-20261027.pptx"
 WORK = Path("/tmp/opencode/ponencia-v3/work")
-OUT_MAIN = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx"
-OUT_FLAT = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3) (sin animaciones).pptx"
+OUT_MAIN = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx"
+OUT_FLAT = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4) (sin animaciones).pptx"
 
 NAVY, GREEN = "002C45", "029E0F"
 LOG: list[str] = []
@@ -86,7 +86,7 @@ PANEL_GROUPS = {
            ["inst-4-linea-base", "pie"]],
     "P9": [["mod-1-admin"], ["mod-2-fichas"], ["mod-3-notificaciones"], ["mod-4-contactos"],
            ["mod-5-noticias"], ["mod-6-encuestas"], ["mod-7-reuniones"], ["mod-8-informes"],
-           ["mod-9-ia-local", "leyenda"]],
+           ["mod-9-ia-local", "mod-10-alimentacion", "mod-11-equipos", "leyenda"]],
     "P10": [["que-hace"], ["pilar-datos", "pilar-cobro", "pilar-internet"]],
     "P11": [["marco-local"],
             ["paso-1-doc", "flecha-1-2", "paso-2-fragmentos", "flecha-2-3", "paso-3-indice",
@@ -549,6 +549,18 @@ def main():
             zout.writestr(item, data)
     shutil.copyfile(tmp, OUT_FLAT)
     log(f"  escrito: {OUT_FLAT.name}")
+
+    # 14) el título de la diapositiva de módulos sigue siendo texto vivo de la base manual.
+    for deck in (OUT_MAIN, OUT_FLAT):
+        tmp2 = deck.with_suffix(".tmp")
+        with zipfile.ZipFile(deck) as zin, zipfile.ZipFile(tmp2, "w", zipfile.ZIP_DEFLATED) as zout:
+            for item in zin.infolist():
+                data = zin.read(item.filename)
+                if item.filename == "ppt/slides/slide10.xml":
+                    data = data.replace("Nueve módulos, ".encode(), "Once módulos, ".encode())
+                zout.writestr(item, data)
+        shutil.move(tmp2, deck)
+    log("  título de módulos: «Once módulos, una sola plataforma»")
 
 
 if __name__ == "__main__":

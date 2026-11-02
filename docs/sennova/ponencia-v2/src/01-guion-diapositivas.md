@@ -111,14 +111,14 @@ Los videos arrancan solos al entrar la diapositiva (autoplay), sin audio, con fo
 ## 8 · Arquitectura  *(nueva, sobre layout s5)*  — video `V3`
 - **Título:** `Arquitectura de la solución`
 - **Video V3 (12 s, bucle) en ZC:** PWA (React 19) → API modular (NestJS) → PostgreSQL con RLS por centro · Redis + BullMQ → Hub de notificaciones (outbox) → correo · WhatsApp · push. En paralelo: API ↔ Servicio de IA (Python · FastAPI) ↔ modelo local (Ollama) + pgvector, dentro de un recuadro "Frontera local".
-- **Pie (vivo, 14 pt):** `Monolito modular por dominios · multi-tenant · automatización 100 % en código · 13 decisiones documentadas (ADR)`
+- **Pie (vivo, 14 pt):** `Monolito modular por dominios · multi-tenant · automatización 100 % en código · 18 decisiones documentadas (ADR)`
 - **Notas (1:00):** Flujo de una notificación y flujo de una consulta de IA. Qué decisiones son reversibles (adaptadores).
 
 ## 9 · Módulos del sistema  *(nueva)*  — panel `P9`
-- **Título:** `Nueve módulos, una sola plataforma`
-- **Nueve tarjetas numeradas (ícono + nombre + una línea):** ver tabla de módulos en `00-hechos-y-alcance.md` §3 (textos aprobados). El módulo 9 **IA Local** se destaca (cian `50E5F9` sobre navy) con la etiqueta `Nuevo`.
-- **Leyenda:** `8 módulos de gestión + IA Local`
-- **Notas (0:45).**
+- **Título:** `Once módulos, una sola plataforma`
+- **Once tarjetas numeradas (ícono + nombre + una línea):** ver tabla de módulos en `00-hechos-y-alcance.md` §3. IA Local se destaca (cian `50E5F9` sobre navy) con la etiqueta `Nuevo`; M1 y M3 llevan la etiqueta `Opcional por centro`.
+- **Leyenda:** `9 módulos del MVP + dos módulos activables por centro`
+- **Notas (0:45):** El producto tiene once módulos; el piloto y la evaluación cubren los nueve del MVP. No atribuir resultados de evaluación a M1 ni a M3.
 
 ## 10 · Aplicación de IA Local  *(nueva · fondo navy)*  — video `V4`
 - **Título (blanco + cian):** `Aplicación de IA Local`
@@ -143,7 +143,7 @@ Los videos arrancan solos al entrar la diapositiva (autoplay), sin audio, con fo
 
 ## 13 · Resultados  *(plantilla s7)*  — video `V5` + panel `P13`
 - **Título:** `Resultados`
-- **Seis cifras (contador animado 6 s):** `9` módulos · `30` requisitos funcionales · `26` casos de uso · `27` historias de usuario · `12` requisitos no funcionales · `13` decisiones de arquitectura (ADR)
+- **Seis cifras (contador animado 6 s):** `11` módulos · `57` requisitos funcionales · `53` casos de uso · `57` historias de usuario · `14` requisitos no funcionales · `18` decisiones de arquitectura (ADR)
 - **Tres entregables (tarjetas):** `Sistema entregado y en operación en el área` · `IA Local operativa sobre manuales y normativa` · `Documentación técnica y de usuario`
 - **Chip de estado (ámbar):** `Evaluación en curso: SUS y comparación pre/post (1–2 fichas)`
 - **Notas (1:00; lámina central):** Cifras = trazabilidad y alcance, no efecto. El efecto lo mide la evaluación en curso. No inventar resultados.

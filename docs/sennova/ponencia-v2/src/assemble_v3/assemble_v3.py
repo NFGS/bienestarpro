@@ -34,8 +34,8 @@ SRC = ROOT / "docs/sennova/ponencia-v2/src"
 PANELS = BUILD / "panels"
 VIDEO = BUILD / "video"
 WORK = Path("/tmp/opencode/ponencia-v3/work")
-OUT_NAME = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx"
-OUT_NAME_FLAT = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3) (sin animaciones).pptx"
+OUT_NAME = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx"
+OUT_NAME_FLAT = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4) (sin animaciones).pptx"
 
 NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",

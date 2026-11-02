@@ -11,5 +11,10 @@ usecase "CU-02\nGestionar usuarios y roles" as CU02
 usecase "CU-03\nAdministrar centros" as CU03
 usecase "CU-04\nConsultar auditoría" as CU04
 usecase "CU-05\nConfigurar segundo factor (TOTP)" as CU05
+usecase "CU-41\nActivar y desactivar módulos de un centro" as CU41
+usecase "CU-42\nConsultar los módulos activos del centro" as CU42
+usecase "CU-43\nRenovar y cerrar la sesión" as CU43
+usecase "CU-44\nCambiar la contraseña en el primer ingreso" as CU44
+usecase "CU-45\nReiniciar el segundo factor de un usuario" as CU45
 
 @enduml

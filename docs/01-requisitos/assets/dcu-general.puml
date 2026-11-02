@@ -9,7 +9,10 @@ actor "Coordinación de Bienestar" as COOR
 actor "Instructor / Director de ficha" as INST
 rectangle "Sistema" as SIS <<system>>
 actor "Aprendiz" as APRE
+actor "Auxiliar de Bienestar" as AUXI
+actor "Cafetería" as CAFE
 actor "Responsable de la IA Local" as RESP
+actor "Vigilante / Portería" as VIGI
 
 package "M4 Administración" {
   usecase "CU-01\nIniciar sesión" as CU01
@@ -17,6 +20,11 @@ package "M4 Administración" {
   usecase "CU-03\nAdministrar centros" as CU03
   usecase "CU-04\nConsultar auditoría" as CU04
   usecase "CU-05\nConfigurar segundo factor (TOTP)" as CU05
+  usecase "CU-41\nActivar y desactivar módulos de un centro" as CU41
+  usecase "CU-42\nConsultar los módulos activos del centro" as CU42
+  usecase "CU-43\nRenovar y cerrar la sesión" as CU43
+  usecase "CU-44\nCambiar la contraseña en el primer ingreso" as CU44
+  usecase "CU-45\nReiniciar el segundo factor de un usuario" as CU45
 }
 package "M9 Fichas por jornada" {
   usecase "CU-06\nGestionar programas y fichas" as CU06
@@ -58,6 +66,28 @@ package "M11 IA Local" {
   usecase "CU-38\nClasificar un mensaje por tema y tono" as CU38
   usecase "CU-39\nIndexar la base documental local" as CU39
   usecase "CU-40\nSupervisar la base de conocimiento de la IA Local" as CU40
+}
+package "M1 Servicio de alimentación" {
+  usecase "CU-10\nCrear evento de refrigerio" as CU10
+  usecase "CU-11\nConvocar aprendices" as CU11
+  usecase "CU-12\nConfirmar asistencia" as CU12
+  usecase "CU-13\nAjustar cupos" as CU13
+  usecase "CU-14\nRegistrar entrega de refrigerio" as CU14
+  usecase "CU-15\nGenerar consolidado para cafetería" as CU15
+  usecase "CU-16\nCerrar evento de refrigerio" as CU16
+  usecase "CU-17\nConsultar historial de entregas" as CU17
+  usecase "CU-22\nProgramar recordatorios de evento" as CU22
+  usecase "CU-34\nGenerar planilla de entrega exportable" as CU34
+}
+package "M3 Control de equipos portátiles" {
+  usecase "CU-46\nRegistrar el ingreso de un equipo portátil" as CU46
+  usecase "CU-47\nRegistrar la salida de un equipo portátil" as CU47
+  usecase "CU-48\nIdentificar al propietario y al equipo" as CU48
+  usecase "CU-49\nRegistrar un visitante" as CU49
+  usecase "CU-50\nConsultar el historial de ingresos y salidas" as CU50
+  usecase "CU-51\nGenerar el reporte de portería" as CU51
+  usecase "CU-52\nSincronizar los registros de portería sin conexión" as CU52
+  usecase "CU-53\nIniciar la sesión de portería" as CU53
 }
 
 "CU19" ..> "CU18" : <<include>>

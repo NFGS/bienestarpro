@@ -1,4 +1,4 @@
-# Ponencia GC-F-004 v3 — fuentes y verificación
+# Ponencia GC-F-004 v4 — fuentes y verificación
 
 Este directorio contiene **todo lo necesario para regenerar, verificar y auditar** la
 presentación del Semillero de investigación E-QUID para el Encuentro de Investigación
@@ -20,14 +20,14 @@ del repositorio y no se versionan; lo que se versiona es su procedural.
 | `src/panels/` | Paneles HTML/CSS que se renderizan como imágenes dentro de las diapositivas. |
 | `src/video/` | Piezas de video HTML/CSS renderizadas a MP4 con su póster. |
 | `src/assemble/` | Ensamblador v2 (base del trabajo del autor). |
-| `src/assemble_v3/` | Ensamblador v3: aplica los ajustes sobre el archivo del autor. |
+| `src/assemble_v3/` | Ensamblador v4: aplica los ajustes sobre el archivo del autor y regenera la variante plana. |
 | `src/requisitos/` | Verificadores y regeneradores de la documentación de requisitos. |
 
 ## Principio de trabajo: nunca regenerar desde cero
 
-La presentación **v3 se construye sobre el archivo del autor** (el `.pptx` v2 que ajustó
+La presentación **v4 se construye sobre el archivo del autor** (el `.pptx` v2 que ajustó
 a mano en LibreOffice y al que añadió sus propias animaciones), que se conserva en
-`build/usuario/BASE-usuario-ajustada-20261027.pptx`. El ensamblador v3 edita ese
+`build/usuario/BASE-usuario-ajustada-20261027.pptx`. El ensamblador v4 edita ese
 archivo: sustituye paneles, reconstruye videos, normaliza animaciones y actualiza notas.
 Regenerar desde cero destruiría el trabajo manual de maquetación.
 
@@ -37,10 +37,10 @@ Regenerar desde cero destruiría el trabajo manual de maquetación.
 # 1) diagramas de casos de uso (PlantUML + Smetana) → docs/01-requisitos/assets/
 python3 docs/sennova/ponencia-v2/src/requisitos/gen_dcu.py
 
-# 2) ensamblar la presentación v3 (sobre el archivo del autor).
+# 2) ensamblar la presentación v4 (sobre el archivo del autor).
 #    Produce las DOS variantes en la raíz del repositorio:
-#      «… (SENA GC-F-004 v3).pptx»                  → con animaciones
-#      «… (SENA GC-F-004 v3) (sin animaciones).pptx» → respaldo
+#      «… (SENA GC-F-004 v4).pptx»                  → con animaciones
+#      «… (SENA GC-F-004 v4) (sin animaciones).pptx» → respaldo
 python3 docs/sennova/ponencia-v2/src/assemble_v3/assemble.py
 ```
 
@@ -63,7 +63,7 @@ olvida un paso.
 - **`verificar_cifras.py`** — [A] cifras del póster por OCR; [B] cifras del video por
   fotogramas; [C] ADR redactados contra el índice; [D] ERS ↔ video; [E] **ningún
   documento vigente puede contradecir los conteos oficiales**.
-- **`verificar_coherencia.py`** — 21 documentos vigentes sin términos prohibidos,
+- **`verificar_coherencia.py`** — documentos vigentes con el alcance de 11 módulos,
   sin «semillero SENNOVA», sin módulos fuera de alcance y con cifras coherentes;
   12 documentos históricos se preservan a propósito.
 - **`verify.py`** (11 puertas) — [1] términos prohibidos; [2] cifras; [3] cursiva

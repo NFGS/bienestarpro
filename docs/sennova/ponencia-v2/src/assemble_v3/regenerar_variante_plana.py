@@ -27,7 +27,7 @@ from pathlib import Path
 from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[5]  # docs/sennova/ponencia-v2/src/assemble_v3/ → raíz del repositorio
-NOMBRE = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3)"
+NOMBRE = "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4)"
 MAIN = ROOT / f"{NOMBRE}.pptx"
 PLANA = ROOT / f"{NOMBRE} (sin animaciones).pptx"
 P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"

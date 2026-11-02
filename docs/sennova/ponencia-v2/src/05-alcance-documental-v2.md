@@ -1,4 +1,6 @@
-# 05 — Especificación del alcance documental v2 (base de la coherencia)
+# 05 — Especificación del alcance documental v2 (histórico)
+
+> **Histórico.** Este documento fijó el alcance de la ponencia v3 (9 módulos). El alcance vigente para la v4 es **11 módulos · 57 RF · 53 CU · 57 HU · 14 RNF · 18 ADR**, registrado en `08-decision-alcance-11.md` y en `00-hechos-y-alcance.md`.
 
 **Por qué existe:** la presentación v3 ya refleja el alcance vigente (9 módulos: 8 de gestión + IA Local; sin
 refrigerios ni control de equipos en portería). Los documentos de requisitos seguían describiendo el alcance

@@ -11,10 +11,10 @@
   const card = L.el('rect', { rx: 40, fill: '#FFFFFF', stroke: EDGE, 'stroke-width': 3 }, svg);
 
   // Hilos verticales entre íconos de cada columna (se ven en los huecos)
-  const TW = 376, TH = 190, GX = 26, GY = 24, TX0 = 160, TY0 = 285;
+  const TW = 292, TH = 190, GX = 21, GY = 24, TX0 = 142, TY0 = 285;
   const threads = L.el('g', { stroke: GREEN, 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
   const thr = [];
-  for (let c = 0; c < 3; c++) thr.push(L.el('line', { x1: TX0 + c * (TW + GX) + 60, y1: TY0 + TH / 2, x2: TX0 + c * (TW + GX) + 60, y2: TY0 + 2 * (TH + GY) + TH / 2, pathLength: 100, 'stroke-dasharray': 100 }, threads));
+  for (let c = 0; c < 4; c++) thr.push(L.el('line', { x1: TX0 + c * (TW + GX) + 60, y1: TY0 + TH / 2, x2: TX0 + c * (TW + GX) + 60, y2: TY0 + 2 * (TH + GY) + TH / 2, pathLength: 100, 'stroke-dasharray': 100 }, threads));
 
   // Cabecera: isotipo + nombre
   const head = L.el('g', {}, svg);
@@ -26,7 +26,7 @@
   word.textContent = 'Bienestar';
   const pro = L.el('tspan', { fill: TGREEN }, word); pro.textContent = 'Pro';
 
-  // Tiles de los nueve módulos
+  // Tiles de los once módulos
   const MODS = [
     { l: ['Administración'], i: 'admin-panel' },
     { l: ['Fichas por', 'jornada'], i: 'groups' },
@@ -37,18 +37,20 @@
     { l: ['Reuniones', 'y agenda'], i: 'event' },
     { l: ['Informes'], i: 'bar-chart' },
     { l: ['IA Local'], i: 'ai-local' },
+    { l: ['Servicio de', 'alimentación'], i: 'article' },
+    { l: ['Equipos', 'portátiles'], i: 'smartphone' },
   ];
   const tiles = MODS.map((m, k) => {
-    const c = k % 3, r = Math.floor(k / 3);
+    const c = k % 4, r = Math.floor(k / 4);
     const x = TX0 + c * (TW + GX), y = TY0 + r * (TH + GY);
     const g = L.el('g', {}, svg);
     L.el('rect', { x, y, width: TW, height: TH, rx: 26, fill: SURFACE }, g);
-    L.el('circle', { cx: x + 60, cy: y + TH / 2, r: 38, fill: DEEP }, g);
-    L.icon(g, m.i, x + 60, y + TH / 2, 52, '#FFFFFF');
+    L.el('circle', { cx: x + 52, cy: y + TH / 2, r: 34, fill: DEEP }, g);
+    L.icon(g, m.i, x + 52, y + TH / 2, 46, '#FFFFFF');
     m.l.forEach((ln, i) => {
       const yy = y + TH / 2 + (i - (m.l.length - 1) / 2) * 36 + 10;
-      const t = L.text(g, ln, { x: x + 116, y: yy, 'font-family': HEAD, 'font-weight': 700, 'font-size': 30, fill: INK });
-      L.fit(t, TW - 116 - 12, ln);
+      const t = L.text(g, ln, { x: x + 98, y: yy, 'font-family': HEAD, 'font-weight': 700, 'font-size': 24, fill: INK });
+      L.fit(t, TW - 98 - 10, ln);
     });
     return g;
   });

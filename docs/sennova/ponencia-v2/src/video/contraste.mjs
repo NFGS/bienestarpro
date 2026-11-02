@@ -40,7 +40,7 @@ const P = [
   ['V2', 'Etiquetas de módulo (DM Sans 700, 30 px)', '#202A19', '#F6F6F6', T, 4.5],
   ['V2', '«Bienestar» (DM Sans 700, 66 px)', '#002C45', '#FFFFFF', T, 3, 'texto grande'],
   ['V2', '«Pro» (verde de título, DM Sans 700, 66 px)', '#029E0F', '#FFFFFF', T, 3, 'texto grande'],
-  ['V2', 'Ícono blanco sobre círculo verde profundo (los nueve mosaicos, iguales)', '#FFFFFF', '#007832', G, 3],
+  ['V2', 'Ícono blanco sobre círculo verde profundo (los once mosaicos, iguales)', '#FFFFFF', '#007832', G, 3],
   ['V2', 'Hoja de cálculo: ícono verde profundo sobre verde claro', '#007832', '#E4F3DA', G, 3],
   ['V2', 'Formulario: ícono navy sobre blanco', '#00304D', '#FFFFFF', G, 3],
   ['V2', 'Chat: ícono blanco sobre navy', '#FFFFFF', '#00304D', G, 3],

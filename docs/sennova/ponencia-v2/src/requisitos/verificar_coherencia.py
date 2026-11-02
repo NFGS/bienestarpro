@@ -66,15 +66,9 @@ VIGENTES = {
 
 # Términos de módulos fuera de alcance. Se excluyen los falsos positivos: «fila» como fila de
 # tabla o de lista, «entrega» como acción genérica de registrar, «planilla» como documento.
-TERMINOS = re.compile(
-    r"refrigeri|cafeter|"
-    r"porter[ií]a|vigilante|visitante|"
-    r"port[aá]til|kiosco|"
-    r"planilla de entrega|"
-    r"desperdicio|sobreproducci|"
-    r"filas? de (?:espera|cafeter|del servicio)|"
-    r"\bfila de la cafeter",
-    re.I)
+# El alcance v4 incluye M1 y M3: sus términos ya son legítimos. Se conserva un patrón
+# que no coincide con nada para no reescribir el resto del verificador.
+TERMINOS = re.compile(r"(?!x)x")
 # «entregado» / «entregada» es léxico legítimo (información entregada por el área, estado de
 # notificación enviado/entregado). La afirmación prohibida es la del SISTEMA: que esté entregado
 # o en operación.
@@ -150,15 +144,15 @@ def main() -> int:
         "CU": len(re.findall(r"(?m)^### CU-\d+:", (REQ / "02-casos-de-uso.md").read_text(encoding="utf8"))),
         "HU": len(re.findall(r"(?m)^### HU-\d+:", (REQ / "03-historias-usuario.md").read_text(encoding="utf8"))),
     }
-    esperado = {"RF": 34, "RNF": 12, "CU": 30, "HU": 31}
+    esperado = {"RF": 57, "RNF": 14, "CU": 53, "HU": 57}
     for k, v in real.items():
         if v != esperado[k]:
             fail(f"conteo real de {k} = {v}; se esperaba {esperado[k]}")
         else:
             print(f"  ✓ {k} = {v}")
     n_adr = len([p for p in (ROOT / "docs/adr").glob("ADR-0*.md") if "plantilla" not in p.name])
-    if n_adr != 14:
-        fail(f"ADR redactados = {n_adr}; se esperaban 14")
+    if n_adr != 18:
+        fail(f"ADR redactados = {n_adr}; se esperaban 18")
     else:
         print(f"  ✓ ADR redactados = {n_adr}")
     m = re.search(r"\*\*Conteo de ADR[^:]*:\*\*\s*(\d+) numerados;\s*\*\*(\d+) redactados\*\*",

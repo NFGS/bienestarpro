@@ -185,7 +185,7 @@ def audit(deck: Path) -> None:
 
 if __name__ == "__main__":
     raiz = Path(__file__).resolve().parents[5]
-    for deck in sorted(raiz.glob("*SENA GC-F-004 v3*.pptx")):
+    for deck in sorted(raiz.glob("*SENA GC-F-004 v4*.pptx")):
         audit(deck)
     print("\n" + "=" * 74)
     if fails:

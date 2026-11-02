@@ -28,10 +28,10 @@ POSTER_RUNS: dict[int, str] = {
     5: ") que centralice la gestión del área de Bienestar al Aprendiz del Centro de Comercio y Turismo, "
        "incorporando una aplicación de IA Local que permita la consulta y el conocimiento institucional, "
        "con potencial de replicación multi-centro.",
-    7: "Documentadas las fases de discovery, requisitos y arquitectura (14 ADR redactados).",
-    8: "Implementados y verificados 8 módulos de gestión del piloto: administración con TOTP, directorio "
-       "multi-tenant, notificaciones con acuses, contactos de emergencia, noticias, encuestas y reuniones con RSVP; "
-       "en desarrollo el módulo de informes y la aplicación de IA Local.",
+    7: "Documentadas las fases de discovery, requisitos y arquitectura (18 ADR redactados).",
+    8: "Implementados y verificados los 11 módulos: administración con TOTP, directorio multi-tenant, "
+       "notificaciones con acuses, contactos de emergencia, noticias, encuestas, reuniones con RSVP, informes, "
+       "IA Local, servicio de alimentación y control de equipos portátiles.",
     9: "La plataforma sigue en desarrollo; el piloto de 1–2 fichas aún no ha comenzado.",
     10: "Pendiente: informes, aplicación de IA Local, línea base y piloto.",
     12: "Servicio Nacional de Aprendizaje — Centro de Comercio y Turismo (Armenia, Quindío) — Tecnólogo en "
@@ -154,8 +154,8 @@ DOCX_REPL: dict[int, str] = {
     51: "A la fecha, el proyecto documentó la Fase 0 (AS-IS, instrumentos de línea base listos y consentimientos "
         "informados), los requisitos del piloto (ERS, casos de uso e historias de usuario con matrices de trazabilidad "
         "entre requisito, caso de uso, historia y prueba) y la arquitectura de referencia, con sus decisiones de "
-        "arquitectura documentadas. El alcance vigente son nueve módulos: 34 requisitos funcionales, 30 casos de "
-        "uso, 31 historias de usuario, 12 requisitos no funcionales y 14 decisiones de arquitectura (ADR).",
+        "arquitectura documentadas. El alcance vigente son once módulos: 57 requisitos funcionales, 53 casos de "
+        "uso, 57 historias de usuario, 14 requisitos no funcionales y 18 decisiones de arquitectura (ADR).",
     52: "En la construcción se implementaron y verificaron los módulos de gestión del piloto: Administración "
         "(identidad con Argon2id, RBAC, auditoría y doble factor TOTP obligatorio para roles administrativos), "
         "directorio multi-tenant, notificaciones multicanal con acuses, contactos de emergencia con acceso restringido "

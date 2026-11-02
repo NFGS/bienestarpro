@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reescribe el diagrama de casos de uso al alcance vigente (30 CU, 9 módulos) y regenera los SVG.
+"""Reescribe el diagrama de casos de uso al alcance v4 (53 CU, 11 módulos) y regenera los SVG.
 
 Convierte cada bloque PlantUML del .md en un .puml en assets/ (con el mismo nombre que ya
 usan los SVG) y renderiza el SVG con PlantUML + Smetana.
@@ -132,14 +132,14 @@ def main():
     # 1) encabezado y totales
     texto = texto.replace(
         "**Estado:** Borrador v0.1 — derivado de `02-casos-de-uso.md` (36 CU) y del ERS v0.1. Pendiente de validación con las sesiones de discovery (Fase 0).",
-        "**Estado:** Borrador v0.2 — derivado de `02-casos-de-uso.md` (30 CU) y del ERS v0.2. "
+        "**Estado:** v0.3 — derivado de `02-casos-de-uso.md` (53 CU) y del ERS v0.3. "
         "Alcance ajustado el 2026-10-27 tras la reunión con el área de Bienestar al Aprendiz "
         "(ADR-0018). Pendiente de validación con las sesiones de discovery (Fase 0).")
     texto = texto.replace("**Fecha:** 2026-10-09", "**Fecha:** 2026-10-27")
     texto = re.sub(r"\*\*Totales:\*\* [^.]+\.",
                    "**Totales:** 30 casos de uso, 8 actores, 4 relaciones `<<include>>`.", texto)
-    texto = re.sub(r"Agrupación por los 9 módulos del piloto[^.]+\.",
-                   "Agrupación por los 9 módulos del alcance vigente (ocho de gestión e IA Local); "
+    texto = re.sub(r"Agrupación por los 11 módulos del producto[^.]+\.",
+                   "Agrupación por los 11 módulos del alcance vigente (nueve del MVP y M1/M3 opcionales); "
                    "los módulos de servicio de alimentación y de control de equipos quedan fuera del alcance (ADR-0018).", texto)
     texto = texto.replace("# Diagrama de Casos de Uso (PT-DCU-01) — BienestarPro (Borrador v0.1)",
                           "# Diagrama de Casos de Uso (PT-DCU-01) — BienestarPro (Borrador v0.2)")

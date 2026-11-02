@@ -84,8 +84,8 @@ Pilar de la justificación técnica y del cumplimiento de la Ley 1581 de 2012.
 
 ### ADR (Architecture Decision Record / Registro de decisiones de arquitectura)
 Documento corto que registra una decisión de arquitectura: contexto, opciones
-consideradas, decisión y consecuencias. La ponencia anuncia **14 decisiones documentadas**
-(13 en el pie de la lámina 9, cifra a corregir: el repositorio tiene 14 ADRs).
+consideradas, decisión y consecuencias. La ponencia anuncia **18 decisiones documentadas**
+(el índice del repositorio tiene 18 ADRs redactados).
 
 ### Adaptadores de canal
 Piezas de software que conectan el núcleo del sistema con un canal externo (correo, WhatsApp,
@@ -283,7 +283,7 @@ inferencia causal estadística. Limitación declarada, coherente con la fase del
 
 ### Resultados parciales
 Lo ya demostrado con evidencia en la fase en curso: plataforma construida (trazabilidad:
-9 módulos, 34 RF, 30 CU, 31 HU, 12 RNF, 14 ADR) e IA Local en desarrollo. **No** miden
+11 módulos, 57 RF, 53 CU, 57 HU, 14 RNF, 18 ADR) e IA Local en desarrollo. **No** miden
 efecto.
 
 ### Impactos (esperados)
@@ -331,19 +331,19 @@ enmarca la PWA y la automatización.
 ## C. Conceptos de requisitos, usabilidad y calidad
 
 ### Requisito funcional (RF)
-Qué debe **hacer** el sistema (funciones observables). BienestarPro: 34 RF.
+Qué debe **hacer** el sistema (funciones observables). BienestarPro: 57 RF.
 
 ### Requisito no funcional (RNF)
 Qué calidad debe tener el sistema (seguridad, rendimiento, usabilidad, disponibilidad).
-BienestarPro: 12 RNF.
+BienestarPro: 14 RNF.
 
 ### Caso de uso (CU)
 Descripción de una interacción entre un actor y el sistema para lograr un objetivo, con
-flujos principal, alternos y de excepción. BienestarPro: 30 CU.
+flujos principal, alternos y de excepción. BienestarPro: 53 CU.
 
 ### Historia de usuario (HU)
 Requisito expresado desde la perspectiva del usuario: «Como [rol], quiero [función] para
-[beneficio]», con criterios de aceptación. BienestarPro: 31 HU.
+[beneficio]», con criterios de aceptación. BienestarPro: 57 HU.
 
 ### Trazabilidad (RF ↔ CU ↔ HU)
 Enlace verificable entre requisito → caso de uso → historia de usuario: cada cosa que se

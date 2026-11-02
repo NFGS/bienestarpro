@@ -28,7 +28,8 @@ def leer_cu() -> dict[str, dict]:
         out[cid] = {
             "titulo": titulo,
             "actor": act.group(1).strip() if act else "Usuario",
-            "modulo": mod.group(1).strip() if mod else "",
+            "modulo": (mod.group(1).strip().split(" (")[0].replace(" en portería", "")
+                       if mod else ""),
         }
     return out
 
@@ -60,6 +61,7 @@ MODULO_ORDEN = [
     "M4 Administración", "M9 Fichas por jornada", "M2 Notificaciones",
     "M10 Contactos de emergencia", "M6 Noticias y campañas", "M7 Encuestas",
     "M8 Reuniones y agenda", "M5 Informes", "M11 IA Local",
+    "M1 Servicio de alimentación", "M3 Control de equipos portátiles",
 ]
 SLUG = {
     "M4 Administración": "dcu-m4", "M9 Fichas por jornada": "dcu-m9",
@@ -67,6 +69,8 @@ SLUG = {
     "M6 Noticias y campañas": "dcu-m6", "M7 Encuestas": "dcu-m7",
     "M8 Reuniones y agenda": "dcu-m8", "M5 Informes": "dcu-m5",
     "M11 IA Local": "dcu-m11",
+    "M1 Servicio de alimentación": "dcu-m1",
+    "M3 Control de equipos portátiles": "dcu-m3",
 }
 # relaciones conservadas (solo entre CU vigentes)
 RELACIONES = [("CU-19", "CU-18"), ("CU-25", "CU-18"), ("CU-30", "CU-18"), ("CU-32", "CU-18")]
@@ -178,8 +182,9 @@ def main():
             "dcu-general-a", "DCU-01A — Vista general: operación y comunicación (M4, M9, M2)", cus),
         "dcu-general-b": puml_vista(
             ["M10 Contactos de emergencia", "M6 Noticias y campañas", "M7 Encuestas",
-             "M8 Reuniones y agenda", "M5 Informes", "M11 IA Local"],
-            "dcu-general-b", "DCU-01B — Vista general: atención, servicios e IA Local (M10, M6, M7, M8, M5, M11)", cus),
+             "M8 Reuniones y agenda", "M5 Informes", "M11 IA Local",
+             "M1 Servicio de alimentación", "M3 Control de equipos portátiles"],
+            "dcu-general-b", "DCU-01B — Vista general: atención, servicios e IA Local (M10, M6, M7, M8, M5, M11, M1, M3)", cus),
     }
     for m in MODULO_ORDEN:
         pumls[SLUG[m]] = puml_modulo(m, cus)

@@ -126,7 +126,7 @@ Panel de diagnóstico inicial: cuatro tarjetas apiladas con ícono, título, tex
 
 **Texto alternativo**
 
-Panel de módulos: cuadrícula de 3×3 con nueve tarjetas iguales numeradas del 1 al 9 en el orden de lectura; el módulo 9, IA Local, es idéntico a los demás. Debajo, una leyenda con ocho puntos verdes llenos y uno hueco: 8 módulos de gestión más IA Local.
+Panel de módulos: cuadrícula de 4×3 con once tarjetas numeradas del 1 al 11; IA Local, servicio de alimentación y equipos portátiles se identifican. Debajo, una leyenda con once puntos: 9 módulos del MVP + 2 activables por centro.
 
 **Texto íntegro del panel (orden de lectura)**
 

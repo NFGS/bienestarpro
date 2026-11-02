@@ -1,0 +1,19 @@
+@startuml dcu-m3
+left to right direction
+skinparam packageStyle rectangle
+title DCU-M3 — Control de equipos portátiles
+
+actor "Vigilante / Portería" as VIGI
+actor "Coordinación de Bienestar" as COOR
+rectangle "Sistema" as SIS <<system>>
+
+usecase "CU-46\nRegistrar el ingreso de un equipo portátil" as CU46
+usecase "CU-47\nRegistrar la salida de un equipo portátil" as CU47
+usecase "CU-48\nIdentificar al propietario y al equipo" as CU48
+usecase "CU-49\nRegistrar un visitante" as CU49
+usecase "CU-50\nConsultar el historial de ingresos y salidas" as CU50
+usecase "CU-51\nGenerar el reporte de portería" as CU51
+usecase "CU-52\nSincronizar los registros de portería sin conexión" as CU52
+usecase "CU-53\nIniciar la sesión de portería" as CU53
+
+@enduml

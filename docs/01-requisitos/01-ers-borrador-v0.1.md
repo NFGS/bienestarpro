@@ -878,7 +878,8 @@ Las cifras de este cuadro son la **única fuente de verdad** de los documentos d
 | Historias de usuario (HU) | 57 | HU-01 a HU-57 |
 | Requisitos no funcionales (RNF) | 14 | RNF-01 a RNF-14 |
 | Reglas de negocio (RN) | 17 | RN-01 a RN-17 |
-| Architecture Decision Records (ADR) | 20 numerados; 16 redactados | Conteo de `docs/adr/README.md` (verificado el 2026-10-30) |
+| Architecture Decision Records (ADR) | 21 numerados | Conteo de `docs/adr/README.md` |
+| Decision Records redactados | 18 | Archivos de `docs/adr/` sin contar la plantilla (verificado el 2026-11-02) |
 
 Desglose por módulo:
 

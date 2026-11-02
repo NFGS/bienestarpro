@@ -6,7 +6,7 @@
 > v0.3. La decisión está en `docs/04-construccion/05-decision-m1-m3.md`.
 >
 > **Decisión del autor (2026-11-02):** la ponencia v4 se presentará con **11 módulos** y las cifras
-> **57 RF · 53 CU · 57 HU · 14 RNF · 14 ADR**. El plan de reconstrucción y la regla de comunicación
+> **57 RF · 53 CU · 57 HU · 14 RNF · 18 ADR**. El plan de reconstrucción y la regla de comunicación
 > están en [`08-decision-alcance-11.md`](./08-decision-alcance-11.md). Este archivo sigue siendo el
 > corte histórico de la v3 hasta que se ejecute esa reconstrucción.
 
@@ -17,56 +17,59 @@ Si algo no está aquí, no se afirma.
 ## 1. Premisas dadas por el autor (2026-10-26)
 
 1. Ya hubo reunión con el área de Bienestar al Aprendiz y **el sistema fue entregado**.
-2. Se **retiran** del proyecto presentado: el módulo de **entrega de refrigerios (M1)** y el
-   de **control de equipos/portátiles en portería (M3)**.
-3. Se **agrega** la **aplicación de IA Local** (M11) como módulo entregado.
+2. Se **incluyen** los once módulos del producto: los nueve del MVP y los dos módulos
+   activables por centro, **M1 servicio de alimentación** y **M3 control de equipos portátiles**.
+3. La **aplicación de IA Local** (M11) es un módulo entregado del MVP.
 4. La presentación debe ser consistente en todas sus partes (cifras, términos, módulos,
-   actores, referencias) y muy visual, dinámica y con piezas audiovisuales.
+   actores, referencias) y muy visual, dinámica y con piezas audiovisuales. El piloto y la
+   evaluación cubren nueve módulos; M1 y M3 son producto, no objeto de evaluación.
 
-## 2. Qué NO debe aparecer en ninguna diapositiva, imagen, video o nota
+## 2. Qué debe aparecer y con qué límites
 
-`refrigerio(s)`, `cafetería`, `portería`, `vigilante`, `visitante`, `portátil(es)`, `kiosco`,
-`QR de entrega`, `planilla de entrega`, `desperdicio`, `sobreproducción`, `filas`,
-`consolidado para cafetería`. Tampoco capturas de pantalla que muestren esos módulos
-(en `docs/04-construccion/evidencias/` descartar `rebanada-3-*`; inspeccionar `docs/03-ux/evidencias/`
-y descartar cualquier pantalla con esos términos).
+Los once módulos, incluidos **servicio de alimentación (M1)** y **control de equipos portátiles
+(M3)**, pueden nombrarse en láminas, videos y notas. M1 y M3 se presentan como módulos del
+producto, activables por centro y posteriores al MVP; no se atribuyen resultados de evaluación.
 
-Actores que permanecen: aprendices, instructores / directores de ficha, voceros,
-funcionarios de Bienestar (coordinación y auxiliares), superadmin (TI).
+Actores: aprendices, instructores / directores de ficha, voceros, funcionarios de Bienestar
+(coordinación y auxiliares), personal de cafetería y portería cuando el módulo lo requiera, y
+superadmin (TI).
 
-## 3. Módulos vigentes (9)
+No se usan capturas con datos personales reales. Las capturas de M1/M3 deben provenir de datos
+sintéticos y rotularse como tales.
+
+## 3. Módulos vigentes (11)
 
 | # | Módulo | Qué hace (texto aprobado) | Origen |
 |---|---|---|---|
-| 1 | Administración | Usuarios, roles, centros, auditoría y segundo factor (TOTP) | M4 |
+| 1 | Administración | Usuarios, roles, centros, auditoría, módulos por centro y segundo factor (TOTP) | M4 |
 | 2 | Fichas por jornada | Programas, fichas, aprendices, instructores y consentimientos | M9 |
 | 3 | Notificaciones | Hub multicanal: correo, WhatsApp y push, con preferencias, plantillas y acuses | M2 |
 | 4 | Contactos de emergencia | Acceso restringido y lecturas auditadas | M10 |
 | 5 | Noticias y campañas | Publicación segmentada y analítica básica | M6 |
 | 6 | Encuestas | Anonimato por diseño y resultados agregados | M7 |
 | 7 | Reuniones y agenda | Convocatoria, confirmación (RSVP), recordatorios y actas | M8 |
-| 8 | Informes | Informes consolidados periódicos y tablero de indicadores | M5 (sin planilla de entrega) |
-| 9 | **IA Local** | Preguntas sobre la normativa y los manuales del área, con citas; clasificación de mensajes | M11 (**nuevo**) |
+| 8 | Informes | Informes consolidados periódicos y tablero de indicadores | M5 |
+| 9 | **IA Local** | Preguntas sobre la normativa y los manuales del área, con citas; clasificación de mensajes | M11 |
+| 10 | Servicio de alimentación | Entrega de refrigerios con QR, planilla y consolidado para cafetería | M1 (opcional por centro) |
+| 11 | Control de equipos portátiles | Inventario, préstamo, kiosco de portería, visitantes y retención | M3 (opcional por centro) |
+
+M1 y M3 son módulos del producto activables por centro. El piloto y la evaluación de la
+investigación no los evalúan; esa distinción se declara al mostrarlos.
 
 ## 4. Cifras permitidas
 
 | Cifra | Valor | Estado | Cómo se obtuvo |
 |---|---|---|---|
-| Módulos | **9** | Derivada | 9 del piloto − M1 + IA Local = 9 (8 + IA) |
-| Requisitos funcionales | **30** | **Derivada** | 42 RF del ERS v0.1 − 10 de M1 (RF-12…21) − RF-27 (recordatorios de refrigerio) − RF-40 (planilla de entrega) |
-| Casos de uso | **26** | **Derivada** | 36 − CU-10…17 − CU-22 − CU-34 |
-| Historias de usuario | **27** | **Derivada** | 39 − HU-10…19 − HU-25 − HU-37 |
-| Requisitos no funcionales | **12** | Verificada | ERS (RNF-01…12) |
-| ADR redactados | **13** | Verificada | `docs/adr/README.md` (verificado 2026-10-21) |
-| Migraciones de BD | 21 | Verificada | `apps/api/drizzle/*.sql` — **no usar en diapositivas** (el módulo retirado sigue en el código) |
+| Módulos | **11** | Verificada | ERS v0.3 §11 y `SPEC.md` §2 |
+| Requisitos funcionales | **57** | Verificada | ERS v0.3 §11 |
+| Casos de uso | **53** | Verificada | `02-casos-de-uso.md` |
+| Historias de usuario | **57** | Verificada | `03-historias-usuario.md` |
+| Requisitos no funcionales | **14** | Verificada | ERS (RNF-01…14) |
+| ADR redactados | **18** | Verificada | `docs/adr/README.md` |
 
-> Las tres cifras derivadas (30 / 26 / 27) solo se sostienen si el autor actualiza el ERS,
-> los CU y las HU para reflejar el alcance nuevo. Los requisitos de IA Local **aún no están
-> redactados** (no hay RF/CU/HU de M11); la diapositiva dice "30 RF + requisitos de IA Local en
-> elaboración" o simplemente "30 RF" sin sumar IA. **No inventar un RF-43.**
->
-> **Prohibido** citar conteos de pruebas (50 API / 15 web) o de migraciones: incluyen el módulo
-> retirado y no se han vuelto a medir. Se permite: "pruebas automatizadas con integración continua".
+> Las cifras **57 / 53 / 57 / 14** incluyen M1 y M3. Si se muestra el subtotal del MVP, debe
+> rotularse como «MVP de nueve módulos» y no mezclarse con el total. No citar conteos de pruebas
+> ni de migraciones en las láminas.
 
 ## 5. Afirmaciones técnicas permitidas
 
@@ -95,7 +98,7 @@ funcionarios de Bienestar (coordinación y auxiliares), superadmin (TI).
 |---|---|
 | "Reduce X % el tiempo / las consultas" (cualquier cifra de mejora) | "La evaluación pre/post y la escala SUS están en curso" |
 | "Funciona sin conexión" (refiriéndose a la PWA) | Solo la **IA Local** "funciona sin internet" |
-| "Envía WhatsApp / push" | "Hub multicanal con adaptadores; correo operativo, WhatsApp y push conectables" |
+| "Envía WhatsApp / push en producción" | "Hub multicanal con adaptadores; correo operativo y push con VAPID configurable" |
 | "Cubre los tres centros de la Regional" | "Caso: Centro de Comercio y Turismo; replicable a otros centros" |
 | "costo casi nulo", "100 % código abierto" | "costo directo mínimo", "componentes de código abierto" |
 | "garantiza", "lista para escalar" | "diseñada para escalar", "potencialmente replicable" |
@@ -151,4 +154,4 @@ Correcciones respecto de la versión previa de 14 diapositivas:
 - M11 IA Local: migración 0030 con pgvector, sidecar FastAPI, API NestJS, pantalla `LocalAiPage`; **9/9** pruebas del sidecar, **8/8** integración con doble y **1/1 RAG real** con `qwen3.5:2b` (citas y recuperación híbrida).
 - PWA, sesión ADR-0021, anonimato de encuestas y módulos por centro ya están implementados y verificados.
 - La IA Local se ejecuta en Ollama local; no se envía texto a servicios externos. El detector de datos personales es mínimo (correos/teléfonos) y la revisión humana sigue siendo obligatoria.
-- Cifras de la ponencia: se mantiene el alcance de **9 módulos** (8 de gestión + IA Local); M1/M3 permanecen fuera del alcance de la presentación, aunque su código histórico siga en el repositorio.
+- Cifras de la ponencia v4: **11 módulos · 57 RF · 53 CU · 57 HU · 14 RNF · 18 ADR**. El piloto y la evaluación cubren nueve módulos; M1 y M3 son producto y no objeto de evaluación.

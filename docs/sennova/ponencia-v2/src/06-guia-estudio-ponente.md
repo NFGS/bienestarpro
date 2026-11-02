@@ -1,6 +1,6 @@
 # Guía de estudio del ponente — Encuentro de Investigación 2026
 
-**Proyecto:** BienestarPro (SENA GC-F-004 v3)
+**Proyecto:** BienestarPro (SENA GC-F-004 v4)
 **Ponente:** Nelson Fabián Gallego Sánchez
 **Evento:** Encuentro Departamental de Semilleros de Investigación 2026
 **Modalidad:** Ponencia en Curso · Semillero E-QUID
@@ -39,7 +39,7 @@ y no «desarrollador con slides».
 
 ## 3. Guion maestro por lámina (con frases ancla)
 
-Los tiempos provienen de tus notas del GC-F-004 v3. Las «frases ancla» son frases que
+Los tiempos provienen de tus notas del GC-F-004 v4. Las «frases ancla» son frases que
 debes poder decir sin leer; el resto fluye de la lámina.
 
 ### P1 · Portada [0:30]
@@ -150,7 +150,7 @@ debes poder decir sin leer; el resto fluye de la lámina.
 
 ### P14 · Resultados parciales [1:00]
 - **Marco correcto:** las cifras muestran *trazabilidad y alcance*, no efecto.
-- Cifras exactas: 9 módulos · 34 RF · 30 CU · 31 HU · 12 RNF · **14 ADR** (ver §6).
+- Cifras exactas: 11 módulos · 57 RF · 53 CU · 57 HU · 14 RNF · **18 ADR** (ver §6).
 - El efecto lo medirá la evaluación en curso (SUS y pre/post en 1–2 fichas).
 - **Guardarraíl absoluto (tu nota):** «No inventar resultados.»
 
@@ -217,7 +217,7 @@ Para cada uno: qué es en una frase y cómo lo explicarías ante el jurado.
 
 10. **Trazabilidad RF ↔ CU ↔ HU** — Cada requisito funcional se enlaza a su caso de
     uso y su historia de usuario: nada se construye sin origen ni justificación.
-    *Cifras de respaldo:* 34 RF · 30 CU · 31 HU · 12 RNF.
+    *Cifras de respaldo:* 57 RF · 53 CU · 57 HU · 14 RNF.
 
 ## 5. Banco de preguntas probables (con respuestas modelo)
 
@@ -356,7 +356,7 @@ documentada como decisión de arquitectura.»
 
 | Dónde | Dice | Debería decir | Acción |
 |-------|------|---------------|--------|
-| Lámina 9 (pie) | «13 decisiones documentadas (ADR)» | **14** (el repositorio tiene 14 ADRs: ADR-0002…ADR-0018, sin contar plantilla ni README; tus notas de la lámina 14 ya dicen «catorce») | Corregir la lámina o decir 14 en voz alta y consistentemente |
+| Lámina 9 (pie) | «18 decisiones documentadas (ADR)» | **18** (el índice de ADR tiene 18 archivos redactados) | Corregir la lámina o decir 14 en voz alta y consistentemente |
 | Lámina 13 (texto accesible) | «WCAG 21 AA» | «WCAG **2.1** AA» (versión 2.1, nivel AA) | Al hablarlo, di siempre «doble uno» / «dos punto uno» |
 
 Regla: cifra mal dicha ante un jurado es una cifra que el jurado cree. Elige la cifra
@@ -414,12 +414,12 @@ correcta una vez y repítela idéntica en todo el evento.
 - [ ] Guía impresa de bolsillo: solo frases ancla y cifras (§3, §4, §6) — nunca leer
 - [ ] Agua
 - [ ] Llegar 30–45 min antes; probar proyector, video y sonido
-- [ ] Verificar que la lámina 9 diga 14 ADRs (o preparada la corrección verbal)
+- [ ] Verificar que la lámina 9 diga 18 ADRs (o preparada la corrección verbal)
 - [ ] Respiración 4-7-8 antes de subir
 - [ ] Anotar las preguntas que no sepas responder → seguimiento posterior
 
 ---
 
 **Fuente:** extracto íntegro de «Ponencia - Encuentro de Investigación 2026 | BienestarPro
-(SENA GC-F-004 v3).pptx» (18 diapositivas, con notas y tiempos) más verificación del
-repositorio (`docs/adr/` con 14 ADRs).
+(SENA GC-F-004 v4).pptx» (18 diapositivas, con notas y tiempos) más verificación del
+repositorio (`docs/adr/` con 18 ADRs).

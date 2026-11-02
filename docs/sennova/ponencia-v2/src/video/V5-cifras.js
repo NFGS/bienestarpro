@@ -5,12 +5,12 @@
 
   const NAVY = '#00304D', TITLE_NAVY = '#002C45', GREEN = '#39A900', DEEP = '#007832', INK = '#202A19', SURFACE = '#F6F6F6';
   const DATA = [
-    { n: 9,  lines: ['módulos'],                              icon: 'widgets' },
-    { n: 34, lines: ['requisitos', 'funcionales'],            icon: 'checklist' },
-    { n: 30, lines: ['casos de uso'],                         icon: 'account_tree' },
-    { n: 31, lines: ['historias', 'de usuario'],              icon: 'menu_book' },
-    { n: 12, lines: ['requisitos no', 'funcionales'],         icon: 'shield' },
-    { n: 14, lines: ['decisiones de', 'arquitectura', '(ADR)'], icon: 'architecture' },
+    { n: 11, lines: ['módulos'],                              icon: 'widgets' },
+    { n: 57, lines: ['requisitos', 'funcionales'],            icon: 'checklist' },
+    { n: 53, lines: ['casos de uso'],                         icon: 'account_tree' },
+    { n: 57, lines: ['historias', 'de usuario'],              icon: 'menu_book' },
+    { n: 14, lines: ['requisitos no', 'funcionales'],         icon: 'shield' },
+    { n: 18, lines: ['decisiones de', 'arquitectura', '(ADR)'], icon: 'architecture' },
   ];
 
   const svg = document.getElementById('stage');

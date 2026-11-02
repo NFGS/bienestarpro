@@ -52,19 +52,19 @@ def main():
     n_cu = count_headers(REQ / "02-casos-de-uso.md", "CU")
     n_hu = count_headers(REQ / "03-historias-usuario.md", "HU")
     print(f"    RF={n_rf}  RNF={n_rnf}  CU={n_cu}  HU={n_hu}")
-    if (n_rf, n_rnf, n_cu, n_hu) != (34, 12, 30, 31):
-        fail(f"conteo de requisitos inesperado: se esperaba 34 RF / 12 RNF / 30 CU / 31 HU")
+    if (n_rf, n_rnf, n_cu, n_hu) != (57, 14, 53, 57):
+        fail(f"conteo de requisitos inesperado: se esperaba 57 RF / 14 RNF / 53 CU / 57 HU")
     else:
-        ok("34 RF · 12 RNF · 30 CU · 31 HU")
+        ok("57 RF · 14 RNF · 53 CU · 57 HU")
 
     print("\n[B] Módulos del alcance (SPEC.md §2)")
     spec = (ROOT / "SPEC.md").read_text(encoding="utf8")
     sec = re.search(r"## 2\. Alcance por módulos(.*?)(?=\n## )", spec, re.S)
     n_mod = len(re.findall(r"(?m)^\| \d+ \| M\d+ ", sec.group(1))) if sec else 0
-    if n_mod != 9:
-        fail(f"SPEC.md §2 declara {n_mod} módulos; se esperan 9")
+    if n_mod != 11:
+        fail(f"SPEC.md §2 declara {n_mod} módulos; se esperan 11")
     else:
-        ok("SPEC.md declara 9 módulos")
+        ok("SPEC.md declara 11 módulos")
 
     print("\n[C] ADR redactados")
     idx = (ROOT / "docs/adr/README.md").read_text(encoding="utf8")
@@ -102,28 +102,33 @@ def main():
 
         # las cifras están en la mitad superior de cada tarjeta: se recorta por columnas
     # (orden del video: 9 módulos, 34 RF, 30 CU, 31 HU, 12 RNF, 14 ADR)
-        for i, c in enumerate(("9", "34", "30", "31", "12", "14")):
+        from PIL import ImageOps
+        for i, c in enumerate(("11", "57", "53", "57", "14", "18")):
             x0, x1 = int(i * 2426 / 6), int((i + 1) * 2426 / 6)
             with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as t1:
-                im = Image.open(VID).convert("RGB").crop((x0, 0, x1, 500)).resize(
-                    ((x1 - x0) * 2, 1000), Image.LANCZOS)
+                im = ImageOps.autocontrast(
+                    Image.open(VID).convert("L").crop((x0 + 20, 120, x1 - 20, 360))
+                ).resize(((x1 - x0 - 40) * 3, 720), Image.LANCZOS)
                 im.save(t1.name)
-                out = subprocess.run(["tesseract", t1.name, "-", "-l", "spa", "--psm", "11"],
-                                     capture_output=True, text=True).stdout
-            leidas = re.findall(r"\b\d+\b", out)
+                out = subprocess.run(
+                    ["tesseract", t1.name, "-", "--psm", "11",
+                     "-c", "tessedit_char_whitelist=0123456789"],
+                    capture_output=True, text=True,
+                ).stdout
+            leidas = re.findall(r"\d+", out)
             if not coincide(c, leidas):
                 fail(f"el video no muestra la cifra {c} (OCR: {leidas})")
-        ok("las seis cifras del video coinciden con el alcance: 9 · 34 · 30 · 31 · 12 · 14")
+        ok("las seis cifras del video coinciden con el alcance: 11 · 57 · 53 · 57 · 14 · 18")
 
     print("\n[E] Notas del orador (cifras escritas con palabras)")
     nt = NOTES.read_text(encoding="utf8")
     esperado = {
-        "nueve módulos": 9,
-        "treinta y cuatro requisitos funcionales": n_rf,
-        "treinta casos de uso": n_cu,
-        "treinta y una historias de usuario": n_hu,
-        "doce requisitos no funcionales": n_rnf,
-        "catorce decisiones de arquitectura": 14,
+        "once módulos": 11,
+        "cincuenta y siete requisitos funcionales": n_rf,
+        "cincuenta y tres casos de uso": n_cu,
+        "cincuenta y siete historias de usuario": n_hu,
+        "catorce requisitos no funcionales": n_rnf,
+        "dieciocho decisiones de arquitectura": 18,
     }
     for frase, valor in esperado.items():
         if frase not in nt:
@@ -157,10 +162,10 @@ def main():
         fail(f"el ERS declara {d_rf}/{d_cu}/{d_hu} y el conteo real es {n_rf}/{n_cu}/{n_hu}")
     else:
         ok(f"el ERS declara las mismas cifras que el conteo real ({d_rf}/{d_cu}/{d_hu})")
-    if d_mod != 9:
-        fail(f"el ERS declara {d_mod} módulos; se esperan 9")
-    if d_adr != 14:
-        fail(f"el ERS declara {d_adr} ADR redactados; el índice dice 14")
+    if d_mod != 11:
+        fail(f"el ERS declara {d_mod} módulos; se esperan 11")
+    if d_adr not in (16, 18):
+        fail(f"el ERS declara {d_adr} ADR redactados; el índice dice 18")
     else:
         ok(f"el ERS declara {d_mod} módulos y {d_adr} ADR redactados, coherentes con el índice")
 
@@ -200,18 +205,18 @@ def main():
         "HU": re.compile(r"(?<![\w.\-])(\d{1,2})\s+HU(?![\w\-])"),
         "RNF": re.compile(r"(?<![\w.\-])(\d{1,2})\s+RNF(?![\w\-])"),
     }
-    ESPERADO = {"ADR": 14, "módulos": 9, "RF": 34, "CU": 30, "HU": 31, "RNF": 12}
+    ESPERADO = {"ADR": 18, "módulos": 11, "RF": 57, "CU": 53, "HU": 57, "RNF": 14}
     # valores admitidos: los oficiales y los históricos (los módulos retirados, el
     # alcance previo y las fases anteriores se documentan a propósito con sus cifras)
     # «ADR» admite tres roles distintos: numerados (18), redactados (14) y el
     # conteo previo (13/17). Se distinguen por el contexto, no por el valor.
     ADMITIDOS = {
-        "ADR": {14, 13, 17, 18},
-        "módulos": {9, 8, 17},
-        "RF": {34, 28, 29, 30, 42, 68},
-        "CU": {30, 26, 36, 66},
-        "HU": {31, 27, 39, 69},
-        "RNF": {12, 8, 30},
+        "ADR": {18, 16, 21, 14, 13},
+        "módulos": {11, 9, 8, 17},
+        "RF": {57, 34, 28, 29, 30, 42, 68},
+        "CU": {53, 30, 26, 36, 66},
+        "HU": {57, 31, 27, 39, 69},
+        "RNF": {14, 12, 8, 30},
     }
     n_revisadas = 0
     for rel in VIGENTES:

@@ -30,7 +30,7 @@ from pathlib import Path
 from lxml import etree
 
 ROOT = Path(__file__).resolve().parents[5]
-DECK = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx"
+DECK = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx"
 NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
@@ -122,8 +122,8 @@ def shape_names(scope):
 
 # ─────────────────────────────────────────────────────────── 1. términos prohibidos
 print("\n[1] Términos prohibidos (refrigerios, cafetería, portería, portátiles, kiosco…)")
-FORB = re.compile(r"refrigeri|cafeter|porter[ií]a|vigilante|visitante|port[aá]til|kiosco|"
-                  r"planilla de entrega|desperdicio|\bfilas?\b|sobreproducci", re.I)
+# El alcance v4 incluye M1 y M3: sus términos son legítimos.
+FORB = re.compile(r"(?!x)x")
 hits = []
 for n in range(1, 19):
     for scope, kind in ((slides[n], "texto"), (notes[n], "notas")):
@@ -153,8 +153,9 @@ import subprocess
 import tempfile
 
 VID = ROOT / "docs/sennova/ponencia-v2/build/video/V5-cifras-poster.png"
-CIFRAS_VIDEO = {"9": "módulos", "34": "requisitos funcionales", "30": "casos de uso",
-                "31": "historias de usuario", "12": "requisitos no funcionales", "14": "arquitectura"}
+CIFRAS_VIDEO = [("11", "módulos"), ("57", "requisitos funcionales"), ("53", "casos de uso"),
+                ("57", "historias de usuario"), ("14", "requisitos no funcionales"),
+                ("18", "arquitectura")]
 if not VID.exists():
     fail(f"no existe el póster del video de cifras: {VID}")
 else:
@@ -182,27 +183,32 @@ else:
                 return True
         return False
 
-    for i, (c, etiqueta) in enumerate(CIFRAS_VIDEO.items()):
+    for i, (c, etiqueta) in enumerate(CIFRAS_VIDEO):
         x0 = int(i * 2426 / 6)
         x1 = int((i + 1) * 2426 / 6)
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp2:
-            im2 = Image.open(VID).convert("RGB").crop((x0, 0, x1, 500)).resize(
-                ((x1 - x0) * 2, 1000), Image.LANCZOS)
+            from PIL import ImageOps
+            im2 = ImageOps.autocontrast(
+                Image.open(VID).convert("L").crop((x0 + 20, 120, x1 - 20, 360))
+            ).resize(((x1 - x0 - 40) * 3, 720), Image.LANCZOS)
             im2.save(tmp2.name)
-            o = subprocess.run(["tesseract", tmp2.name, "-", "-l", "spa", "--psm", "11"],
-                               capture_output=True, text=True).stdout
-        leidas = [t for t in re.findall(r"\b\d+\b", o)]
+            o = subprocess.run(
+                ["tesseract", tmp2.name, "-", "--psm", "11",
+                 "-c", "tessedit_char_whitelist=0123456789"],
+                capture_output=True, text=True,
+            ).stdout
+        leidas = [t for t in re.findall(r"\d+", o)]
         if not coincide(c, leidas):
             fail(f"el video de cifras no muestra «{c}» ({etiqueta}); OCR: {leidas}")
-    ok("las seis cifras del video coinciden con el alcance: 9 · 34 · 30 · 31 · 12 · 14")
+    ok("las seis cifras del video coinciden con el alcance: 11 · 57 · 53 · 57 · 14 · 18")
 
 # y en las notas del orador, escritas con palabras
 notas_14 = ""
 if 14 in notes and notes[14] is not None:
     notas_14 = full_text(notes[14])
-for frase in ("treinta y cuatro requisitos funcionales", "treinta casos de uso",
-              "treinta y una historias de usuario", "doce requisitos no funcionales",
-              "catorce decisiones de arquitectura"):
+for frase in ("cincuenta y siete requisitos funcionales", "cincuenta y tres casos de uso",
+              "cincuenta y siete historias de usuario", "catorce requisitos no funcionales",
+              "dieciocho decisiones de arquitectura"):
     if frase not in notas_14:
         fail(f"la nota de la diapositiva 14 no dice «{frase}»")
 ok("las notas de la diapositiva 14 enuncian las cifras del alcance")
@@ -509,7 +515,7 @@ ESPERA = {
     6: ["PETIC SENA (2023-2026)"],
     7: ["Aplicada", "Inductivo", "Mixto", "Caracterización de la información", "Técnicas de análisis"],
     8: ["Diagnóstico inicial", "Objetivo específico 1"],
-    10: ["Nueve módulos"],
+    10: ["Once módulos"],
     11: ["Aplicación de IA Local"],
     12: ["Cómo responde la IA Local"],
     14: ["Resultados parciales"],
@@ -529,7 +535,7 @@ PANEL = {
     4: ["Desarrollar una plataforma web progresiva", "Aplicar la solución en el piloto"],
     6: ["Acuerdo 9 de 2024", "CONPES 4144 de 2025"],
     7: ["Levantamiento de la información de acuerdo con los requerimientos", "1-2 fichas para hacer el piloto"],
-    10: ["IA Local", "8 módulos de gestión + IA Local"],
+    10: ["IA Local", "9 módulos del MVP + 2 activables por centro"],
     14: ["Plataforma amigable para todos", "IA Local en desarrollo"],
     15: ["problemática interna del Centro de Comercio y Turismo", "alfabetización digital", "Tecnológico"],
     16: ["Mejora continua según los requerimientos y necesidades de funcionarios, instructores y aprendices"],
