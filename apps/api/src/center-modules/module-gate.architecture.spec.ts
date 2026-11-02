@@ -116,6 +116,8 @@ const OPTIONAL_MODULES_WITHOUT_HTTP: readonly ModuleKey[] = [];
  * y dónde está la prueba. Un archivo nuevo con `setInterval`, una cola o `@Cron` debe entrar aquí.
  */
 const PERIODIC_JOBS: Readonly<Record<string, string>> = {
+  'reports/reports.scheduler.ts':
+    'reports: ReportsScheduler.runScheduled genera el consolidado y lo encola por el hub solo para centros con el módulo activo (reports.integration.spec.ts).',
   'meetings/meetings.scheduler.ts':
     'meetings: MeetingsService.runReminders omite los centros con el módulo apagado (meetings.modules.integration.spec.ts, meetings.service.spec.ts).',
   'notifications/notifications.relay.ts':

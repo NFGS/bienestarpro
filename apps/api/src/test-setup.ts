@@ -23,3 +23,6 @@ process.env.RATE_LIMIT_ENABLED = 'false';
 // Sin ruido en la salida de las pruebas: las que verifican registros crean su propio
 // registrador con un destino en memoria.
 process.env.LOG_LEVEL = 'silent';
+
+// El planificador de informes tampoco arranca en pruebas; cada spec invoca `runScheduled()`.
+process.env.REPORTS_SCHEDULER_ENABLED = 'false';

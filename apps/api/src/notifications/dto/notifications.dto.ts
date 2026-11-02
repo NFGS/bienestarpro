@@ -23,7 +23,7 @@ export const NOTIFICATION_CHANNELS = ['push', 'whatsapp', 'email'] as const;
  * Origen de un aviso (`notifications.source_type`): el recurso de negocio que lo generó. M2 no
  * depende de M1: cualquier módulo que avise consulta sus acuses por aquí.
  */
-export const NOTIFICATION_SOURCE_TYPES = ['event', 'publication', 'survey', 'meeting'] as const;
+export const NOTIFICATION_SOURCE_TYPES = ['event', 'publication', 'survey', 'meeting', 'report'] as const;
 export type NotificationSourceType = (typeof NOTIFICATION_SOURCE_TYPES)[number];
 
 /** `GET /notifications?sourceType=&sourceId=`: ambos son obligatorios (nunca un listado sin filtro). */

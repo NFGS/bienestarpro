@@ -1,5 +1,8 @@
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { notifications } from '../db/schema';
+import { ReportsScheduler } from './reports.scheduler';
 import {
   createTwoCenters,
   type TestCenter,
@@ -105,6 +108,31 @@ describe('M5 Informes: comparación y exportables', () => {
       expect(pdf.statusCode, pdf.body).toBe(200);
       expect(pdf.headers['content-type']).toContain('application/pdf');
       expect(pdf.rawPayload.subarray(0, 4).toString()).toBe('%PDF');
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+});
+
+
+describe('M5 Informes: envío programado por el hub', () => {
+  it('encola el informe de cada centro activo para su coordinación', async () => {
+    const ctx = await createTwoCenters({ tag: 'm5-scheduler', enableModules: ['reports'] });
+    const { A } = ctx;
+    try {
+      const scheduler = ctx.app.get(ReportsScheduler);
+      const result = await scheduler.runScheduled({ centerIds: [A.id], force: true });
+      expect(result).toEqual({ centers: 1, queued: 1 });
+
+      const rows = await ctx.inTenant(A, (tx) =>
+        tx.select().from(notifications).where(eq(notifications.centerId, A.id)),
+      );
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        sourceType: 'report',
+        sourceId: A.id,
+        type: 'informe_periodico',
+      });
     } finally {
       await ctx.cleanup();
     }

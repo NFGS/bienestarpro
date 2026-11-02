@@ -56,7 +56,11 @@ export class ReportsService {
   }
 
   async summary(actor: AuthenticatedUser): Promise<ReportSummary> {
-    const centerId = this.tenant(actor);
+    return this.summaryForCenter(this.tenant(actor));
+  }
+
+  /** Consolidado de un centro; lo usa el tablero y el planificador programado. */
+  async summaryForCenter(centerId: string): Promise<ReportSummary> {
     return this.dbService.withTenant(centerId, async (db) => {
       const now = new Date();
       const [learnerRow] = await db
