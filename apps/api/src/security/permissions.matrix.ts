@@ -207,4 +207,15 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('POST', '/api/meetings/:id/rsvp', ALL_ROLES, 'Confirma o rechaza; solo si fue convocado como persona.', 'meetings'),
   allow('PUT', '/api/meetings/:id/minutes', MANAGE, 'Registra o versiona el acta.', 'meetings'),
   allow('PATCH', '/api/meetings/:id/minutes/commitments/:commitmentId', MANAGE, 'Marca un compromiso del acta.', 'meetings'),
+
+  // ---- M5 Informes ----
+  allow('GET', '/api/reports/summary', MANAGE, 'Tablero consolidado del centro, sin aceptar centerId del cliente.', 'reports'),
+  allow('GET', '/api/reports/summary/export', MANAGE, 'CSV del informe consolidado del centro.', 'reports'),
+
+  // ---- M11 IA Local ----
+  allow('GET', '/api/ai/documents', MANAGE, 'Base documental del centro; nunca regional en este corte.', 'local_ai'),
+  allow('POST', '/api/ai/documents', MANAGE, 'Indexa un documento en la base local; no sale del equipo.', 'local_ai'),
+  allow('DELETE', '/api/ai/documents/:id', MANAGE, 'Borra el documento y sus fragmentos del centro.', 'local_ai'),
+  allow('POST', '/api/ai/query', ALL_ROLES, 'Consulta RAG con citas; el servicio limita al centro del actor.', 'local_ai'),
+  allow('POST', '/api/ai/classify', MANAGE, 'Clasificación de mensajes por tema y tono.', 'local_ai'),
 ];

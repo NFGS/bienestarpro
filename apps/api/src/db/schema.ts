@@ -14,6 +14,7 @@ import {
   unique,
   uniqueIndex,
   uuid,
+  vector,
 } from 'drizzle-orm/pg-core';
 
 /**
@@ -946,3 +947,66 @@ export const meetingMinuteRevisions = pgTable('meeting_minute_revisions', {
     .notNull()
     .defaultNow(),
 });
+
+
+/**
+ * M11 — IA Local (RF-43 a RF-46). Documentos y fragmentos indexados por centro.
+ *
+ * El texto se guarda en `ai_chunks.content`; el vector de 1024 dimensiones lo calcula el sidecar
+ * con `qwen3-embedding:0.6b`. La columna `search` es un `tsvector` generado por PostgreSQL y se
+ * declara solo en la migración (no en Drizzle) porque el ORM no la inserta.
+ *
+ * RLS FORCE por `center_id` (migración 0030). Los documentos NO son regionales en este primer
+ * corte: cada centro indexa su propia base documental; la compartición regional queda para una
+ * migración posterior.
+ */
+export const aiDocuments = pgTable(
+  'ai_documents',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    title: text('title').notNull(),
+    sourceName: text('source_name'),
+    /** txt | md | html | pdf | docx */
+    sourceType: text('source_type').notNull().default('txt'),
+    /** SHA-256 del texto normalizado: evita indexar dos veces el mismo documento en el centro. */
+    checksum: text('checksum').notNull(),
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('ai_documents_center_checksum_unique').on(
+      table.centerId,
+      table.checksum,
+    ),
+  ],
+);
+
+export const aiChunks = pgTable(
+  'ai_chunks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    documentId: uuid('document_id')
+      .notNull()
+      .references(() => aiDocuments.id, { onDelete: 'cascade' }),
+    position: integer('position').notNull(),
+    content: text('content').notNull(),
+    tokens: integer('tokens').notNull().default(0),
+    embedding: vector('embedding', { dimensions: 1024 }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('ai_chunks_document_position_unique').on(
+      table.documentId,
+      table.position,
+    ),
+    index('ai_chunks_center_idx').on(table.centerId),
+  ],
+);

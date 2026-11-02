@@ -51,8 +51,8 @@ const DEFAULTS: Record<ModuleKey, readonly [boolean, boolean]> = {
   publications: [true, true],
   surveys: [true, true],
   meetings: [true, true],
-  reports: [false, false], // por defecto activo, pero aún no existe
-  local_ai: [false, false], // idem
+  reports: [false, true], // disponible; rollout apagado en centros existentes
+  local_ai: [false, true], // disponible; rollout apagado en centros existentes
   snacks: [false, true], // M1 existe pero nace inactivo
   equipment: [false, false], // M3: inactivo y no disponible
 };
@@ -168,8 +168,8 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
       for (const module of body.modules) {
         expect(module.enabled, module.key).toBe(module.available);
       }
-      // snacks existe y por eso aparece como disponible (y «activo» para el superadmin regional); reports no existe.
-      expect(summary(body.modules)).toMatchObject({ snacks: [true, true], reports: [false, false], surveys: [true, true] });
+      // snacks existe y aparece disponible; reports/local_ai también, pero apagados por rollout.
+      expect(summary(body.modules)).toMatchObject({ snacks: [true, true], reports: [true, true], local_ai: [true, true], surveys: [true, true] });
     });
 
     it('lo que cambia en un centro no cambia lo que ve el superadmin regional (no pertenece a ninguno)', async () => {
@@ -240,8 +240,8 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
           });
           expect(moduleOf(body, 'reports')).toMatchObject({
             enabled: false,
-            available: false,
-            canEnable: { allowed: false, reason: 'No se puede activar «Informes» porque todavía no está construido.' },
+            available: true,
+            canEnable: { allowed: true, reason: null },
           });
         }
       }
@@ -490,8 +490,6 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
 
     describe('módulos no disponibles', () => {
       it.each([
-        ['reports', 'Informes'],
-        ['local_ai', 'IA Local'],
         ['equipment', 'Control de equipos portátiles (portería)'],
       ])('«%s» no se puede activar: 409 MODULE_NOT_AVAILABLE, sin escribir ni auditar', async (key, name) => {
         const res = await put(ctx.regionalSuperadmin, A.id, key, true);
@@ -507,19 +505,6 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
         expect(await newTrail(A)).toEqual([]);
       });
 
-      it('desactivar uno que no está disponible (por defecto «activo») deja fijada la decisión; repetirla no cambia nada', async () => {
-        // «reports» es activo por defecto pero no existe, así que hoy está inactivo. Pedir «inactivo» no
-        // cambia lo que se ve, pero guarda la decisión: el día que exista no se enciende por sorpresa.
-        const first = await put(ctx.regionalSuperadmin, A.id, 'reports', false);
-        expect(first.statusCode, first.body).toBe(200);
-        expect(first.json().changed).toBe(true);
-        expect((await rowsOf(A)).map((row) => [row.moduleKey, row.enabled])).toEqual([['reports', false]]);
-        expect((await newTrail(A)).map((entry) => entry.action)).toEqual(['center_module.disabled']);
-
-        const again = await put(ctx.regionalSuperadmin, A.id, 'reports', false);
-        expect(again.json().changed).toBe(false);
-        expect(await newTrail(A)).toHaveLength(1);
-      });
     });
 
     describe('validación de la petición', () => {
@@ -602,7 +587,7 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
 
     it('lo rechazado y lo que no cambia nada no se audita', async () => {
       await put(ctx.regionalSuperadmin, A.id, 'administration', false); // 409
-      await put(ctx.regionalSuperadmin, A.id, 'reports', true); // 409
+      await put(ctx.regionalSuperadmin, A.id, 'equipment', true); // 409
       await put(ctx.regionalSuperadmin, A.id, 'nada', true); // 404
       await put(A.users.coordinacion, A.id, 'surveys', false); // 403
       await put(ctx.regionalSuperadmin, A.id, 'surveys', true); // no-op
@@ -873,7 +858,11 @@ describe('forma del catálogo respecto a la API (guardas de coherencia)', () => 
     const implemented = availableModuleKeys(MODULE_CATALOG);
     for (const definition of MODULE_CATALOG) {
       const available = implemented.has(definition.key);
-      expect(DEFAULTS[definition.key], definition.key).toEqual([available && definition.defaultEnabled, available]);
+      // Los centros de esta prueba son anteriores al lanzamiento de M11: aplica rolloutDefault.
+      const enabledByDefault = definition.rolloutDefault
+        ? definition.rolloutDefault.existingCentersEnabled
+        : definition.defaultEnabled;
+      expect(DEFAULTS[definition.key], definition.key).toEqual([available && enabledByDefault, available]);
     }
   });
 });

@@ -30,11 +30,13 @@ import GroupDetailPage from './pages/GroupDetailPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
 import InvitedMeetingsPage from './pages/InvitedMeetingsPage';
+import LocalAiPage from './pages/LocalAiPage';
 import LoginPage from './pages/LoginPage';
 import MeetingDetailPage from './pages/MeetingDetailPage';
 import MeetingsPage from './pages/MeetingsPage';
 import PreferencesPage from './pages/PreferencesPage';
 import PublicationsPage from './pages/PublicationsPage';
+import ReportsPage from './pages/ReportsPage';
 import SurveyAnswerPage from './pages/SurveyAnswerPage';
 import SurveysPage from './pages/SurveysPage';
 import TemplatesPage from './pages/TemplatesPage';
@@ -55,7 +57,9 @@ type View =
   | 'surveys'
   | 'meetings'
   | 'meeting-detail'
-  | 'centers';
+  | 'centers'
+  | 'reports'
+  | 'local-ai';
 
 const MANAGER_ROLES = ['superadmin', 'coordinacion'];
 
@@ -72,6 +76,8 @@ const MODULE_OF_VIEW: Partial<Record<View, ModuleKey>> = {
   events: 'snacks',
   'event-detail': 'snacks',
   delivery: 'snacks',
+  reports: 'reports',
+  'local-ai': 'local_ai',
 };
 
 function App() {
@@ -424,6 +430,25 @@ function Views({ session, onLogout }: ViewsProps) {
   if (view === 'centers' && session.user.role === 'superadmin') {
     return (
       <CentersPage token={session.accessToken} onBack={() => setView('home')} />
+    );
+  }
+
+  if (view === 'reports' && MANAGER_ROLES.includes(session.user.role)) {
+    return (
+      <ReportsPage
+        token={session.accessToken}
+        onBack={() => setView('home')}
+      />
+    );
+  }
+
+  if (view === 'local-ai') {
+    return (
+      <LocalAiPage
+        token={session.accessToken}
+        role={session.user.role}
+        onBack={() => setView('home')}
+      />
     );
   }
 

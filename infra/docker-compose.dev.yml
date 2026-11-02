@@ -2,7 +2,7 @@ name: bienestarpro-dev
 
 services:
   postgres:
-    image: postgres:17
+    image: pgvector/pgvector:pg17
     container_name: bienestarpro-postgres
     environment:
       POSTGRES_USER: bienestarpro

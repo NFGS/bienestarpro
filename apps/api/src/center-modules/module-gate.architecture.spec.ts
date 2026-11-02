@@ -21,8 +21,9 @@
  *     snacks (M1)               EventsController, LearnerDeliveriesController,
  *                               NotificationsController.listEventNotifications (por MÉTODO) y,
  *                               sin sesión, PublicController (`POST /public/confirmations`)
- *     reports (M5), local_ai (M11), equipment (M3): aún sin controladores. Cuando existan, su
- *                               controlador se registra aquí con su clave o esta prueba falla.
+ *     reports (M5)             ReportsController
+ *     local_ai (M11)           LocalAiController
+ *     equipment (M3): aún sin controlador. Cuando exista, se registra aquí o esta prueba falla.
  *
  * QUÉ GARANTIZA
  *   1. Todo controlador registrado está clasificado en `OWNERSHIP`, y nada en `OWNERSHIP` sobra.
@@ -103,6 +104,8 @@ const OWNERSHIP: Readonly<Record<string, ControllerOwnership>> = {
   EventsController: { module: 'snacks' },
   LearnerDeliveriesController: { module: 'snacks' },
   PublicController: { module: 'snacks', public: true },
+  LocalAiController: { module: 'local_ai' },
+  ReportsController: { module: 'reports' },
 };
 
 /** Módulos opcionales con código que, por excepción, NO exponen ninguna ruta HTTP. Hoy ninguno. */

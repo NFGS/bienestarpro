@@ -41,7 +41,7 @@ describe('CenterModulesService.onModuleInit', () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     serviceWith().service.onModuleInit();
     expect(log).toHaveBeenCalledExactlyOnceWith(
-      'Módulos disponibles en el despliegue: administration, directory, notifications, emergency_contacts, publications, surveys, meetings, snacks.',
+      'Módulos disponibles en el despliegue: administration, directory, notifications, emergency_contacts, publications, surveys, meetings, reports, local_ai, snacks.',
     );
   });
 
@@ -78,7 +78,7 @@ describe('CenterModulesService: rechazos que no tocan la base de datos', () => {
         expect(module.enabled, module.key).toBe(module.available);
       }
       expect(view.modules.find((module) => module.key === 'snacks')).toMatchObject({ enabled: true, available: true });
-      expect(view.modules.find((module) => module.key === 'reports')).toMatchObject({ enabled: false, available: false });
+      expect(view.modules.find((module) => module.key === 'reports')).toMatchObject({ enabled: true, available: true });
       expect(dbService.withTenant).not.toHaveBeenCalled();
     });
 

@@ -1538,3 +1538,132 @@ export function setCenterModule(
     },
   );
 }
+
+// ---------- M11 IA Local ----------
+
+export interface AiDocumentRow {
+  id: string;
+  title: string;
+  sourceName: string | null;
+  sourceType: string;
+  sizeBytes: number;
+  createdAt: string;
+  chunks: number;
+}
+
+export interface AiCitation {
+  number: number;
+  documentId: string;
+  title: string;
+  fragment: string;
+  unit: string | null;
+}
+
+export interface AiAnswer {
+  answer: string;
+  found: boolean;
+  citations: AiCitation[];
+  model: string | null;
+}
+
+export interface AiClassification {
+  tema: string | null;
+  tono: string | null;
+  valido: boolean;
+}
+
+export function listAiDocuments(token: string): Promise<AiDocumentRow[]> {
+  return request<AiDocumentRow[]>('/ai/documents', { headers: authHeaders(token) });
+}
+
+export function createAiDocument(
+  token: string,
+  payload: {
+    title: string;
+    sourceName?: string;
+    sourceType: 'txt' | 'md' | 'html' | 'pdf' | 'docx';
+    content?: string;
+    fileBase64?: string;
+    fileName?: string;
+  },
+): Promise<{ id: string; title: string; sourceType: string; chunks: number }> {
+  return request('/ai/documents', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAiDocument(token: string, id: string): Promise<{ ok: boolean }> {
+  return request(`/ai/documents/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+}
+
+export function queryAi(
+  token: string,
+  question: string,
+): Promise<AiAnswer> {
+  return request<AiAnswer>('/ai/query', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ question }),
+  });
+}
+
+export function classifyAi(
+  token: string,
+  text: string,
+): Promise<AiClassification> {
+  return request<AiClassification>('/ai/classify', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({ text }),
+  });
+}
+
+// ---------- M5 Informes ----------
+
+export interface ReportSummary {
+  generatedAt: string;
+  centerId: string;
+  learners: { total: number; active: number };
+  groups: { total: number; active: number };
+  programs: { total: number; active: number };
+  users: { total: number; active: number };
+  consents: { total: number; active: number };
+  publications: { total: number; published: number };
+  surveys: { total: number; published: number; responses: number };
+  meetings: { total: number; scheduled: number; completed: number; upcoming: number };
+  notifications: { total: number; sent: number; failed: number };
+  ai: { documents: number; chunks: number };
+}
+
+export function getReportSummary(token: string): Promise<ReportSummary> {
+  return request<ReportSummary>('/reports/summary', { headers: authHeaders(token) });
+}
+
+/** Descarga el CSV consolidado del centro. */
+export async function downloadReportCsv(token: string): Promise<void> {
+  const res = await fetchWithSession('/reports/summary/export', {
+    headers: authHeaders(token),
+  });
+  if (!res.ok) {
+    const cause = await readApiError(res);
+    throw new ApiError('No se pudo exportar el informe.', cause.code, {
+      status: cause.status,
+      module: cause.module,
+    });
+  }
+  const disposition = res.headers.get('content-disposition') ?? '';
+  const filename =
+    /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'informe-bienestarpro.csv';
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}

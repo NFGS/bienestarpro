@@ -181,30 +181,35 @@ export const MODULE_CATALOG: ModuleCatalog<ModuleKey> = [
     implemented: true,
   },
   {
-    // Se pasa a `implemented: true` cuando se construya el paquete H1, JUNTO con `rolloutDefault`
-    // (cabecera, «CÓMO LANZAR UN MÓDULO NUEVO»): si no, queda activo en todos los centros existentes.
+    // Paquete H1: ya existe el código. Nace apagado en los centros existentes (rolloutDefault).
     id: 'M5',
     key: 'reports',
     name: 'Informes',
     core: false,
     mvp: true,
     defaultEnabled: true,
+    rolloutDefault: {
+      existingCentersBefore: '2026-11-03T00:00:00-05:00',
+      existingCentersEnabled: false,
+    },
     requires: ['directory'],
-    implemented: false,
+    implemented: true,
   },
   {
-    // «Activo solo si está disponible en el despliegue»: con `implemented: false` (o fuera de
-    // MODULES_AVAILABLE) no está disponible y por lo tanto nunca está activo. Se pasa a `true`
-    // cuando se construya el paquete G1, JUNTO con `rolloutDefault` (cabecera, «CÓMO LANZAR UN
-    // MÓDULO NUEVO»): la IA Local no debe aparecer encendida en los centros existentes.
+    // Paquete G1: ya existe el código. Nace apagado en los centros existentes (rolloutDefault);
+    // el superadmin lo enciende centro por centro desde «Centros».
     id: 'M11',
     key: 'local_ai',
     name: 'IA Local',
     core: false,
     mvp: true,
     defaultEnabled: true,
+    rolloutDefault: {
+      existingCentersBefore: '2026-11-03T00:00:00-05:00',
+      existingCentersEnabled: false,
+    },
     requires: ['administration'],
-    implemented: false,
+    implemented: true,
   },
   {
     // Posterior al MVP. El código ya existe (apps/api/src/events): nace inactivo (SEG-08 / L10).

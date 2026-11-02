@@ -418,8 +418,8 @@ describe('CentersPage: módulos de un centro', () => {
     await openModules();
 
     const notes = screen.getAllByText('No disponible en esta instalación');
-    expect(notes).toHaveLength(3);
-    for (const name of [/Informes/, /IA Local/, /Control de equipos/]) {
+    expect(notes).toHaveLength(2);
+    for (const name of [/Informes/, /Control de equipos/]) {
       const control = switchOf(name) as HTMLButtonElement;
       expect(control.disabled).toBe(true);
       expect(control.getAttribute('aria-checked')).toBe('false');

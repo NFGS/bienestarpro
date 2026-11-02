@@ -60,8 +60,8 @@ describe('Catálogo de módulos: las once entradas de ADR-0019 §Registro de mó
     ['M6', 'publications', 'Noticias y campañas', false, true, true, ['notifications', 'directory'], true],
     ['M7', 'surveys', 'Encuestas', false, true, true, ['notifications', 'directory'], true],
     ['M8', 'meetings', 'Reuniones y agenda', false, true, true, ['notifications', 'directory'], true],
-    ['M5', 'reports', 'Informes', false, true, true, ['directory'], false],
-    ['M11', 'local_ai', 'IA Local', false, true, true, ['administration'], false],
+    ['M5', 'reports', 'Informes', false, true, true, ['directory'], true],
+    ['M11', 'local_ai', 'IA Local', false, true, true, ['administration'], true],
     ['M1', 'snacks', 'Servicio de alimentación (refrigerios)', false, false, false, ['notifications', 'directory'], true],
     ['M3', 'equipment', 'Control de equipos portátiles (portería)', false, false, false, ['directory'], false],
   ];
@@ -225,7 +225,7 @@ describe('validateCatalog: detecta catálogos mal formados', () => {
 });
 
 describe('availableModuleKeys: disponibilidad en el despliegue', () => {
-  const IMPLEMENTED = ['administration', 'directory', 'notifications', 'emergency_contacts', 'publications', 'surveys', 'meetings', 'snacks'];
+  const IMPLEMENTED = ['administration', 'directory', 'notifications', 'emergency_contacts', 'publications', 'surveys', 'meetings', 'reports', 'local_ai', 'snacks'];
 
   it.each([
     ['ausente (undefined)', undefined],
@@ -256,10 +256,10 @@ describe('availableModuleKeys: disponibilidad en el despliegue', () => {
   });
 
   it('un módulo no implementado no está disponible aunque se liste', () => {
-    const available = availableModuleKeys(MODULE_CATALOG, ['reports', 'local_ai', 'equipment', 'surveys']);
+    const available = availableModuleKeys(MODULE_CATALOG, ['equipment', 'surveys']);
     expect([...available]).toEqual(['administration', 'directory', 'notifications', 'surveys']);
     // Y con una lista que solo nombra no implementados, quedan solo los núcleo.
-    expect([...availableModuleKeys(MODULE_CATALOG, ['reports'])]).toEqual(['administration', 'directory', 'notifications']);
+    expect([...availableModuleKeys(MODULE_CATALOG, ['reports'])]).toEqual(['administration', 'directory', 'notifications', 'reports']);
   });
 
   it('las claves desconocidas se ignoran', () => {
@@ -285,8 +285,8 @@ describe('resolveModuleStates: estado efectivo de un centro', () => {
       publications: 'disponible/activo',
       surveys: 'disponible/activo',
       meetings: 'disponible/activo',
-      reports: 'no disponible/inactivo', // por defecto activo, pero aún no existe
-      local_ai: 'no disponible/inactivo', // idem: «activo solo si está disponible»
+      reports: 'disponible/activo', // disponible; el rollout lo apaga en centros existentes
+      local_ai: 'disponible/activo', // disponible; el rollout lo apaga en centros existentes
       snacks: 'disponible/inactivo', // M1 nace inactivo
       equipment: 'no disponible/inactivo', // M3: inactivo y no disponible
     });
@@ -311,12 +311,10 @@ describe('resolveModuleStates: estado efectivo de un centro', () => {
       MODULE_CATALOG,
       DEFAULT_AVAILABLE,
       new Map([
-        ['reports', true],
-        ['local_ai', true],
         ['equipment', true],
       ]),
     );
-    for (const key of ['reports', 'local_ai', 'equipment'] as const) {
+    for (const key of ['equipment'] as const) {
       expect(states[key], key).toEqual({ available: false, enabled: false });
     }
   });
@@ -444,7 +442,7 @@ describe('validateToggle: reglas de activar y desactivar', () => {
 
   describe('no disponible', () => {
     it('un módulo sin código dice que todavía no está construido', () => {
-      for (const [key, name] of [['reports', 'Informes'], ['local_ai', 'IA Local'], ['equipment', 'Control de equipos portátiles (portería)']]) {
+      for (const [key, name] of [['equipment', 'Control de equipos portátiles (portería)']]) {
         expect(validateToggle(MODULE_CATALOG, states, key, true), key).toEqual({
           ok: false,
           code: 'MODULE_NOT_AVAILABLE',
@@ -661,9 +659,9 @@ describe('describeModules: lo que necesita la interfaz de administración', () =
     expect(byKey(list, 'snacks').canEnable).toEqual({ allowed: true, reason: null });
     expect(byKey(list, 'reports').canEnable).toEqual({
       allowed: false,
-      reason: 'No se puede activar «Informes» porque todavía no está construido.',
+      reason: 'Ya está activo.',
     });
-    expect(byKey(list, 'reports').available).toBe(false);
+    expect(byKey(list, 'reports').available).toBe(true);
   });
 
   it('apagar y volver a encender se refleja en las capacidades', () => {
@@ -865,14 +863,22 @@ describe('Lanzamiento escalonado (rolloutDefault): un módulo nuevo no se encien
           : definition,
       );
 
+    /** Copia con `keys` implementados y SIN rolloutDefault, para probar la salvaguarda. */
+    const implementingWithoutRollout = (keys: string[]): ModuleCatalog =>
+      MODULE_CATALOG.map((definition) =>
+        keys.includes(definition.key)
+          ? { ...definition, implemented: true, rolloutDefault: undefined }
+          : definition,
+      );
+
     it('hoy el catálogo real no tiene ningún módulo que se lance activo por sorpresa', () => {
       expect(launchedWithoutRollout(MODULE_CATALOG)).toEqual([]);
     });
 
     it('si M5 o M11 pasan a implemented: true SIN rolloutDefault, la salvaguarda los señala', () => {
-      expect(launchedWithoutRollout(implementing(['reports']))).toEqual(['reports']);
-      expect(launchedWithoutRollout(implementing(['local_ai']))).toEqual(['local_ai']);
-      expect(launchedWithoutRollout(implementing(['reports', 'local_ai']))).toEqual(['reports', 'local_ai']);
+      expect(launchedWithoutRollout(implementingWithoutRollout(['reports']))).toEqual(['reports']);
+      expect(launchedWithoutRollout(implementingWithoutRollout(['local_ai']))).toEqual(['local_ai']);
+      expect(launchedWithoutRollout(implementingWithoutRollout(['reports', 'local_ai']))).toEqual(['reports', 'local_ai']);
     });
 
     it('con rolloutDefault dejan de señalarse y el catálogo sigue siendo consistente', () => {

@@ -254,8 +254,8 @@ describe('Matriz de permisos rol × ruta (SEG-15 / L12)', () => {
       }
     });
 
-    it('la matriz declara compuerta en las rutas de los cinco módulos opcionales con código HTTP', () => {
-      expect([...MATRIX_MODULES].sort()).toEqual(['emergency_contacts', 'meetings', 'publications', 'snacks', 'surveys']);
+    it('la matriz declara compuerta en las rutas de los siete módulos opcionales con código HTTP', () => {
+      expect([...MATRIX_MODULES].sort()).toEqual(['emergency_contacts', 'local_ai', 'meetings', 'publications', 'reports', 'snacks', 'surveys']);
       expect(gated.length).toBeGreaterThanOrEqual(41);
     });
 

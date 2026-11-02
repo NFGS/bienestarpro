@@ -156,11 +156,15 @@ describe('Registro de módulos: lanzamiento escalonado de un módulo nuevo (roll
   });
 
   it('un catálogo sin lanzamiento escalonado no consulta la fecha de creación del centro (sin consulta extra)', () => {
+    const withoutRollout = MODULE_CATALOG.map((definition) => ({
+      ...definition,
+      rolloutDefault: undefined,
+    }));
     const plain = new CenterModulesService(
       {} as never,
       {} as never,
-      availableModuleKeys(MODULE_CATALOG),
-      MODULE_CATALOG,
+      availableModuleKeys(withoutRollout),
+      withoutRollout,
     );
     expect(plain['hasRollout']).toBe(false);
     expect(service['hasRollout']).toBe(true);

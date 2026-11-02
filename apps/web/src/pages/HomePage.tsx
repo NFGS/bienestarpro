@@ -13,7 +13,9 @@ type HomeView =
   | 'publications'
   | 'surveys'
   | 'meetings'
-  | 'centers';
+  | 'centers'
+  | 'reports'
+  | 'local-ai';
 
 interface Props {
   user: SessionUser;
@@ -39,6 +41,8 @@ const SHORTCUTS: readonly Shortcut[] = [
   { view: 'publications', label: 'Noticias', module: 'publications' },
   { view: 'surveys', label: 'Encuestas', module: 'surveys' },
   { view: 'meetings', label: 'Reuniones', module: 'meetings' },
+  { view: 'reports', label: 'Informes', module: 'reports', roles: ADMIN_ROLES },
+  { view: 'local-ai', label: 'IA Local', module: 'local_ai' },
   { view: 'events', label: 'Refrigerios', module: 'snacks', roles: EVENTS_ROLES },
   { view: 'groups', label: 'Fichas', roles: EVENTS_ROLES },
   { view: 'templates', label: 'Plantillas', roles: ADMIN_ROLES },

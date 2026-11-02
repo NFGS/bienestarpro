@@ -211,6 +211,13 @@
       "when": 1793639681141,
       "tag": "0029_surveys_min_responses_k",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1793645726945,
+      "tag": "0030_local_ai",
+      "breakpoints": true
     }
   ]
 }
