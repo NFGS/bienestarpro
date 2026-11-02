@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   kioskEntry,
@@ -33,14 +33,14 @@ export default function KioskPanel({ token }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function refresh(): Promise<void> {
+  const refresh = useCallback(async (): Promise<void> => {
     try {
       setInside(await listInside(token));
       setPending((await queuedOperations()).length);
     } catch (err) {
       setError(describeError(err, 'No se pudo cargar la portería.'));
     }
-  }
+  }, [token]);
 
   useEffect(() => {
     void refresh();
@@ -61,7 +61,7 @@ export default function KioskPanel({ token }: Props) {
       window.removeEventListener('online', update);
       window.removeEventListener('online', flush);
     };
-  }, [token]);
+  }, [token, refresh]);
 
   async function handleEntry(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();

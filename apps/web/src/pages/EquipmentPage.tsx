@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useIdleLogout } from '../auth/useIdleLogout';
 import HistoryPanel from './equipment/HistoryPanel';
 import KioskPanel from './equipment/KioskPanel';
@@ -54,7 +54,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function load(): Promise<void> {
+  const load = useCallback(async (): Promise<void> => {
     try {
       const [inventory, history] = await Promise.all([
         listEquipment(token),
@@ -65,11 +65,11 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
     } catch (err) {
       setError(describeError(err, 'No se pudo cargar el inventario.'));
     }
-  }
+  }, [token]);
 
   useEffect(() => {
     void load();
-  }, [token]);
+  }, [load]);
 
   async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { listVisitors, purgeExpiredVisitors, upsertVisitor } from '../../lib/api';
 import type { EquipmentVisitorRow } from '../../lib/api';
@@ -18,17 +18,17 @@ export default function VisitorsPanel({ token }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function refresh(): Promise<void> {
+  const refresh = useCallback(async (): Promise<void> => {
     try {
       setVisitors(await listVisitors(token));
     } catch (err) {
       setError(describeError(err, 'No se pudieron cargar los visitantes.'));
     }
-  }
+  }, [token]);
 
   useEffect(() => {
     void refresh();
-  }, [token]);
+  }, [refresh]);
 
   async function purge(): Promise<void> {
     setError(null);
