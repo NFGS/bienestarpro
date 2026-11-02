@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "pwa:icons": "node scripts/generate-pwa-icons.mjs",
-    "pwa:smoke": "node scripts/pwa-smoke.mjs"
+    "pwa:smoke": "node scripts/pwa-smoke.mjs",
+    "e2e:kiosk-offline": "node scripts/kiosk-offline-e2e.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
