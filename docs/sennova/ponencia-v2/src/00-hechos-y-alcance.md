@@ -4,6 +4,11 @@
 > alcance (activos por centro). Este documento conserva el corte histórico de 9 módulos de la
 > ponencia v2; las láminas, el póster y las cifras deben regenerarse con el alcance de 11 y el ERS
 > v0.3. La decisión está en `docs/04-construccion/05-decision-m1-m3.md`.
+>
+> **Decisión del autor (2026-11-02):** la ponencia v4 se presentará con **11 módulos** y las cifras
+> **57 RF · 53 CU · 57 HU · 14 RNF · 14 ADR**. El plan de reconstrucción y la regla de comunicación
+> están en [`08-decision-alcance-11.md`](./08-decision-alcance-11.md). Este archivo sigue siendo el
+> corte histórico de la v3 hasta que se ejecute esa reconstrucción.
 
 Fuente de verdad para la ponencia v2 (plantilla SENA GC-F-004). Todo agente que
 produzca texto, cifras o imágenes para la presentación debe ceñirse a este archivo.
