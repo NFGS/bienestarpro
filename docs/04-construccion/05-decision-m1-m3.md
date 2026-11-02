@@ -19,7 +19,7 @@ activa desde «Centros»; la decisión queda auditada.
 | Módulo | Implementado | Evidencia | Límite |
 |---|---|---|---|
 | M1 | Sí, código existente | Eventos, cupos, confirmación, entregas, consolidado y pruebas de M1 | Depende de la operación de cafetería; sigue apagado hasta que el centro lo active |
-| M3 | Núcleo: inventario, alta, estado, préstamo, devolución e historial | Migración 0032, API NestJS, `EquipmentPage` y **4/4** pruebas de integración | Kiosco, visitantes, operación sin conexión, reportes y anomalías (RF-49…57) quedan en la cola técnica |
+| M3 | Núcleo y kiosco: inventario, serial/propietario, préstamo, entrada/salida, visitantes, historial y reportes | Migraciones 0032/0034 (0033 es SEG-08), API NestJS, `EquipmentPage` y **5/5** pruebas de integración | Operación offline con cola PWA y sesión kiosco completa quedan en la cola técnica |
 
 ## Consecuencias documentales
 
