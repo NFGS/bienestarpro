@@ -5,6 +5,8 @@ Esta carpeta reúne lo necesario para correr BienestarPro en desarrollo y la rec
 | Ruta | Contenido |
 |---|---|
 | `docker-compose.dev.yml` | PostgreSQL 17 y Redis 7 de **desarrollo**, enlazados solo a `127.0.0.1` |
+| `scripts/verify.sh` | Gates completos con PostgreSQL/pgvector y Redis efímeros |
+| `scripts/verify-ai-network-isolation.sh` | Prueba real en Docker: loopback disponible y egreso bloqueado |
 | `scripts/` | Respaldo, reindexado y configuración de proveedores de **Open Notebook** |
 | `open-notebook/` | Copia versionada, sin secretos, del stack de Open Notebook (**aparte** de BienestarPro; ver el final de este documento) |
 
