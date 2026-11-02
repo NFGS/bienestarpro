@@ -1702,3 +1702,108 @@ export async function downloadReportExport(
 export function downloadReportCsv(token: string): Promise<void> {
   return downloadReportExport(token, 'csv');
 }
+
+// ---------- M3 Control de equipos portátiles ----------
+
+export interface EquipmentLoanSummary {
+  id: string;
+  borrowerName: string;
+  borrowerDocument: string;
+  borrowerType: string;
+  loanedAt: string;
+  dueAt: string | null;
+  overdue: boolean;
+}
+
+export interface EquipmentRow {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  loan: EquipmentLoanSummary | null;
+}
+
+export interface EquipmentLoanRow {
+  id: string;
+  equipmentId: string;
+  equipmentCode: string;
+  equipmentName: string;
+  borrowerName: string;
+  borrowerDocument: string;
+  borrowerType: string;
+  loanedAt: string;
+  dueAt: string | null;
+  returnedAt: string | null;
+  status: string;
+  notes: string | null;
+  overdue: boolean;
+}
+
+export function listEquipment(token: string): Promise<EquipmentRow[]> {
+  return request<EquipmentRow[]>('/equipment', { headers: authHeaders(token) });
+}
+
+export function createEquipment(
+  token: string,
+  payload: { code: string; name: string; description?: string },
+): Promise<EquipmentRow> {
+  return request<EquipmentRow>('/equipment', {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateEquipmentStatus(
+  token: string,
+  id: string,
+  status: 'disponible' | 'mantenimiento' | 'baja',
+): Promise<EquipmentRow> {
+  return request<EquipmentRow>(`/equipment/${id}/status`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function listEquipmentLoans(
+  token: string,
+  status?: 'activo',
+): Promise<EquipmentLoanRow[]> {
+  return request<EquipmentLoanRow[]>(
+    `/equipment/loans${status ? `?status=${status}` : ''}`,
+    { headers: authHeaders(token) },
+  );
+}
+
+export function createEquipmentLoan(
+  token: string,
+  equipmentId: string,
+  payload: {
+    borrowerName: string;
+    borrowerDocument: string;
+    borrowerType: 'aprendiz' | 'instructor' | 'funcionario' | 'visitante';
+    dueAt?: string;
+    notes?: string;
+  },
+): Promise<EquipmentLoanRow> {
+  return request<EquipmentLoanRow>(`/equipment/${equipmentId}/loans`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function returnEquipmentLoan(
+  token: string,
+  loanId: string,
+): Promise<EquipmentLoanRow> {
+  return request<EquipmentLoanRow>(`/equipment/loans/${loanId}/return`, {
+    method: 'POST',
+    headers: authHeaders(token),
+    body: JSON.stringify({}),
+  });
+}

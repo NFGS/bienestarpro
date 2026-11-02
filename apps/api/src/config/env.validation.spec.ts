@@ -542,6 +542,7 @@ const IMPLEMENTED_KEYS = [
   'reports',
   'local_ai',
   'snacks',
+  'equipment',
 ];
 const CORE_KEYS = ['administration', 'directory', 'notifications'];
 
@@ -590,8 +591,8 @@ describe('parseModulesAvailable (ADR-0019)', () => {
 
   it('un módulo que aún no existe se reporta como no implementado y no queda disponible', () => {
     const parsed = parseModulesAvailable('surveys,reports,local_ai,equipment');
-    expect(parsed.notImplemented).toEqual(['equipment']);
-    expect(parsed.available).toEqual([...CORE_KEYS, 'surveys', 'reports', 'local_ai']);
+    expect(parsed.notImplemented).toEqual([]);
+    expect(parsed.available).toEqual([...CORE_KEYS, 'surveys', 'reports', 'local_ai', 'equipment']);
   });
 });
 
@@ -638,12 +639,7 @@ describe('validateEnv — MODULES_AVAILABLE (ADR-0019)', () => {
 
   it('listar un módulo que todavía no existe solo avisa y no detiene el arranque', () => {
     const result = validateEnv(withEnv(devEnv, { MODULES_AVAILABLE: 'surveys,equipment' }));
-    expect(result.warnings).toHaveLength(1);
-    expect(result.warnings[0]).toBe(
-      'MODULES_AVAILABLE: «equipment» todavía no está construido y se ignora hasta que exista su código.',
-    );
-    const several = validateEnv(withEnv(devEnv, { MODULES_AVAILABLE: 'local_ai,equipment' }));
-    expect(several.warnings[0]).toContain('«equipment» todavía no está construido y se ignora');
+    expect(result.warnings).toEqual([]);
   });
 
   it('la plantilla documenta todas las claves del catálogo y su línea de ejemplo es válida', () => {

@@ -53,8 +53,8 @@ const DEFAULTS: Record<ModuleKey, readonly [boolean, boolean]> = {
   meetings: [true, true],
   reports: [false, true], // disponible; rollout apagado en centros existentes
   local_ai: [false, true], // disponible; rollout apagado en centros existentes
-  snacks: [false, true], // M1 existe pero nace inactivo
-  equipment: [false, false], // M3: inactivo y no disponible
+  snacks: [false, true], // M1 obligatorio, activable
+  equipment: [false, true], // M3 obligatorio, activable
 };
 
 const CORE: readonly ModuleKey[] = ['administration', 'directory', 'notifications'];
@@ -234,7 +234,7 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
           expect(moduleOf(body, 'snacks')).toMatchObject({
             enabled: false,
             available: true,
-            mvp: false,
+            mvp: true,
             canDisable: { allowed: false, reason: 'Ya está inactivo.' },
             canEnable: { allowed: true, reason: null },
           });
@@ -488,25 +488,6 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
       });
     });
 
-    describe('módulos no disponibles', () => {
-      it.each([
-        ['equipment', 'Control de equipos portátiles (portería)'],
-      ])('«%s» no se puede activar: 409 MODULE_NOT_AVAILABLE, sin escribir ni auditar', async (key, name) => {
-        const res = await put(ctx.regionalSuperadmin, A.id, key, true);
-        expect(res.statusCode, res.body).toBe(409);
-        expect(res.json()).toStrictEqual({
-          statusCode: 409,
-          code: 'MODULE_NOT_AVAILABLE',
-          module: key,
-          message: `No se puede activar «${name}» porque todavía no está construido.`,
-          related: [],
-        });
-        expect(await rowsOf(A)).toEqual([]);
-        expect(await newTrail(A)).toEqual([]);
-      });
-
-    });
-
     describe('validación de la petición', () => {
       it('una clave de módulo desconocida responde 404 (aunque el centro exista)', async () => {
         for (const key of ['nada', 'Surveys', 'emergency-contacts', 'constructor', '__proto__', 'surveys%20']) {
@@ -587,7 +568,6 @@ describe('Registro de módulos: API, roles, dependencias, auditoría, caché e i
 
     it('lo rechazado y lo que no cambia nada no se audita', async () => {
       await put(ctx.regionalSuperadmin, A.id, 'administration', false); // 409
-      await put(ctx.regionalSuperadmin, A.id, 'equipment', true); // 409
       await put(ctx.regionalSuperadmin, A.id, 'nada', true); // 404
       await put(A.users.coordinacion, A.id, 'surveys', false); // 403
       await put(ctx.regionalSuperadmin, A.id, 'surveys', true); // no-op

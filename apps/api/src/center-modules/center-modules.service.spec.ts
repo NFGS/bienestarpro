@@ -41,7 +41,7 @@ describe('CenterModulesService.onModuleInit', () => {
     const log = vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     serviceWith().service.onModuleInit();
     expect(log).toHaveBeenCalledExactlyOnceWith(
-      'Módulos disponibles en el despliegue: administration, directory, notifications, emergency_contacts, publications, surveys, meetings, reports, local_ai, snacks.',
+      'Módulos disponibles en el despliegue: administration, directory, notifications, emergency_contacts, publications, surveys, meetings, reports, local_ai, snacks, equipment.',
     );
   });
 

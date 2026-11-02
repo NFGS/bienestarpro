@@ -34,7 +34,7 @@ const CATALOG: readonly CatalogEntry[] = [
 ];
 
 /** Módulos que el despliegue de hoy no incluye (todavía no están construidos). */
-export const NOT_BUILT: readonly ModuleKey[] = ['reports', 'equipment'];
+export const NOT_BUILT: readonly ModuleKey[] = ['reports'];
 
 interface StateOptions {
   /** Módulos opcionales activos; el núcleo siempre lo está. */

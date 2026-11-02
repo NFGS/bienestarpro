@@ -25,6 +25,7 @@ import AuditPage from './pages/AuditPage';
 import CentersPage from './pages/CentersPage';
 import DeliveryPage from './pages/DeliveryPage';
 import EventDetailPage from './pages/EventDetailPage';
+import EquipmentPage from './pages/EquipmentPage';
 import EventsPage from './pages/EventsPage';
 import GroupDetailPage from './pages/GroupDetailPage';
 import GroupsPage from './pages/GroupsPage';
@@ -48,6 +49,7 @@ type View =
   | 'audit'
   | 'groups'
   | 'group-detail'
+  | 'equipment'
   | 'events'
   | 'event-detail'
   | 'delivery'
@@ -73,6 +75,7 @@ const MODULE_OF_VIEW: Partial<Record<View, ModuleKey>> = {
   surveys: 'surveys',
   meetings: 'meetings',
   'meeting-detail': 'meetings',
+  equipment: 'equipment',
   events: 'snacks',
   'event-detail': 'snacks',
   delivery: 'snacks',
@@ -310,6 +313,16 @@ function Views({ session, onLogout }: ViewsProps) {
         role={session.user.role}
         groupId={selectedGroupId}
         onBack={() => setView('groups')}
+      />
+    );
+  }
+
+  if (view === 'equipment') {
+    return (
+      <EquipmentPage
+        token={session.accessToken}
+        role={session.user.role}
+        onBack={() => setView('home')}
       />
     );
   }

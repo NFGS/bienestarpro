@@ -7,6 +7,7 @@ type HomeView =
   | 'users'
   | 'audit'
   | 'groups'
+  | 'equipment'
   | 'events'
   | 'preferences'
   | 'templates'
@@ -43,6 +44,7 @@ const SHORTCUTS: readonly Shortcut[] = [
   { view: 'meetings', label: 'Reuniones', module: 'meetings' },
   { view: 'reports', label: 'Informes', module: 'reports', roles: ADMIN_ROLES },
   { view: 'local-ai', label: 'IA Local', module: 'local_ai' },
+  { view: 'equipment', label: 'Equipos', module: 'equipment', roles: ['superadmin', 'coordinacion', 'auxiliar', 'porteria'] },
   { view: 'events', label: 'Refrigerios', module: 'snacks', roles: EVENTS_ROLES },
   { view: 'groups', label: 'Fichas', roles: EVENTS_ROLES },
   { view: 'templates', label: 'Plantillas', roles: ADMIN_ROLES },

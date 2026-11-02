@@ -1,0 +1,257 @@
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import {
+  createEquipment,
+  createEquipmentLoan,
+  listEquipment,
+  listEquipmentLoans,
+  returnEquipmentLoan,
+  updateEquipmentStatus,
+} from '../lib/api';
+import type { EquipmentLoanRow, EquipmentRow } from '../lib/api';
+import { describeError } from '../lib/errors';
+
+interface Props {
+  token: string;
+  role: string;
+  onBack: () => void;
+}
+
+const MANAGE_ROLES = ['superadmin', 'coordinacion', 'porteria'];
+
+/** M3: inventario y préstamos de equipos portátiles desde portería. */
+export default function EquipmentPage({ token, role, onBack }: Props) {
+  const canManage = MANAGE_ROLES.includes(role);
+  const [items, setItems] = useState<EquipmentRow[]>([]);
+  const [loans, setLoans] = useState<EquipmentLoanRow[]>([]);
+  const [code, setCode] = useState('');
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [selected, setSelected] = useState<EquipmentRow | null>(null);
+  const [borrowerName, setBorrowerName] = useState('');
+  const [borrowerDocument, setBorrowerDocument] = useState('');
+  const [borrowerType, setBorrowerType] =
+    useState<'aprendiz' | 'instructor' | 'funcionario' | 'visitante'>('aprendiz');
+  const [dueAt, setDueAt] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load(): Promise<void> {
+    try {
+      const [inventory, history] = await Promise.all([
+        listEquipment(token),
+        listEquipmentLoans(token),
+      ]);
+      setItems(inventory);
+      setLoans(history);
+    } catch (err) {
+      setError(describeError(err, 'No se pudo cargar el inventario.'));
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, [token]);
+
+  async function handleCreate(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      await createEquipment(token, { code, name, ...(description ? { description } : {}) });
+      setNotice(`Equipo «${name}» agregado al inventario.`);
+      setCode('');
+      setName('');
+      setDescription('');
+      await load();
+    } catch (err) {
+      setError(describeError(err, 'No se pudo crear el equipo.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLoan(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!selected) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await createEquipmentLoan(token, selected.id, {
+        borrowerName,
+        borrowerDocument,
+        borrowerType,
+        ...(dueAt ? { dueAt: new Date(dueAt).toISOString() } : {}),
+      });
+      setNotice(`Préstamo registrado para ${borrowerName}.`);
+      setSelected(null);
+      setBorrowerName('');
+      setBorrowerDocument('');
+      setDueAt('');
+      await load();
+    } catch (err) {
+      setError(describeError(err, 'No se pudo registrar el préstamo.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleReturn(loanId: string): Promise<void> {
+    setError(null);
+    setBusy(true);
+    try {
+      await returnEquipmentLoan(token, loanId);
+      setNotice('Devolución registrada.');
+      await load();
+    } catch (err) {
+      setError(describeError(err, 'No se pudo registrar la devolución.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleStatus(
+    item: EquipmentRow,
+    status: 'disponible' | 'mantenimiento' | 'baja',
+  ): Promise<void> {
+    setError(null);
+    try {
+      await updateEquipmentStatus(token, item.id, status);
+      await load();
+    } catch (err) {
+      setError(describeError(err, 'No se pudo cambiar el estado.'));
+    }
+  }
+
+  return (
+    <main className="admin">
+      <header className="home__header">
+        <h1>Equipos portátiles</h1>
+        <button className="btn btn--secondary" type="button" onClick={onBack}>
+          Volver
+        </button>
+      </header>
+
+      {error ? <div className="banner banner--error" role="alert">{error}</div> : null}
+      {notice ? <div className="banner banner--success">{notice}</div> : null}
+
+      {canManage ? (
+        <section className="card">
+          <h2>Agregar equipo</h2>
+          <form className="admin__form" onSubmit={handleCreate} noValidate>
+            <div className="field">
+              <label htmlFor="equipment-code">Código</label>
+              <input id="equipment-code" value={code} onChange={(e) => setCode(e.target.value)} required minLength={2} />
+            </div>
+            <div className="field">
+              <label htmlFor="equipment-name">Nombre</label>
+              <input id="equipment-name" value={name} onChange={(e) => setName(e.target.value)} required minLength={3} />
+            </div>
+            <div className="field">
+              <label htmlFor="equipment-description">Descripción</label>
+              <input id="equipment-description" value={description} onChange={(e) => setDescription(e.target.value)} />
+            </div>
+            <button className="btn btn--primary" type="submit" disabled={busy}>
+              Agregar
+            </button>
+          </form>
+        </section>
+      ) : null}
+
+      <section className="card">
+        <h2>Inventario ({items.length})</h2>
+        {items.length === 0 ? <p className="muted">No hay equipos registrados.</p> : (
+          <ul className="ai-documents">
+            {items.map((item) => (
+              <li key={item.id}>
+                <div>
+                  <strong>{item.code} · {item.name}</strong>
+                  <span className="muted"> · {item.status}</span>
+                  {item.loan ? (
+                    <div className="muted">
+                      Prestado a {item.loan.borrowerName} ({item.loan.borrowerDocument})
+                      {item.loan.overdue ? ' · vencido' : ''}
+                    </div>
+                  ) : null}
+                </div>
+                {canManage ? (
+                  <div className="admin__actions">
+                    {item.status === 'disponible' ? (
+                      <button className="btn btn--secondary btn--small" type="button" onClick={() => setSelected(item)}>
+                        Prestar
+                      </button>
+                    ) : null}
+                    {item.loan ? (
+                      <button className="btn btn--secondary btn--small" type="button" onClick={() => void handleReturn(item.loan!.id)}>
+                        Devolver
+                      </button>
+                    ) : null}
+                    {item.status !== 'baja' ? (
+                      <button className="btn btn--secondary btn--small" type="button" onClick={() => void handleStatus(item, item.status === 'mantenimiento' ? 'disponible' : 'mantenimiento')}>
+                        {item.status === 'mantenimiento' ? 'Habilitar' : 'Mantenimiento'}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {selected ? (
+        <section className="card">
+          <h2>Prestar {selected.code}</h2>
+          <form onSubmit={handleLoan} noValidate>
+            <div className="field">
+              <label htmlFor="loan-name">Nombre del prestatario</label>
+              <input id="loan-name" value={borrowerName} onChange={(e) => setBorrowerName(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="loan-document">Documento</label>
+              <input id="loan-document" value={borrowerDocument} onChange={(e) => setBorrowerDocument(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="loan-type">Tipo</label>
+              <select id="loan-type" value={borrowerType} onChange={(e) => setBorrowerType(e.target.value as typeof borrowerType)}>
+                <option value="aprendiz">Aprendiz</option>
+                <option value="instructor">Instructor</option>
+                <option value="funcionario">Funcionario</option>
+                <option value="visitante">Visitante</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="loan-due">Devolución esperada (opcional)</label>
+              <input id="loan-due" type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+            </div>
+            <button className="btn btn--primary" type="submit" disabled={busy}>Registrar préstamo</button>
+            <button className="btn btn--secondary" type="button" onClick={() => setSelected(null)}>Cancelar</button>
+          </form>
+        </section>
+      ) : null}
+
+      <section className="card">
+        <h2>Historial reciente ({loans.length})</h2>
+        {loans.length === 0 ? <p className="muted">Aún no hay préstamos.</p> : (
+          <ul className="ai-documents">
+            {loans.map((loan) => (
+              <li key={loan.id}>
+                <div>
+                  <strong>{loan.equipmentCode} · {loan.equipmentName}</strong>
+                  <span className="muted"> · {loan.borrowerName} · {loan.status}</span>
+                  {loan.overdue ? <span className="muted"> · vencido</span> : null}
+                </div>
+                {loan.status === 'activo' && canManage ? (
+                  <button className="btn btn--secondary btn--small" type="button" onClick={() => void handleReturn(loan.id)}>
+                    Devolver
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  );
+}

@@ -1015,3 +1015,68 @@ export const aiChunks = pgTable(
     index('ai_chunks_center_idx').on(table.centerId),
   ],
 );
+
+
+/**
+ * M3 — Control de equipos portátiles (portería). Inventario por centro y préstamos con una sola
+ * salida activa por equipo (índice único parcial). RLS FORCE por centro en la migración 0032.
+ */
+export const equipment = pgTable(
+  'equipment',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    code: text('code').notNull(),
+    name: text('name').notNull(),
+    description: text('description').notNull().default(''),
+    /** disponible | prestado | mantenimiento | baja */
+    status: text('status').notNull().default('disponible'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [unique('equipment_center_code_unique').on(table.centerId, table.code)],
+);
+
+export const equipmentLoans = pgTable(
+  'equipment_loans',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    centerId: uuid('center_id')
+      .notNull()
+      .references(() => centers.id),
+    equipmentId: uuid('equipment_id')
+      .notNull()
+      .references(() => equipment.id),
+    borrowerName: text('borrower_name').notNull(),
+    borrowerDocument: text('borrower_document').notNull(),
+    /** aprendiz | instructor | funcionario | visitante */
+    borrowerType: text('borrower_type').notNull().default('aprendiz'),
+    borrowerUserId: uuid('borrower_user_id').references(() => users.id),
+    borrowerLearnerId: uuid('borrower_learner_id').references(() => learners.id),
+    loanedAt: timestamp('loaned_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    dueAt: timestamp('due_at', { withTimezone: true }),
+    returnedAt: timestamp('returned_at', { withTimezone: true }),
+    /** activo | devuelto */
+    status: text('status').notNull().default('activo'),
+    notes: text('notes'),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('equipment_loans_equipment_idx').on(table.equipmentId),
+    index('equipment_loans_center_status_idx').on(table.centerId, table.status),
+    uniqueIndex('equipment_loans_active_unique')
+      .on(table.equipmentId)
+      .where(sql`${table.returnedAt} is null`),
+  ],
+);

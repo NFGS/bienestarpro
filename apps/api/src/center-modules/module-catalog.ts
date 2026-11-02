@@ -212,26 +212,26 @@ export const MODULE_CATALOG: ModuleCatalog<ModuleKey> = [
     implemented: true,
   },
   {
-    // Posterior al MVP. El código ya existe (apps/api/src/events): nace inactivo (SEG-08 / L10).
+    // Módulo obligatorio del proyecto (decisión 2026-11-02). El centro lo activa; no es núcleo.
     id: 'M1',
     key: 'snacks',
     name: 'Servicio de alimentación (refrigerios)',
     core: false,
-    mvp: false,
+    mvp: true,
     defaultEnabled: false,
     requires: ['notifications', 'directory'],
     implemented: true,
   },
   {
-    // Posterior al MVP y todavía sin código: inactivo y no disponible hasta que exista.
+    // Módulo obligatorio del proyecto (decisión 2026-11-02). El centro lo activa; no es núcleo.
     id: 'M3',
     key: 'equipment',
     name: 'Control de equipos portátiles (portería)',
     core: false,
-    mvp: false,
+    mvp: true,
     defaultEnabled: false,
     requires: ['directory'],
-    implemented: false,
+    implemented: true,
   },
 ];
 

@@ -23,6 +23,7 @@
  *                               sin sesión, PublicController (`POST /public/confirmations`)
  *     reports (M5)             ReportsController
  *     local_ai (M11)           LocalAiController
+ *     equipment (M3)           EquipmentController
  *     equipment (M3): aún sin controlador. Cuando exista, se registra aquí o esta prueba falla.
  *
  * QUÉ GARANTIZA
@@ -105,6 +106,7 @@ const OWNERSHIP: Readonly<Record<string, ControllerOwnership>> = {
   LearnerDeliveriesController: { module: 'snacks' },
   PublicController: { module: 'snacks', public: true },
   LocalAiController: { module: 'local_ai' },
+  EquipmentController: { module: 'equipment' },
   ReportsController: { module: 'reports' },
 };
 
@@ -495,16 +497,9 @@ describe('compuertas de módulo: prueba de arquitectura (ADR-0019)', () => {
       ).toEqual([]);
     });
 
-    it('un módulo opcional marcado como NO implementado no tiene controladores registrados', () => {
-      const unimplemented = MODULE_CATALOG.filter((definition) => !definition.core && !definition.implemented).map((definition) => definition.key);
-      expect(unimplemented.length).toBeGreaterThan(0);
-      const owned = routes.map(ownerOf).filter((owner): owner is ModuleKey => owner !== undefined);
-      for (const key of unimplemented) {
-        expect(
-          owned.includes(key),
-          `«${key}» ya tiene rutas pero el catálogo dice implemented: false. Pásalo a true JUNTO con rolloutDefault (module-catalog.ts, «CÓMO LANZAR UN MÓDULO NUEVO»).`,
-        ).toBe(false);
-      }
+    it('todo módulo opcional implementado tiene controlador registrado', () => {
+      const unimplemented = MODULE_CATALOG.filter((definition) => !definition.core && !definition.implemented);
+      expect(unimplemented).toEqual([]);
     });
   });
 

@@ -74,6 +74,9 @@ const READ: readonly AppRole[] = ['superadmin', 'coordinacion', 'auxiliar', 'ins
 /** Entregas y acuses: operación en el punto de entrega. */
 const DELIVERY: readonly AppRole[] = ['superadmin', 'coordinacion', 'auxiliar'];
 const KITCHEN: readonly AppRole[] = ['superadmin', 'coordinacion', 'auxiliar', 'cafeteria'];
+/** Portería consulta el inventario y registra salidas/devoluciones; coordinación también administra. */
+const EQUIPMENT_READ: readonly AppRole[] = ['superadmin', 'coordinacion', 'auxiliar', 'instructor', 'porteria'];
+const EQUIPMENT_MANAGE: readonly AppRole[] = ['superadmin', 'coordinacion', 'porteria'];
 const SUPERADMIN: readonly AppRole[] = ['superadmin'];
 
 function allow(
@@ -163,7 +166,7 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/notifications', MANAGE, 'Acuses de los avisos de un origen (?sourceType=&sourceId=: publicación, encuesta, reunión o evento); núcleo M2, sin payload ni token (SEG-21); ambos parámetros obligatorios (400).'),
   allow('GET', '/api/events/:id/notifications', DELIVERY, 'Acuses de un evento; sin payload ni token (SEG-21); delega en GET /api/notifications con origen `event`.', 'snacks'),
 
-  // ---- M1 Refrigerios (módulo opcional `snacks`, posterior al MVP e inactivo por defecto) ----
+  // ---- M1 Refrigerios (módulo obligatorio `snacks`) ----
   allow('GET', '/api/events', READ, 'Eventos del centro.', 'snacks'),
   allow('POST', '/api/events', MANAGE, 'Alta de evento.', 'snacks'),
   allow('GET', '/api/events/:id', READ, 'Detalle con cupos, participantes y entregas.', 'snacks'),
@@ -214,6 +217,14 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/reports/summary/export.xlsx', MANAGE, 'Excel del informe consolidado del centro.', 'reports'),
   allow('GET', '/api/reports/summary/export.pdf', MANAGE, 'PDF del informe consolidado del centro.', 'reports'),
   allow('GET', '/api/reports/comparison', MANAGE, 'Comparación del periodo solicitado con el anterior.', 'reports'),
+
+  // ---- M3 Equipos portátiles (portería) ----
+  allow('GET', '/api/equipment', EQUIPMENT_READ, 'Inventario y préstamo activo del centro.', 'equipment'),
+  allow('GET', '/api/equipment/loans', EQUIPMENT_READ, 'Historial de préstamos; `?status=activo` filtra los vigentes.', 'equipment'),
+  allow('POST', '/api/equipment', EQUIPMENT_MANAGE, 'Alta de equipo; código único por centro.', 'equipment'),
+  allow('PATCH', '/api/equipment/:id/status', EQUIPMENT_MANAGE, 'Mantenimiento o baja; nunca con préstamo activo.', 'equipment'),
+  allow('POST', '/api/equipment/:id/loans', EQUIPMENT_MANAGE, 'Registra la salida; una sola activa por equipo.', 'equipment'),
+  allow('POST', '/api/equipment/loans/:loanId/return', EQUIPMENT_MANAGE, 'Registra la devolución y libera el equipo.', 'equipment'),
 
   // ---- M11 IA Local ----
   allow('GET', '/api/ai/documents', MANAGE, 'Base documental del centro; nunca regional en este corte.', 'local_ai'),

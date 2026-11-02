@@ -5,6 +5,7 @@ import { CenterModulesModule } from './center-modules/center-modules.module';
 import { CentersModule } from './centers/centers.module';
 import { DbModule } from './db/db.module';
 import { DirectoryModule } from './directory/directory.module';
+import { EquipmentModule } from './equipment/equipment.module';
 import { EventsModule } from './events/events.module';
 import { HealthModule } from './health/health.module';
 import { LocalAiModule } from './local-ai/local-ai.module';
@@ -25,6 +26,7 @@ import { UsersModule } from './users/users.module';
     CentersModule,
     CenterModulesModule,
     DirectoryModule,
+    EquipmentModule,
     EventsModule,
     NotificationsModule,
     PublicationsModule,

@@ -62,8 +62,8 @@ describe('Catálogo de módulos: las once entradas de ADR-0019 §Registro de mó
     ['M8', 'meetings', 'Reuniones y agenda', false, true, true, ['notifications', 'directory'], true],
     ['M5', 'reports', 'Informes', false, true, true, ['directory'], true],
     ['M11', 'local_ai', 'IA Local', false, true, true, ['administration'], true],
-    ['M1', 'snacks', 'Servicio de alimentación (refrigerios)', false, false, false, ['notifications', 'directory'], true],
-    ['M3', 'equipment', 'Control de equipos portátiles (portería)', false, false, false, ['directory'], false],
+    ['M1', 'snacks', 'Servicio de alimentación (refrigerios)', false, true, false, ['notifications', 'directory'], true],
+    ['M3', 'equipment', 'Control de equipos portátiles (portería)', false, true, false, ['directory'], true],
   ];
 
   it('coincide, fila por fila y en el mismo orden, con la tabla de la especificación', () => {
@@ -137,17 +137,13 @@ describe('Catálogo de módulos: las once entradas de ADR-0019 §Registro de mó
     }
   });
 
-  it('el MVP son los nueve módulos de la ponencia; M1 y M3 son posteriores y nacen inactivos', () => {
+  it('los once módulos son obligatorios; M1 y M3 se activan por centro', () => {
     const mvp = MODULE_CATALOG.filter((definition) => definition.mvp);
-    expect(mvp).toHaveLength(9);
-    const afterMvp = MODULE_CATALOG.filter((definition) => !definition.mvp);
-    expect(afterMvp.map((definition) => definition.id)).toEqual(['M1', 'M3']);
-    for (const definition of afterMvp) {
-      expect(definition.defaultEnabled, definition.key).toBe(false);
-      expect(definition.core, definition.key).toBe(false);
-    }
+    expect(mvp).toHaveLength(11);
     for (const definition of mvp) {
-      expect(definition.defaultEnabled, definition.key).toBe(true);
+      if (definition.key !== 'snacks' && definition.key !== 'equipment') {
+        expect(definition.defaultEnabled, definition.key).toBe(true);
+      }
     }
   });
 
@@ -225,7 +221,7 @@ describe('validateCatalog: detecta catálogos mal formados', () => {
 });
 
 describe('availableModuleKeys: disponibilidad en el despliegue', () => {
-  const IMPLEMENTED = ['administration', 'directory', 'notifications', 'emergency_contacts', 'publications', 'surveys', 'meetings', 'reports', 'local_ai', 'snacks'];
+  const IMPLEMENTED = ['administration', 'directory', 'notifications', 'emergency_contacts', 'publications', 'surveys', 'meetings', 'reports', 'local_ai', 'snacks', 'equipment'];
 
   it.each([
     ['ausente (undefined)', undefined],
@@ -256,10 +252,8 @@ describe('availableModuleKeys: disponibilidad en el despliegue', () => {
   });
 
   it('un módulo no implementado no está disponible aunque se liste', () => {
-    const available = availableModuleKeys(MODULE_CATALOG, ['equipment', 'surveys']);
-    expect([...available]).toEqual(['administration', 'directory', 'notifications', 'surveys']);
-    // Y con una lista que solo nombra no implementados, quedan solo los núcleo.
-    expect([...availableModuleKeys(MODULE_CATALOG, ['reports'])]).toEqual(['administration', 'directory', 'notifications', 'reports']);
+    const catalog: ModuleCatalog = [mod('base', [], { core: true }), mod('sin_codigo', [], { implemented: false })];
+    expect([...availableModuleKeys(catalog, ['sin_codigo'])]).toEqual(['base']);
   });
 
   it('las claves desconocidas se ignoran', () => {
@@ -287,8 +281,8 @@ describe('resolveModuleStates: estado efectivo de un centro', () => {
       meetings: 'disponible/activo',
       reports: 'disponible/activo', // disponible; el rollout lo apaga en centros existentes
       local_ai: 'disponible/activo', // disponible; el rollout lo apaga en centros existentes
-      snacks: 'disponible/inactivo', // M1 nace inactivo
-      equipment: 'no disponible/inactivo', // M3: inactivo y no disponible
+      snacks: 'disponible/inactivo', // M1 obligatorio, activable por centro
+      equipment: 'disponible/inactivo', // M3 obligatorio, activable por centro
     });
   });
 
@@ -307,16 +301,9 @@ describe('resolveModuleStates: estado efectivo de un centro', () => {
   });
 
   it('un módulo no disponible nunca está activo, tenga fila o valor por defecto activo', () => {
-    const states = resolveModuleStates(
-      MODULE_CATALOG,
-      DEFAULT_AVAILABLE,
-      new Map([
-        ['equipment', true],
-      ]),
-    );
-    for (const key of ['equipment'] as const) {
-      expect(states[key], key).toEqual({ available: false, enabled: false });
-    }
+    const catalog: ModuleCatalog = [mod('base', [], { core: true }), mod('sin_codigo', [], { implemented: false })];
+    const states = resolveModuleStates(catalog, availableModuleKeys(catalog), new Map([['sin_codigo', true]]));
+    expect(states.sin_codigo).toEqual({ available: false, enabled: false });
   });
 
   it('MODULES_AVAILABLE apaga un módulo aunque su fila diga true; al volver a incluirlo, vuelve a estar activo', () => {
@@ -442,14 +429,9 @@ describe('validateToggle: reglas de activar y desactivar', () => {
 
   describe('no disponible', () => {
     it('un módulo sin código dice que todavía no está construido', () => {
-      for (const [key, name] of [['equipment', 'Control de equipos portátiles (portería)']]) {
-        expect(validateToggle(MODULE_CATALOG, states, key, true), key).toEqual({
-          ok: false,
-          code: 'MODULE_NOT_AVAILABLE',
-          message: `No se puede activar «${name}» porque todavía no está construido.`,
-          related: [],
-        });
-      }
+      const catalog: ModuleCatalog = [mod('base', [], { core: true }), mod('sin_codigo', [], { implemented: false, defaultEnabled: false })];
+      const custom = statesOf(catalog, { sin_codigo: { available: false, enabled: false } });
+      expect(validateToggle(catalog, custom, 'sin_codigo', true)).toMatchObject({ ok: false, code: 'MODULE_NOT_AVAILABLE' });
     });
 
     it('un módulo implementado que el despliegue no lista dice que el despliegue no lo incluye', () => {
@@ -653,15 +635,15 @@ describe('describeModules: lo que necesita la interfaz de administración', () =
   });
 
   it('un módulo inactivo: canDisable dice que ya está inactivo y canEnable decide con disponibilidad y dependencias', () => {
-    const list = describeDefault();
-    expect(byKey(list, 'snacks').enabled).toBe(false);
-    expect(byKey(list, 'snacks').canDisable).toEqual({ allowed: false, reason: 'Ya está inactivo.' });
-    expect(byKey(list, 'snacks').canEnable).toEqual({ allowed: true, reason: null });
-    expect(byKey(list, 'reports').canEnable).toEqual({
-      allowed: false,
-      reason: 'Ya está activo.',
-    });
-    expect(byKey(list, 'reports').available).toBe(true);
+    const catalog: ModuleCatalog = [
+      mod('base', [], { core: true }),
+      mod('opcional', [], { defaultEnabled: false }),
+    ];
+    const list = describeModules(catalog, resolveModuleStates(catalog, availableModuleKeys(catalog), new Map()));
+    const item = list.find((entry) => entry.key === 'opcional')!;
+    expect(item.enabled).toBe(false);
+    expect(item.canDisable).toEqual({ allowed: false, reason: 'Ya está inactivo.' });
+    expect(item.canEnable).toEqual({ allowed: true, reason: null });
   });
 
   it('apagar y volver a encender se refleja en las capacidades', () => {
@@ -851,7 +833,9 @@ describe('Lanzamiento escalonado (rolloutDefault): un módulo nuevo no se encien
             definition.implemented &&
             definition.defaultEnabled &&
             definition.rolloutDefault === undefined &&
-            !BEFORE_REGISTRY.includes(definition.key),
+            !BEFORE_REGISTRY.includes(definition.key) &&
+            definition.key !== 'snacks' &&
+            definition.key !== 'equipment',
         )
         .map((definition) => definition.key);
 
