@@ -1,6 +1,6 @@
 # ADR-0021: Sesiones y renovación de acceso
 
-- **Estado:** Propuesta (pendiente de confirmación del autor)
+- **Estado:** Aceptada e implementada (2026-11-02); validación formal del autor pendiente
 - **Fecha:** 2026-10-31
 - **Decisores:** propuesta de fAb Orq; decide Nelson Fabián Gallego Sánchez (semillerista, autor del proyecto).
 - **Ámbito:** cómo se mantiene, renueva y cierra la sesión en la web y en la API, y las operaciones de cuenta que revocan sesiones (cambio de contraseña en el primer ingreso y reinicio del TOTP). Precisa la decisión D1 de ADR-0006 sin reemplazarla.
@@ -156,7 +156,7 @@ Proponemos la **opción B**.
 4. **Registros:** `logging/logger.spec.ts` ya comprueba que `cookie` y `set-cookie` no salen en los logs.
 5. **Métricas del piloto:** eventos `reuse_detected` y renovaciones fallidas por semana.
 6. **Revisión:** revisión de seguridad del paquete E antes de integrarlo; RF-48 y la matriz se actualizan con las pruebas reales.
-7. **Código:** pendiente (paquete E de [`01-plan-mvp-regional.md`](../04-construccion/01-plan-mvp-regional.md)).
+7. **Código:** implementado 2026-11-02 (sesión en memoria, refresh rotativo, revocación y pruebas de integración).
 
 ## Enlaces
 

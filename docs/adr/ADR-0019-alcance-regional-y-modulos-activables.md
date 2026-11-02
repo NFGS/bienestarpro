@@ -4,7 +4,7 @@
 - **Fecha:** 2026-10-30
 - **Decisores:** Nelson Fabián Gallego Sánchez (semillerista, autor del proyecto). Validación pendiente: líder del Semillero E-QUID y área de Bienestar al Aprendiz.
 - **Ámbito:** alcance del **producto** (qué módulos existen, para qué centros y cómo se activan) y el mecanismo técnico que lo sostiene. No cambia el alcance de la **investigación**: el caso de estudio y el piloto siguen siendo el Centro de Comercio y Turismo (CCYT).
-- **Reemplaza parcialmente a:** [ADR-0018](./ADR-0018-alcance-cierre-modulos-y-conservacion-codigo.md). M1 y M3 vuelven al alcance del producto como módulos opcionales. Siguen vigentes de ADR-0018: la ponencia muestra nueve módulos, la IA Local (M11) pertenece al MVP, el semillero se llama E-QUID y el software de M1 no se borra.
+- **Reemplaza parcialmente a:** [ADR-0018](./ADR-0018-alcance-cierre-modulos-y-conservacion-codigo.md). M1 y M3 vuelven al alcance del producto como módulos opcionales. Siguen vigentes de ADR-0018: la IA Local (M11) pertenece al MVP, el semillero se llama E-QUID y el software de M1 no se borra. Actualización 2026-11-02: la ponencia v4 muestra once módulos; el piloto y la evaluación siguen cubriendo nueve.
 - **Relacionados:** [ADR-0003](./ADR-0003-postgresql-rls-multi-tenant.md) (RLS por centro) · [ADR-0013](./ADR-0013-alcance-piloto-orden-construccion.md) (alcance del piloto y orden de construcción) · [ADR-0016](./ADR-0016-orm-drizzle-migraciones-sql.md) (Drizzle y migraciones SQL) · [ADR-0018](./ADR-0018-alcance-cierre-modulos-y-conservacion-codigo.md) (retiro documental de M1 y M3) · [ADR-0020](./ADR-0020-topologia-de-despliegue-de-referencia.md) (topología de despliegue) · [ADR-0009](./ADR-0009-ia-local-y-rag.md) (IA local y RAG, propuesta) · RF-03/CU-03 · RF-04/CU-04 · RNF-01, RNF-03, RNF-07 · `SPEC.md` v0.4
 
 ## Contexto y problema
@@ -14,7 +14,7 @@ ADR-0018 (2026-10-27) retiró del alcance documental el servicio de alimentació
 El 2026-10-30 el autor tomó dos decisiones de alcance que ADR-0018 no contemplaba:
 
 1. **El producto pasa de un centro a toda la Regional Quindío.** Un solo despliegue multi-centro sirve a varios centros de formación. El supuesto de trabajo es de tres centros; la lista se confirma con la Regional.
-2. **El producto tiene once módulos.** La ponencia (GC-F-004 v3) muestra nueve por decisión estratégica de presentación: M1 y M3 no aparecen en ella. El MVP coincide con esos nueve. M1 y M3 son módulos opcionales posteriores al MVP.
+2. **El producto tiene once módulos.** La ponencia v4 muestra los once; el MVP y la evaluación cubren nueve. M1 y M3 son módulos activables por centro y no se evalúan en el piloto.
 
 No hay evidencia documentada de que otro centro necesite M1 o M3. Se conserva la posibilidad sin imponerla: un centro que no los usa no los ve.
 
@@ -184,7 +184,7 @@ El decorador `@ModuleGate('<clave>')` y el `ModuleEnabledGuard` se componen con 
 | Activación errónea de un módulo, por el superadmin o por un valor por defecto. | Solo el superadmin cambia el estado, con confirmación en la interfaz y auditoría. `MODULES_AVAILABLE` limita lo disponible. M1 y M3 nacen inactivos. La migración que introduce un módulo sensible siembra filas explícitas para los centros existentes. |
 | Endpoint o trabajo en segundo plano sin comprobación del módulo. | Regla de oro 6 de `AGENTS.md`. Prueba de arquitectura que falla si un controlador de módulo opcional no declara `@ModuleGate`. Pruebas de los planificadores. |
 | Desvío de alcance: construir M1 o M3 antes de cerrar el MVP. | Orden de construcción fijado (cimientos, registro, M11, M5, después M1 y M3). Timeboxing y D4 de ADR-0013. |
-| Pregunta del jurado o de quien lea el repositorio: ¿por qué hay once módulos si la ponencia muestra nueve? | Formulación sugerida en «Impacto en la investigación». El autor debe dejar la respuesta preparada en la guía del ponente (`docs/sennova/ponencia-v2/src/06-guia-estudio-ponente.md`), que este ADR no edita. |
+| Pregunta del jurado: ¿por qué el producto tiene once módulos si el piloto evalúa nueve? | El producto está completo; el piloto y la evaluación cubren el MVP de nueve. La ponencia v4 muestra los once y distingue el MVP. |
 | La validación del líder o del área no llega o es negativa. | Reversión: ADR-0019 pasa a «Rechazada» y ADR-0018 recupera su estado. El registro de módulos sigue sirviendo para mantener M1 apagado. |
 
 ### Deuda técnica asumida
@@ -204,7 +204,7 @@ El decorador `@ModuleGate('<clave>')` y el `ModuleEnabledGuard` se componen con 
 | M1 y M3 fuera del alcance del proyecto | **Reemplazado.** Vuelven al alcance del producto como módulos opcionales, inactivos por defecto. |
 | Requisitos de M1 congelados en el ERS | **Reemplazado.** Pasan a ser requisitos de los módulos posteriores al MVP; lo actualiza el paquete que mantiene `docs/01-requisitos/`. |
 | El software de M1 se conserva en el repositorio | Vigente. Ahora además se reutiliza como el módulo `snacks`. |
-| La ponencia describe nueve módulos | Vigente. Es una decisión de presentación del autor y no se edita. |
+| La ponencia describe once módulos | Actualizado 2026-11-02: la v4 presenta 11 módulos y 57/53/57/14/18; el piloto y la evaluación siguen cubriendo nueve. |
 | El semillero se llama E-QUID | Vigente. |
 | Bloque de aprobación (firma del líder del semillero) | Sin cambios. ADR-0018 conserva su bloque de aprobación tal como está. |
 
@@ -218,8 +218,8 @@ El decorador `@ModuleGate('<clave>')` y el `ModuleEnabledGuard` se componen con 
 - **El caso de estudio y el piloto no cambian.** Siguen siendo el CCYT, con 1–2 fichas y la información representativa que entregue el área. El producto sirve a la Regional, pero la investigación no evalúa a los demás centros.
 - **Validez externa.** Los resultados del piloto describen al CCYT. No se extrapolan a otros centros sin evidencia propia.
 - **M1 y M3 quedan fuera de la evaluación.** No se miden indicadores de ellos.
-- **La ponencia sigue mostrando nueve módulos**, que son los que el piloto evalúa. Condición: ningún documento debe afirmar que el producto tiene solo nueve módulos. Formulación sugerida: «El piloto y la evaluación cubren nueve módulos; el producto incluye además dos módulos opcionales, fuera del alcance de la evaluación».
-- **Documentos del autor que deben decir lo mismo** (este ADR no los edita): `docs/sennova/01-protocolo-investigacion.md`, `docs/sennova/02-ficha-registro-proyecto.md`, el `.docx` del proyecto, el póster y la ponencia. Puntos por alinear: alcance regional del producto frente a caso de estudio en el CCYT, y once módulos en el producto frente a nueve en el MVP y la evaluación. Actualización 2026-10-30: el protocolo y la ficha ya llevan una nota de alcance que remite a este ADR, sin cambios en objetivos, preguntas ni diseño metodológico; el `.docx`, el póster y la ponencia siguen pendientes.
+- **La ponencia v4 muestra once módulos**; el piloto y la evaluación cubren nueve. Condición: ningún documento debe afirmar que el producto tiene solo nueve módulos. Formulación: «El piloto y la evaluación cubren nueve módulos; el producto incluye once, entre ellos dos activables por centro».
+- **Documentos del autor que deben decir lo mismo** (este ADR no los edita): `docs/sennova/01-protocolo-investigacion.md`, `docs/sennova/02-ficha-registro-proyecto.md`, el `.docx` del proyecto, el póster y la ponencia. Puntos por alinear: alcance regional del producto frente a caso de estudio en el CCYT, y once módulos en el producto frente a nueve en el MVP y la evaluación. Actualización 2026-11-02: el protocolo, la ficha, el `.docx`, el póster y la ponencia v4 ya declaran once módulos de producto y nueve de MVP/evaluación.
 
 ### Preguntas abiertas
 

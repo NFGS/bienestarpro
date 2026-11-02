@@ -3,6 +3,7 @@ import nodemailer from 'nodemailer';
 import { WebPushError, sendNotification, setVapidDetails } from 'web-push';
 import type { Transporter } from 'nodemailer';
 import { parseBoolean } from '../config/env-values';
+import { isSafePushEndpoint } from './push-endpoint';
 import type { DbService } from '../db/db.module';
 import { pushSubscriptions } from '../db/schema';
 import { and, eq } from 'drizzle-orm';
@@ -143,6 +144,9 @@ export class PushAdapter implements NotificationChannelAdapter {
     }
     let delivered = 0;
     for (const subscription of subscriptions) {
+      if (!isSafePushEndpoint(subscription.endpoint)) {
+        continue;
+      }
       try {
         await sendNotification(
           {

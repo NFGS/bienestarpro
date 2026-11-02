@@ -253,6 +253,13 @@
       "when": 1793657856352,
       "tag": "0035_smart_callisto",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793662196909,
+      "tag": "0036_deep_screwball",
+      "breakpoints": true
     }
   ]
 }

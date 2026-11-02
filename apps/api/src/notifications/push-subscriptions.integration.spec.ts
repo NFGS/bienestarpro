@@ -66,6 +66,16 @@ describe('M2 suscripciones Web Push', () => {
     ).toHaveLength(0);
   });
 
+  it('rechaza un endpoint HTTPS hacia la red interna (SSRF)', async () => {
+    const response = await ctx.call(A.users.porteria, 'POST', '/api/me/push-subscriptions', {
+      endpoint: 'https://127.0.0.1:8443/internal',
+      p256dh: 'BPublicKeyForTesting1234567890',
+      auth: 'auth-secret-1234',
+    });
+    expect(response.statusCode, response.body).toBe(400);
+    expect(JSON.stringify(response.json().message)).toContain('HTTPS público');
+  });
+
   it('la clave pública es nula mientras no haya VAPID configurado', async () => {
     const response = await ctx.call(A.users.porteria, 'GET', '/api/me/push-subscriptions/public-key');
     expect(response.statusCode, response.body).toBe(200);

@@ -11,7 +11,7 @@
 - **Producto:** 11 módulos, activables por centro, para toda la Regional Quindío (varios centros en un solo despliegue). El Centro de Comercio y Turismo (CCYT) sigue siendo el **centro del piloto y del caso de estudio** de la investigación (1 o 2 fichas).
 - **MVP y alcance obligatorio:** los 11 módulos: los 9 de la ponencia (M4, M9, M2, M10, M6, M7, M8, M5 y **M11 IA Local**) más **M1 refrigerios** y **M3 equipos portátiles**. M1/M3 son obligatorios en el proyecto pero se activan por centro. Cifras ERS: 57 RF · 53 CU · 57 HU · 14 RNF.
 - **M1/M3:** obligatorios en el alcance, activables por centro; M3 cubre inventario/préstamos y mantiene kiosco, visitantes, offline y reportes en la cola técnica (ADR de decisión `05-decision-m1-m3.md`).
-- **Ponencia:** mantiene el corte histórico de 9 módulos; debe regenerarse con el alcance de 11 y las cifras del ERS (57 · 53 · 57 · 14 · 14) antes de presentarse.
+- **Ponencia:** v4 generada con 11 módulos y las cifras del ERS: 57 RF · 53 CU · 57 HU · 14 RNF · 18 ADR. Material en la raíz del repositorio.
 
 **Definición de «MVP listo para entregar al área»** (todas deben cumplirse):
 

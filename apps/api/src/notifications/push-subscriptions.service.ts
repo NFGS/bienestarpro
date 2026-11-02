@@ -4,6 +4,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { DbService } from '../db/db.module';
 import { pushSubscriptions } from '../db/schema';
+import { isSafePushEndpoint } from './push-endpoint';
 import type {
   PushSubscriptionDto,
   RemovePushSubscriptionDto,
@@ -23,6 +24,9 @@ export class PushSubscriptionsService {
 
   async subscribe(dto: PushSubscriptionDto, actor: AuthenticatedUser) {
     const centerId = this.requireCenter(actor);
+    if (!isSafePushEndpoint(dto.endpoint)) {
+      throw new BadRequestException('El endpoint push debe ser HTTPS público.');
+    }
     const [subscription] = await this.dbService.withTenant(centerId, (db) =>
       db
         .insert(pushSubscriptions)

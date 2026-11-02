@@ -2,7 +2,9 @@
 
 **Estado:** Borrador v0.1 — primera versión de la matriz que liga cada requisito con su caso de uso, su historia de usuario, sus criterios de aceptación, su prueba, su evidencia y su estado de implementación. Derivada del ERS v0.3, los casos de uso v0.3, las historias de usuario v0.3, la auditoría de cobertura RF → código del 2026-10-30 (HEAD `875dbd2`; informe de trabajo aún no versionado en el repositorio) y los hallazgos de seguridad del 2026-10-30 (`docs/04-construccion/02-hallazgos-auditoria-pre-entrega-2026-10-30.md`, que origina las referencias SEG-xx de las notas).
 
-**Fecha:** 2026-10-30
+**Fecha:** 2026-10-30 (estado de implementación congelado al 2026-10-31)
+
+> **Aviso de vigencia.** Los estados OK/PARCIAL/FALTA de esta matriz son históricos y **no reflejan el código actual**. Desde entonces se implementaron M5, M11, M3, RF-47/48, las sesiones con refresh y los E2E de kiosco/offline, y la suite pasó de 50 pruebas a 1370. Para cobertura actual usá el código y los gates de `infra/scripts/verify.sh`; esta matriz sirve para la trazabilidad RF↔CU↔HU, no como tablero de avance.
 
 **Relación con otros documentos:** `00-matriz-trazabilidad-inicial.md` cubre el tramo anterior (discovery → requisito candidato). Las cifras de requisitos se definen solo en el ERS §11; esta matriz las verifica (§4) y no las redefine.
 
@@ -16,7 +18,9 @@
 | Evidencia | Archivos de `docs/04-construccion/evidencias/` (existencia verificada con `ls` el 2026-10-30) |
 | Estado | **OK** = implementado y probado · **PARCIAL** = incompleto o sin prueba del comportamiento central · **FALTA** = no existe. † = estado derivado al leer `apps/api/src/events` y sus pruebas, porque la auditoría de cobertura no evaluó M1 |
 
-## 1. Resumen de estado
+## 1. Resumen histórico de estado (2026-10-31)
+
+> Estas cifras no son el estado actual. El código y las suites actuales cubren M5, M11, M3, RF-47/48 y sesiones; la verificación vigente reporta **1370 pruebas API, 329 web y 296 sidecar**. La tabla se conserva para auditoría histórica.
 
 | Módulo | OK | PARCIAL | FALTA | RF |
 |---|---|---|---|---|
