@@ -1,3 +1,5 @@
+> **Documento histórico.** Describe el corte de 9 módulos del 2026-10-30. La ponencia vigente es la v4: 11 módulos, 57 RF, 53 CU, 57 HU, 14 RNF y 18 ADR. No usar estas cifras para la presentación.
+
 # Nota sobre las cifras de la ponencia: corte del 2026-10-28 frente al repositorio del 2026-10-30
 
 **Estado:** Vigente. Nota informativa. No modifica la ponencia (entregable del autor) ni ningún otro archivo de esta carpeta.

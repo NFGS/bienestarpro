@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Retira de las historias de usuario los bloques de los módulos fuera de alcance y añade los de IA Local.
+# HISTÓRICO: no ejecutar en la v4; la fuente vigente es 03-historias-usuario.md.
+"""HISTÓRICO — reescribía la matriz al corte de 31 HU. No ejecutar.
 
 Se ancla por el encabezado `### HU-NN:` y su bloque, no por número de línea: si un ancla no se
 encuentra, el script aborta sin tocar el archivo.

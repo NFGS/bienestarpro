@@ -1,3 +1,5 @@
+> **Documento histórico.** Auditoría del corte anterior a la ponencia v4. Las cifras de 9 módulos, 8 de 9 implementados y 13 ADR ya no describen el estado actual; se conserva como evidencia del proceso.
+
 # Auditoría de la ponencia — Encuentro Departamental de Semilleros de Investigación 2026
 
 **Proyecto:** BienestarPro · **Ponente:** Nelson Fabián Gallego Sánchez · **Modalidad:** Ponencia en curso

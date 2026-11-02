@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Reescribe el diagrama de casos de uso al alcance v4 (53 CU, 11 módulos) y regenera los SVG.
+# HISTÓRICO: no ejecutar en la v4; el generador vigente es gen_dcu.py.
+"""HISTÓRICO — reescribía el diagrama al corte de 30 CU/9 módulos. No ejecutar.
 
 Convierte cada bloque PlantUML del .md en un .puml en assets/ (con el mismo nombre que ya
 usan los SVG) y renderiza el SVG con PlantUML + Smetana.
