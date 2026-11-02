@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { isUniqueViolation } from '../db/db-errors';
@@ -16,6 +16,7 @@ import {
   visitors,
 } from '../db/schema';
 import type {
+  ChangeEquipmentOwnerDto,
   CreateEquipmentDto,
   CreateKioskEntryDto,
   CreateKioskExitDto,
@@ -582,6 +583,89 @@ export class EquipmentService {
     return this.dbService.withTenant(centerId, async (db) =>
       db.select().from(visitors).orderBy(desc(visitors.createdAt)),
     );
+  }
+
+
+  async changeOwner(
+    id: string,
+    dto: ChangeEquipmentOwnerDto,
+    actor: AuthenticatedUser,
+  ) {
+    const centerId = this.tenant(actor);
+    const updated = await this.dbService.withTenant(centerId, async (db) => {
+      const [item] = await db
+        .select()
+        .from(equipmentTable)
+        .where(and(eq(equipmentTable.id, id), eq(equipmentTable.centerId, centerId)))
+        .limit(1);
+      if (!item) throw new NotFoundException('Equipo no encontrado');
+      const [loan] = await db
+        .select({ id: equipmentLoans.id })
+        .from(equipmentLoans)
+        .where(and(eq(equipmentLoans.equipmentId, id), isNull(equipmentLoans.returnedAt)))
+        .limit(1);
+      const [visit] = await db
+        .select({ id: equipmentVisits.id })
+        .from(equipmentVisits)
+        .where(and(eq(equipmentVisits.equipmentId, id), isNull(equipmentVisits.exitedAt)))
+        .limit(1);
+      if (loan || visit) {
+        throw new ConflictException(
+          'No se puede cambiar el propietario con un préstamo o ingreso activo.',
+        );
+      }
+      const [row] = await db
+        .update(equipmentTable)
+        .set({
+          ownerName: dto.ownerName.trim(),
+          ownerDocument: dto.ownerDocument.trim(),
+          ownerType: dto.ownerType,
+          updatedAt: new Date(),
+        })
+        .where(eq(equipmentTable.id, id))
+        .returning();
+      return row;
+    });
+    await this.audit.record({
+      action: 'equipment.owner_changed',
+      entity: 'equipment',
+      entityId: id,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+      detail: { ownerType: dto.ownerType, reason: dto.reason.trim() },
+    });
+    return updated;
+  }
+
+  /** Purga visitantes más antiguos que la retención configurada (política E8). */
+  async purgeExpiredVisitors(actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const days = Number(process.env.VISITOR_RETENTION_DAYS ?? '180');
+    if (!Number.isInteger(days) || days < 30) {
+      throw new BadRequestException('VISITOR_RETENTION_DAYS debe ser un entero >= 30.');
+    }
+    const cutoff = new Date(Date.now() - days * 86_400_000);
+    const deleted = await this.dbService.withTenant(centerId, async (db) =>
+      db
+        .delete(visitors)
+        .where(
+          and(
+            eq(visitors.centerId, centerId),
+            lt(visitors.createdAt, cutoff),
+          ),
+        )
+        .returning({ id: visitors.id }),
+    );
+    await this.audit.record({
+      action: 'equipment.visitors_purged',
+      entity: 'visitor',
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+      detail: { days, count: deleted.length },
+    });
+    return { deleted: deleted.length, retentionDays: days };
   }
 
 }

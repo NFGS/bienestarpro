@@ -223,6 +223,8 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/equipment/loans', EQUIPMENT_READ, 'Historial de préstamos; `?status=activo` filtra los vigentes.', 'equipment'),
   allow('POST', '/api/equipment', EQUIPMENT_MANAGE, 'Alta de equipo; código único por centro.', 'equipment'),
   allow('PATCH', '/api/equipment/:id/status', EQUIPMENT_MANAGE, 'Mantenimiento o baja; nunca con préstamo activo.', 'equipment'),
+  allow('PATCH', '/api/equipment/:id/owner', EQUIPMENT_MANAGE, 'Cambia el propietario con motivo auditado.', 'equipment'),
+  allow('DELETE', '/api/equipment/visitors/expired', EQUIPMENT_MANAGE, 'Purga visitantes fuera de la retención configurada.', 'equipment'),
   allow('POST', '/api/equipment/:id/loans', EQUIPMENT_MANAGE, 'Registra la salida; una sola activa por equipo.', 'equipment'),
   allow('POST', '/api/equipment/loans/:loanId/return', EQUIPMENT_MANAGE, 'Registra la devolución y libera el equipo.', 'equipment'),
   allow('GET', '/api/equipment/kiosk/inside', EQUIPMENT_READ, 'Equipos que están dentro del centro.', 'equipment'),

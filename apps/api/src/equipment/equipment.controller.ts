@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -23,6 +24,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
 import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
+  ChangeEquipmentOwnerDto,
   CreateEquipmentDto,
   CreateKioskEntryDto,
   CreateKioskExitDto,
@@ -150,6 +152,24 @@ export class EquipmentController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.equipment.create(dto, request.user as AuthenticatedUser);
+  }
+
+  @Patch(':id/owner')
+  @Roles(...MANAGE_ROLES)
+  owner(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangeEquipmentOwnerDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.equipment.changeOwner(id, dto, request.user as AuthenticatedUser);
+  }
+
+  @Delete('visitors/expired')
+  @Roles(...MANAGE_ROLES)
+  purgeVisitors(@Req() request: AuthenticatedRequest) {
+    return this.equipment.purgeExpiredVisitors(
+      request.user as AuthenticatedUser,
+    );
   }
 
   @Patch(':id/status')

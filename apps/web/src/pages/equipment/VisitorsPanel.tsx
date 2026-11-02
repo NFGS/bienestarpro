@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { listVisitors, upsertVisitor } from '../../lib/api';
+import { listVisitors, purgeExpiredVisitors, upsertVisitor } from '../../lib/api';
 import type { EquipmentVisitorRow } from '../../lib/api';
 import { describeError } from '../../lib/errors';
 
@@ -29,6 +29,18 @@ export default function VisitorsPanel({ token }: Props) {
   useEffect(() => {
     void refresh();
   }, [token]);
+
+  async function purge(): Promise<void> {
+    setError(null);
+    setNotice(null);
+    try {
+      const result = await purgeExpiredVisitors(token);
+      setNotice(`${result.deleted} visitante(s) eliminado(s) por retención de ${result.retentionDays} días.`);
+      await refresh();
+    } catch (err) {
+      setError(describeError(err, 'No se pudieron purgar los visitantes vencidos.'));
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -87,6 +99,9 @@ export default function VisitorsPanel({ token }: Props) {
       </form>
 
       <h3>Registrados ({visitors.length})</h3>
+      <button className="btn btn--secondary btn--small" type="button" onClick={() => void purge()}>
+        Purgar visitantes vencidos
+      </button>
       <ul className="ai-documents">
         {visitors.map((visitor) => (
           <li key={visitor.id}>

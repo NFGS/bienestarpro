@@ -154,3 +154,24 @@ export class UpsertVisitorDto {
   @IsISO8601()
   consentAt!: string;
 }
+
+
+export class ChangeEquipmentOwnerDto {
+  @IsString()
+  @MinLength(3)
+  @MaxLength(160)
+  ownerName!: string;
+
+  @IsString()
+  @MinLength(4)
+  @MaxLength(20)
+  ownerDocument!: string;
+
+  @IsIn(BORROWER_TYPES)
+  ownerType!: (typeof BORROWER_TYPES)[number];
+
+  @IsString()
+  @MinLength(5)
+  @MaxLength(500)
+  reason!: string;
+}

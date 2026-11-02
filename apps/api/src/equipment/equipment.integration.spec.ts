@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sql } from 'drizzle-orm';
 import {
   createTwoCenters,
   type TestCenter,
@@ -184,6 +185,59 @@ describe('M3 kiosco, visitantes y reportes', () => {
       expect(visitor.statusCode, visitor.body).toBe(201);
       const visitors = await ctx.call(A.users.porteria, 'GET', '/api/equipment/visitors');
       expect(visitors.json()).toHaveLength(1);
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+});
+
+describe('M3 propietario y retención de visitantes', () => {
+  it('cambia el propietario con motivo y purga visitantes vencidos', async () => {
+    const ctx = await createTwoCenters({ tag: 'm3-owner', enableModules: ['equipment'] });
+    const { A } = ctx;
+    try {
+      const created = await ctx.call(A.users.coordinacion, 'POST', '/api/equipment', {
+        code: 'PC-OWN',
+        name: 'Portátil de coordinación',
+      });
+      const id = (created.json() as { id: string }).id;
+      const changed = await ctx.call(
+        A.users.coordinacion,
+        'PATCH',
+        `/api/equipment/${id}/owner`,
+        {
+          ownerName: 'Nuevo Propietario',
+          ownerDocument: '2002',
+          ownerType: 'funcionario',
+          reason: 'Traslado de dependencia.',
+        },
+      );
+      expect(changed.statusCode, changed.body).toBe(200);
+      expect(changed.json()).toMatchObject({
+        ownerName: 'Nuevo Propietario',
+        ownerDocument: '2002',
+        ownerType: 'funcionario',
+      });
+
+      const visitor = await ctx.call(A.users.porteria, 'POST', '/api/equipment/visitors', {
+        document: 'V-OLD',
+        name: 'Visitante antiguo',
+        consentAt: '2026-01-01T00:00:00.000Z',
+      });
+      expect(visitor.statusCode, visitor.body).toBe(201);
+      await ctx.inTenant(A, (tx) =>
+        tx.execute(sql`update visitors set created_at = now() - interval '200 days'
+             where center_id = ${A.id} and document = 'V-OLD'`),
+      );
+      const purged = await ctx.call(
+        A.users.coordinacion,
+        'DELETE',
+        '/api/equipment/visitors/expired',
+      );
+      expect(purged.statusCode, purged.body).toBe(200);
+      expect(purged.json()).toMatchObject({ deleted: 1, retentionDays: 180 });
+      const remaining = await ctx.call(A.users.porteria, 'GET', '/api/equipment/visitors');
+      expect(remaining.json()).toEqual([]);
     } finally {
       await ctx.cleanup();
     }

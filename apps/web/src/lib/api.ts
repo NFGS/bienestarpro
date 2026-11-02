@@ -1944,3 +1944,29 @@ export function upsertVisitor(
     body: JSON.stringify(payload),
   });
 }
+
+export function changeEquipmentOwner(
+  token: string,
+  id: string,
+  payload: {
+    ownerName: string;
+    ownerDocument: string;
+    ownerType: 'aprendiz' | 'instructor' | 'funcionario' | 'visitante';
+    reason: string;
+  },
+): Promise<EquipmentRow> {
+  return request<EquipmentRow>(`/equipment/${id}/owner`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function purgeExpiredVisitors(
+  token: string,
+): Promise<{ deleted: number; retentionDays: number }> {
+  return request('/equipment/visitors/expired', {
+    method: 'DELETE',
+    headers: authHeaders(token),
+  });
+}

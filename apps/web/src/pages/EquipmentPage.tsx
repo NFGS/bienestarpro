@@ -5,6 +5,7 @@ import KioskPanel from './equipment/KioskPanel';
 import VisitorsPanel from './equipment/VisitorsPanel';
 import type { FormEvent } from 'react';
 import {
+  changeEquipmentOwner,
   createEquipment,
   createEquipmentLoan,
   listEquipment,
@@ -40,6 +41,10 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   const [ownerName, setOwnerName] = useState('');
   const [ownerDocument, setOwnerDocument] = useState('');
   const [selected, setSelected] = useState<EquipmentRow | null>(null);
+  const [ownerEditing, setOwnerEditing] = useState<EquipmentRow | null>(null);
+  const [newOwnerName, setNewOwnerName] = useState('');
+  const [newOwnerDocument, setNewOwnerDocument] = useState('');
+  const [ownerReason, setOwnerReason] = useState('');
   const [borrowerName, setBorrowerName] = useState('');
   const [borrowerDocument, setBorrowerDocument] = useState('');
   const [borrowerType, setBorrowerType] =
@@ -129,6 +134,31 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
       await load();
     } catch (err) {
       setError(describeError(err, 'No se pudo registrar la devolución.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleOwnerChange(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    if (!ownerEditing) return;
+    setError(null);
+    setBusy(true);
+    try {
+      await changeEquipmentOwner(token, ownerEditing.id, {
+        ownerName: newOwnerName,
+        ownerDocument: newOwnerDocument,
+        ownerType: 'funcionario',
+        reason: ownerReason,
+      });
+      setNotice('Propietario actualizado y auditado.');
+      setOwnerEditing(null);
+      setNewOwnerName('');
+      setNewOwnerDocument('');
+      setOwnerReason('');
+      await load();
+    } catch (err) {
+      setError(describeError(err, 'No se pudo cambiar el propietario.'));
     } finally {
       setBusy(false);
     }
@@ -227,6 +257,9 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
                         {item.status === 'mantenimiento' ? 'Habilitar' : 'Mantenimiento'}
                       </button>
                     ) : null}
+                    <button className="btn btn--secondary btn--small" type="button" onClick={() => setOwnerEditing(item)}>
+                      Propietario
+                    </button>
                   </div>
                 ) : null}
               </li>
@@ -234,6 +267,28 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
           </ul>
         )}
       </section>
+
+      {ownerEditing ? (
+        <section className="card">
+          <h2>Cambiar propietario de {ownerEditing.code}</h2>
+          <form onSubmit={handleOwnerChange} noValidate>
+            <div className="field">
+              <label htmlFor="owner-name">Nuevo propietario</label>
+              <input id="owner-name" value={newOwnerName} onChange={(e) => setNewOwnerName(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="owner-document">Documento</label>
+              <input id="owner-document" value={newOwnerDocument} onChange={(e) => setNewOwnerDocument(e.target.value)} required />
+            </div>
+            <div className="field">
+              <label htmlFor="owner-reason">Motivo</label>
+              <input id="owner-reason" value={ownerReason} onChange={(e) => setOwnerReason(e.target.value)} required minLength={5} />
+            </div>
+            <button className="btn btn--primary" type="submit" disabled={busy}>Guardar propietario</button>
+            <button className="btn btn--secondary" type="button" onClick={() => setOwnerEditing(null)}>Cancelar</button>
+          </form>
+        </section>
+      ) : null}
 
       {selected ? (
         <section className="card">
