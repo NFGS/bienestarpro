@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
-import { and, cosineDistance, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, cosineDistance, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { isUniqueViolation } from '../db/db-errors';
@@ -17,6 +17,7 @@ import type {
   ClassifyAiDto,
   CreateAiDocumentDto,
   QueryAiDto,
+  ReindexAiDocumentDto,
 } from './dto/local-ai.dto';
 
 /** Máximo de candidatos por ranking antes de fusionar (igual que el banco de evaluación). */
@@ -233,6 +234,121 @@ export class LocalAiService {
       id: created?.id,
       title: created?.title,
       sourceType: created?.sourceType,
+      chunks: chunks.length,
+    };
+  }
+
+  /**
+   * Reindexa un documento existente y sube su versión. Sin texto ni archivo nuevo se
+   * reconstruye desde los fragmentos guardados, útil tras cambiar el modelo de embeddings
+   * o la política de fragmentación.
+   */
+  async reindexDocument(
+    id: string,
+    dto: ReindexAiDocumentDto,
+    actor: AuthenticatedUser,
+  ) {
+    const centerId = this.tenant(actor);
+    const current = await this.dbService.withTenant(centerId, async (db) => {
+      const [document] = await db
+        .select()
+        .from(aiDocuments)
+        .where(and(eq(aiDocuments.id, id), eq(aiDocuments.centerId, centerId)))
+        .limit(1);
+      if (!document) return null;
+      const previous = await db
+        .select({ content: aiChunks.content })
+        .from(aiChunks)
+        .where(eq(aiChunks.documentId, id))
+        .orderBy(asc(aiChunks.position));
+      return { document, previous };
+    });
+    if (!current) {
+      throw new NotFoundException('Documento no encontrado');
+    }
+
+    let text = (dto.content ?? '').trim();
+    if (dto.fileBase64 && dto.fileName) {
+      text = (await this.sidecar.extract(dto.fileName, dto.fileBase64)).text;
+    }
+    if (text.length === 0) {
+      text = current.previous.map((chunk) => chunk.content).join('\n\n').trim();
+    }
+    if (text.length < 10) {
+      throw new BadRequestException(
+        'El documento no contiene texto suficiente para reindexar.',
+      );
+    }
+    if (containsPersonalData(text)) {
+      throw new BadRequestException(
+        'El documento contiene datos personales (correos o teléfonos): retíralos antes de indexarlo.',
+      );
+    }
+    const hash = checksum(text);
+    const duplicate = await this.dbService.withTenant(centerId, async (db) => {
+      const [row] = await db
+        .select({ id: aiDocuments.id })
+        .from(aiDocuments)
+        .where(and(eq(aiDocuments.centerId, centerId), eq(aiDocuments.checksum, hash)))
+        .limit(1);
+      return row;
+    });
+    if (duplicate && duplicate.id !== id) {
+      throw new ConflictException('Ese contenido ya está indexado en otro documento.');
+    }
+
+    const { chunks, tokens } = await this.sidecar.chunks(text);
+    if (chunks.length === 0) {
+      throw new BadRequestException('No se generaron fragmentos para el documento.');
+    }
+    const vectors: number[][] = [];
+    for (let start = 0; start < chunks.length; start += EMBED_BATCH) {
+      const batch = chunks.slice(start, start + EMBED_BATCH);
+      const result = await this.sidecar.embeddings(batch);
+      vectors.push(...result.vectors);
+    }
+
+    const updated = await this.dbService.withTenant(centerId, async (db) => {
+      await db.delete(aiChunks).where(eq(aiChunks.documentId, id));
+      const [document] = await db
+        .update(aiDocuments)
+        .set({
+          checksum: hash,
+          sizeBytes: Buffer.byteLength(text, 'utf8'),
+          version: sql`${aiDocuments.version} + 1`,
+          updatedAt: new Date(),
+        })
+        .where(and(eq(aiDocuments.id, id), eq(aiDocuments.centerId, centerId)))
+        .returning();
+      if (!document) {
+        throw new NotFoundException('Documento no encontrado');
+      }
+      await db.insert(aiChunks).values(
+        chunks.map((chunk, position) => ({
+          centerId,
+          documentId: id,
+          position,
+          content: chunk,
+          tokens: tokens[position] ?? Math.max(1, Math.floor(chunk.length / 4)),
+          embedding: vectors[position] ?? [],
+        })),
+      );
+      return document;
+    });
+
+    await this.audit.record({
+      action: 'ai.document_reindexed',
+      entity: 'ai_document',
+      entityId: id,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+      detail: { version: updated.version, chunks: chunks.length },
+    });
+    return {
+      id: updated.id,
+      title: updated.title,
+      version: updated.version,
       chunks: chunks.length,
     };
   }

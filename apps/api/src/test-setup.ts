@@ -26,3 +26,6 @@ process.env.LOG_LEVEL = 'silent';
 
 // El planificador de informes tampoco arranca en pruebas; cada spec invoca `runScheduled()`.
 process.env.REPORTS_SCHEDULER_ENABLED = 'false';
+
+// La purga diaria de visitantes se invoca explícitamente en las pruebas.
+process.env.VISITORS_RETENTION_SCHEDULER_ENABLED = 'false';

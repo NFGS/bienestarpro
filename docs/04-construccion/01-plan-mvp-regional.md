@@ -149,7 +149,7 @@ B3, B4 tras B1;  B5 en paralelo desde ya (trámites);  B6 después del MVP
 3. Suite de la API estable en tres corridas seguidas.
 4. Trazabilidad actualizada (RF ↔ CU ↔ HU ↔ prueba ↔ evidencia) y columna «Estado de la corrección» del documento de hallazgos.
 5. Revisión: `lawliet` (código) y `levi` (seguridad) al cierre de cada bloque, no de cada paquete.
-6. Verificación local reproducible: `bash /tmp/opencode/bp/verify.sh` (copia en `infra/scripts/` cuando B4 la formalice). **Ejecutar las pruebas con la máquina descargada**: con el swap lleno las pruebas de la web agotan su tiempo y pnpm corta la suite de la API (ocurrió el 2026-10-30).
+6. Verificación local reproducible: `bash infra/scripts/verify.sh`. **Ejecutar las pruebas con la máquina descargada**: con el swap lleno las pruebas de la web agotan su tiempo y pnpm corta la suite de la API (ocurrió el 2026-10-30).
 
 ---
 

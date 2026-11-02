@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from 'drizzle-orm';
+import { EquipmentRetentionScheduler } from './equipment-retention.scheduler';
 import {
   createTwoCenters,
   type TestCenter,
@@ -238,6 +239,31 @@ describe('M3 propietario y retención de visitantes', () => {
       expect(purged.json()).toMatchObject({ deleted: 1, retentionDays: 180 });
       const remaining = await ctx.call(A.users.porteria, 'GET', '/api/equipment/visitors');
       expect(remaining.json()).toEqual([]);
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+});
+
+describe('M3 retención programada', () => {
+  it('el planificador purga visitantes vencidos de los centros indicados', async () => {
+    const ctx = await createTwoCenters({ tag: 'm3-retention', enableModules: ['equipment'] });
+    const { A, B } = ctx;
+    try {
+      await ctx.call(A.users.porteria, 'POST', '/api/equipment/visitors', {
+        document: 'V-SCHED',
+        name: 'Visitante programado',
+        consentAt: '2026-01-01T00:00:00.000Z',
+      });
+      await ctx.inTenant(A, (tx) =>
+        tx.execute(sql`update visitors set created_at = now() - interval '200 days'
+             where center_id = ${A.id} and document = 'V-SCHED'`),
+      );
+      const scheduler = ctx.app.get(EquipmentRetentionScheduler);
+      expect(await scheduler.runNow({ centerIds: [A.id, B.id] })).toEqual({
+        centers: 2,
+        deleted: 1,
+      });
     } finally {
       await ctx.cleanup();
     }

@@ -69,8 +69,19 @@ export default function LocalAiPage({ token, role, onBack }: Props) {
   }, [token, canManage]);
 
   useEffect(() => {
-    void loadDocuments();
-  }, [loadDocuments]);
+    if (!canManage) return;
+    let active = true;
+    listAiDocuments(token)
+      .then((rows) => {
+        if (active) setDocuments(rows);
+      })
+      .catch((err: unknown) => {
+        if (active) setError(describeError(err, 'No se pudo cargar la base documental.'));
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, canManage]);
 
   async function handleQuery(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();

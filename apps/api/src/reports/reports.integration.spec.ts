@@ -123,6 +123,10 @@ describe('M5 Informes: envío programado por el hub', () => {
       const scheduler = ctx.app.get(ReportsScheduler);
       const result = await scheduler.runScheduled({ centerIds: [A.id], force: true });
       expect(result).toEqual({ centers: 1, queued: 1 });
+      expect(await scheduler.runScheduled({ centerIds: [A.id], force: true })).toEqual({
+        centers: 0,
+        queued: 0,
+      });
 
       const rows = await ctx.inTenant(A, (tx) =>
         tx.select().from(notifications).where(eq(notifications.centerId, A.id)),

@@ -4,10 +4,10 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, gte, inArray } from 'drizzle-orm';
 import { CenterModulesService } from '../center-modules/center-modules.service';
 import { DbService } from '../db/db.module';
-import { centers, users } from '../db/schema';
+import { centers, notifications, users } from '../db/schema';
 import { serializeError } from '../logging/sanitize';
 import { NotificationsService } from '../notifications/notifications.service';
 import { ReportsService } from './reports.service';
@@ -95,6 +95,25 @@ export class ReportsScheduler implements OnModuleInit, OnModuleDestroy {
         .from(users)
         .where(and(eq(users.centerId, center.id), eq(users.role, 'coordinacion')));
       if (coordinators.length === 0) {
+        continue;
+      }
+      const startOfDay = new Date();
+      startOfDay.setHours(0, 0, 0, 0);
+      const [alreadyQueued] = await this.db.withTenant(center.id, (db) =>
+        db
+          .select({ id: notifications.id })
+          .from(notifications)
+          .where(
+            and(
+              eq(notifications.centerId, center.id),
+              eq(notifications.sourceType, 'report'),
+              eq(notifications.sourceId, center.id),
+              gte(notifications.createdAt, startOfDay),
+            ),
+          )
+          .limit(1),
+      );
+      if (alreadyQueued) {
         continue;
       }
       const summary = await this.reports.summaryForCenter(center.id);

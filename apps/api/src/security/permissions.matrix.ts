@@ -238,6 +238,7 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   // ---- M11 IA Local ----
   allow('GET', '/api/ai/documents', MANAGE, 'Base documental del centro; nunca regional en este corte.', 'local_ai'),
   allow('POST', '/api/ai/documents', MANAGE, 'Indexa un documento en la base local; no sale del equipo.', 'local_ai'),
+  allow('PATCH', '/api/ai/documents/:id', MANAGE, 'Reindexa el documento y sube su versión.', 'local_ai'),
   allow('DELETE', '/api/ai/documents/:id', MANAGE, 'Borra el documento y sus fragmentos del centro.', 'local_ai'),
   allow('POST', '/api/ai/query', ALL_ROLES, 'Consulta RAG con citas; el servicio limita al centro del actor.', 'local_ai'),
   allow('POST', '/api/ai/classify', MANAGE, 'Clasificación de mensajes por tema y tono.', 'local_ai'),

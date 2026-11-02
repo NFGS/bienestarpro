@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -24,6 +25,7 @@ import {
   ClassifyAiDto,
   CreateAiDocumentDto,
   QueryAiDto,
+  ReindexAiDocumentDto,
 } from './dto/local-ai.dto';
 import { LocalAiService } from './local-ai.service';
 
@@ -53,6 +55,16 @@ export class LocalAiController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.localAi.createDocument(dto, request.user as AuthenticatedUser);
+  }
+
+  @Patch('documents/:id')
+  @Roles(...MANAGE_ROLES)
+  reindexDocument(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReindexAiDocumentDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.localAi.reindexDocument(id, dto, request.user as AuthenticatedUser);
   }
 
   @Delete('documents/:id')

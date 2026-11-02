@@ -40,6 +40,24 @@ export class CreateAiDocumentDto {
   fileName?: string;
 }
 
+export class ReindexAiDocumentDto {
+  /** Texto nuevo; si se omite y no hay archivo, se reindexan los fragmentos actuales. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500_000)
+  content?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(8_000_000)
+  fileBase64?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  fileName?: string;
+}
+
 export class QueryAiDto {
   @IsString()
   @MinLength(3)

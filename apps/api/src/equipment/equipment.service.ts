@@ -638,9 +638,11 @@ export class EquipmentService {
     return updated;
   }
 
-  /** Purga visitantes más antiguos que la retención configurada (política E8). */
-  async purgeExpiredVisitors(actor: AuthenticatedUser) {
-    const centerId = this.tenant(actor);
+  /** Purga visitantes de un centro; la usa el endpoint y el planificador. */
+  async purgeForCenter(
+    centerId: string,
+    actor?: AuthenticatedUser,
+  ): Promise<{ deleted: number; retentionDays: number }> {
     const days = Number(process.env.VISITOR_RETENTION_DAYS ?? '180');
     if (!Number.isInteger(days) || days < 30) {
       throw new BadRequestException('VISITOR_RETENTION_DAYS debe ser un entero >= 30.');
@@ -660,12 +662,17 @@ export class EquipmentService {
     await this.audit.record({
       action: 'equipment.visitors_purged',
       entity: 'visitor',
-      actorId: actor.id,
-      actorEmail: actor.email,
+      actorId: actor?.id ?? null,
+      actorEmail: actor?.email ?? null,
       centerId,
       detail: { days, count: deleted.length },
     });
     return { deleted: deleted.length, retentionDays: days };
+  }
+
+  /** Purga visitantes más antiguos que la retención configurada (política E8). */
+  async purgeExpiredVisitors(actor: AuthenticatedUser) {
+    return this.purgeForCenter(this.tenant(actor), actor);
   }
 
 }

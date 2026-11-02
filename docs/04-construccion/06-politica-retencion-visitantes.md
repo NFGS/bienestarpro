@@ -6,7 +6,7 @@
 
 - Los visitantes se conservan **180 días** desde su registro por defecto
   (`VISITOR_RETENTION_DAYS`, entero ≥ 30).
-- La purga es explícita y auditada mediante `DELETE /api/equipment/visitors/expired`.
+- La purga es explícita y auditada mediante `DELETE /api/equipment/visitors/expired`; además un planificador diario la ejecuta en los centros con M3 activo (`VISITORS_RETENTION_SCHEDULER_ENABLED=false` la desactiva).
 - Solo coordinación/superadmin/portería pueden ejecutarla.
 - La purga no toca equipos, estancias ni historial de portería.
 - En producción debe programarse como tarea operativa diaria y registrarse su ejecución.
