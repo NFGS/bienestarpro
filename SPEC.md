@@ -27,15 +27,15 @@ El área de Bienestar al Aprendiz del Centro de Comercio y Turismo (CCYT; SENA, 
 | 7 | M8 Reuniones y agenda | Programación, RSVP y recordatorios; sincronización de calendarios | F4 | Sí | Activo |
 | 8 | M5 Informes | Informes consolidados, comparación de periodos, exportación CSV/Excel/PDF, tablero y envío programado por el hub | F4 (cierre) | Sí | Implementado; activable por centro |
 | 9 | M11 IA Local | Consulta de la normativa y los manuales del área con citas; clasificación de mensajes por tema y tono; ejecución local e indexación documental | F4 | Sí | Implementado; activable por centro (rollout apagado en centros existentes) |
-| 10 | M1 Servicio de alimentación (refrigerios) | Eventos de refrigerio: convocatoria, cupos por reglas, confirmación, entrega con QR y consolidado para cafetería. Reutiliza el código existente | Posterior al MVP | No | Inactivo |
-| 11 | M3 Control de equipos portátiles (portería) | Registro de ingreso y salida en modo kiosco, visitantes y reportes. Requisitos por confirmar (RF-49 a RF-57, ERS v0.3); sin código | Posterior al MVP | No | Inactivo y no disponible hasta que exista |
+| 10 | M1 Servicio de alimentación (refrigerios) | Eventos de refrigerio: convocatoria, cupos por reglas, confirmación, entrega con QR y consolidado para cafetería. Reutiliza el código existente | F4 | Sí | Implementado; obligatorio en el alcance, activable por centro |
+| 11 | M3 Control de equipos portátiles (portería) | Inventario, préstamo, devolución e historial; kiosco, visitantes, offline y reportes en la cola técnica (RF-49 a RF-57) | F4 | Sí | Núcleo implementado; obligatorio en el alcance, activable por centro |
 
 **Activación por centro (ADR-0019).** «Estado por defecto» es el estado de un centro nuevo. Los módulos núcleo (M4, M9 y M2) no se pueden desactivar. Los demás los activa o desactiva por centro solo el superadmin; desactivar no borra datos, y el servidor rechaza con `MODULE_DISABLED` todo lo que esté inactivo. Además, cada despliegue fija qué módulos están disponibles (variable `MODULES_AVAILABLE`). **Prioridad de construcción:** primero los cimientos de seguridad y el registro de módulos, luego M11 IA Local; M5 completa el MVP.
 
-**Módulos opcionales posteriores al MVP (M1 y M3).** Estos módulos están fuera del MVP y de la evaluación de la investigación, y cada centro decide si los activa (ADR-0019, que reemplaza parcialmente a ADR-0018):
+**M1 y M3 son obligatorios en el alcance del proyecto, pero activables por centro (ADR-0019).** No son núcleo y no se encienden en centros sin cafetería o portería; el superadmin los habilita y la decisión se audita:
 
-- **M1 Servicio de alimentación (refrigerios).** El código ya existe (`apps/api/src/events` y las páginas de eventos y entrega) y se reincorpora como módulo opcional, inactivo por defecto. Antes de activarlo en cualquier centro deben aplicarse las correcciones de seguridad pendientes. Sus requisitos, hasta ahora congelados, vuelven a ser requisitos de un módulo posterior al MVP (ver el ERS).
-- **M3 Control de equipos portátiles (portería).** Nunca se construyó: no tiene código. Sus requisitos (RF-49 a RF-57) están por confirmar en el ERS v0.3 y falta el diagnóstico de portería. Su clave figura en el registro como inactiva y no disponible hasta que exista.
+- **M1 Servicio de alimentación (refrigerios).** El código existe (`apps/api/src/events` y las páginas de eventos y entrega), es obligatorio en el alcance y se activa por centro. Antes de usarlo con datos reales deben cerrarse las correcciones de seguridad pendientes de M1 (SEG-08).
+- **M3 Control de equipos portátiles (portería).** Núcleo implementado: inventario, préstamo, devolución e historial (migración 0032). Kiosco, visitantes, operación sin conexión, reportes y anomalías (RF-49 a RF-57) siguen en la cola técnica. Es obligatorio en el alcance y se activa por centro.
 
 **Piloto:** 1–2 fichas del CCYT + personal de bienestar, una vez cerrados los nueve módulos del MVP. El proyecto está **en desarrollo** y el piloto **no ha comenzado**.
 
@@ -50,8 +50,8 @@ El área de Bienestar al Aprendiz del Centro de Comercio y Turismo (CCYT; SENA, 
 | Vocero / Subvocero | Ficha | Apoyo operativo del grupo |
 | Aprendiz | Propio | Confirmar asistencia, historial y participación en encuestas |
 | Responsable de la IA Local | Centro | Cargar la base documental, supervisar el índice y revisar la calidad de las respuestas |
-| Cafetería (posterior al MVP) | Centro | Consolidado diario y preparación de refrigerios. Solo en centros con M1 activo |
-| Vigilante / Portería (posterior al MVP) | Centro | Registro de equipos en modo kiosco. Solo en centros con M1 o M3 activo |
+| Cafetería (con M1 activo) | Centro | Consolidado diario y preparación de refrigerios. Solo en centros con M1 activo |
+| Vigilante / Portería (con M3 activo) | Centro | Registro de equipos en modo kiosco. Solo en centros con M1 o M3 activo |
 
 Modelo RBAC + ABAC por ámbito (centro/programa/ficha) con Row-Level Security en PostgreSQL. TOTP obligatorio para los roles de administración y, cuando exista M3, para Vigilante / Portería. El superadmin (TI) es regional y Coordinación es por centro; no hay un rol de «coordinación regional» en el MVP (pregunta abierta en ADR-0019). La asignación de los roles posteriores al MVP (Cafetería y Vigilante / Portería) se limita a los centros con el módulo correspondiente activo (regla opcional, ADR-0019).
 

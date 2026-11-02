@@ -9,9 +9,9 @@
 ## 1. Qué se va a entregar
 
 - **Producto:** 11 módulos, activables por centro, para toda la Regional Quindío (varios centros en un solo despliegue). El Centro de Comercio y Turismo (CCYT) sigue siendo el **centro del piloto y del caso de estudio** de la investigación (1 o 2 fichas).
-- **MVP:** los 9 módulos de la ponencia: M4 Administración, M9 Fichas por jornada, M2 Notificaciones, M10 Contactos de emergencia, M6 Noticias y campañas, M7 Encuestas, M8 Reuniones y agenda, M5 Informes y **M11 IA Local (prioridad)**. Cifras del MVP: 36 RF · 35 CU · 36 HU · 14 RNF (ERS §11).
-- **Posteriores al MVP:** M1 Servicio de alimentación (el código existe; vuelve como módulo opcional) y M3 Control de equipos portátiles en portería (se construye desde cero). Quedan **apagados por defecto** en cada centro.
-- **La ponencia no cambia:** muestra 9 módulos por decisión estratégica de presentación. Sus cifras (34 · 30 · 31 · 12 · 14) son el corte del 2026-10-28 y siguen siendo ciertas para ese corte (ver `docs/sennova/ponencia-v2/src/NOTA-cifras-2026-10-30.md`).
+- **MVP y alcance obligatorio:** los 11 módulos: los 9 de la ponencia (M4, M9, M2, M10, M6, M7, M8, M5 y **M11 IA Local**) más **M1 refrigerios** y **M3 equipos portátiles**. M1/M3 son obligatorios en el proyecto pero se activan por centro. Cifras ERS: 57 RF · 53 CU · 57 HU · 14 RNF.
+- **M1/M3:** obligatorios en el alcance, activables por centro; M3 cubre inventario/préstamos y mantiene kiosco, visitantes, offline y reportes en la cola técnica (ADR de decisión `05-decision-m1-m3.md`).
+- **Ponencia:** mantiene el corte histórico de 9 módulos; debe regenerarse con el alcance de 11 y las cifras del ERS (57 · 53 · 57 · 14 · 14) antes de presentarse.
 
 **Definición de «MVP listo para entregar al área»** (todas deben cumplirse):
 
@@ -117,12 +117,12 @@
 
 Sesiones de campo y **línea base** de indicadores con el área; prueba de aceptación con usuarios reales (datos sintéticos primero); escala SUS; capacitación y cartilla; registro de software ante la DNDA; acta de entrega. Depende de decisiones externas (§9).
 
-### B6 — Módulos opcionales posteriores al MVP
+### B6 — Cierre de M1 y M3
 
 | Paquete | Contenido | Tamaño |
 |---|---|---|
-| **M1** Reincorporación del servicio de alimentación | Activarlo tras `@ModuleGate('snacks')`; corregir SEG-08 (estado de la confirmación pública y unicidad de entregas); desacoplar M2 del identificador de evento (`source_type` y `source_id`); pruebas de dos centros | 1 R |
-| **M3** Control de equipos portátiles | Diagnóstico de portería con el área, diseño, kiosco con operación sin conexión y sincronización sin duplicados, visitantes, historial, reportes, rol Vigilante con TOTP | 3 R (más el diagnóstico) |
+| **M1** Cierre del servicio de alimentación | Activarlo tras `@ModuleGate('snacks')`; corregir SEG-08 (estado de la confirmación pública y unicidad de entregas); pruebas de dos centros | 1 R |
+| **M3** Control de equipos portátiles | Núcleo entregado (inventario/préstamos); cerrar kiosco, operación sin conexión, visitantes, reportes, anomalías y rol Vigilante con TOTP | 2,5 R (más el diagnóstico) |
 
 **Estimación gruesa** (con el ritmo de octubre; sin contar trámites externos): B0 ≈ 6,5 R · B1 ≈ 6 R · B2 ≈ 3 R · B3 ≈ 2 R · B4 ≈ 2,5 R → **≈ 20 rebanadas para el MVP**; B6 ≈ 4 R. A ocho rebanadas por semana de trabajo concentrado serían 3 semanas, pero el ritmo real depende de las revisiones y de las ventanas con el área; úsese como orden de magnitud, no como compromiso.
 

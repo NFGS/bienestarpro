@@ -46,13 +46,12 @@ BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que central
 ## Estructura del repositorio
 
 > **Alcance del proyecto.** El producto sirve a toda la **Regional Quindío** y tiene **once módulos** (ADR-0019,
-> que reemplaza parcialmente a ADR-0018). El **MVP** son nueve: ocho de gestión y la aplicación de IA Local. Son
-> los que valida el piloto, que sigue siendo del Centro de Comercio y Turismo (CCYT) con 1–2 fichas. Los otros dos,
-> el **servicio de alimentación (M1)** y el **control de equipos portátiles (M3)**, son **módulos opcionales
-> posteriores al MVP** que cada centro activa o no. M1 reutiliza el código existente (`apps/api/src/events` y las
-> pantallas de eventos y entrega) y nace inactivo; M3 no se ha construido y sus requisitos (RF-49 a RF-57) están por confirmar en el ERS. Ninguno de los dos
-> forma parte de lo que se evalúa en el piloto. La relación entre el MVP, la investigación y los módulos
-> opcionales está en ADR-0019.
+> que reemplaza parcialmente a ADR-0018). El **alcance funcional obligatorio** incluye los **once módulos**: los nueve del MVP de la ponencia
+> más **M1 (refrigerios)** y **M3 (equipos portátiles)**. M1 conserva el código existente y M3 ya tiene
+> su núcleo de inventario, préstamo y devolución; kiosco, visitantes, operación sin conexión y reportes
+> siguen en la cola técnica. Ambos son obligatorios en el proyecto, pero se activan por centro porque
+> dependen de la operación física de cafetería o portería (decisión en
+> `docs/04-construccion/05-decision-m1-m3.md`). El piloto de investigación sigue en el CCYT con 1–2 fichas.
 
 ```
 BienestarPro/

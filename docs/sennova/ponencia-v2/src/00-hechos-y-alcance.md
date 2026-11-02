@@ -1,5 +1,10 @@
 # 00 — Hechos verificados, alcance y límites de afirmación
 
+> **Actualización 2026-11-02:** el proyecto incorpora **M1 y M3 como módulos obligatorios** del
+> alcance (activos por centro). Este documento conserva el corte histórico de 9 módulos de la
+> ponencia v2; las láminas, el póster y las cifras deben regenerarse con el alcance de 11 y el ERS
+> v0.3. La decisión está en `docs/04-construccion/05-decision-m1-m3.md`.
+
 Fuente de verdad para la ponencia v2 (plantilla SENA GC-F-004). Todo agente que
 produzca texto, cifras o imágenes para la presentación debe ceñirse a este archivo.
 Si algo no está aquí, no se afirma.
