@@ -288,7 +288,7 @@ El error `-32001 Request timed out` de `ask_simple` **no era del servidor** (el 
 
 La auditoría de 2026-10-21 describía el estado de entonces. A esta fecha:
 
-- **M5 Informes:** implementado con tablero por centro, exportación CSV y pantalla `ReportsPage`; **5/5** pruebas de integración y **2/2** web. PDF/Excel y comparación entre periodos quedan como cierre operativo.
+- **M5 Informes:** implementado con tablero por centro, exportación CSV y pantalla `ReportsPage`; **5/5** pruebas de integración y **2/2** web. Exportación CSV/XLSX/PDF y comparación de periodos implementadas; el envío programado queda como automatización operativa.
 - **M11 IA Local:** implementado de punta a punta: migración 0030 con pgvector, sidecar FastAPI, API NestJS y pantalla `LocalAiPage`; **9/9** pruebas del sidecar, **8/8** integración con doble y **1/1 RAG real** con `qwen3.5:2b` (citas y recuperación híbrida).
 - **PWA, sesión ADR-0021, anonimato de encuestas (D2), módulos por centro y TOTP** ya están implementados y verificados.
 - **Línea base, discovery, SUS, aval, licencia y DNDA** siguen siendo tareas externas de investigación; no se pueden sustituir con código.

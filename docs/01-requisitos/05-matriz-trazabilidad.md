@@ -125,7 +125,7 @@ Diferencias con la auditoría del 2026-10-30, que contaba 19 OK, 8 PARCIAL y 7 F
 
 | RF | Requisito | CU | HU · CA | Prueba (spec · «it») | Evidencia | Estado | Brechas y notas |
 |---|---|---|---|---|---|---|---|
-| RF-41 | Generar informe consolidado periódico | CU-35 | HU-38.1–3 | `reports/reports.integration.spec.ts` · «la coordinación ve el consolidado de su centro» y «exporta el consolidado en CSV» | — | ◐ | Tablero y CSV implementados; la comparación entre periodos y el envío programado quedan pendientes. |
+| RF-41 | Generar informe consolidado periódico | CU-35 | HU-38.1–3 | `reports/reports.integration.spec.ts` · «la coordinación ve el consolidado de su centro», «exporta el consolidado en CSV» y «compara el periodo con el anterior y exporta XLSX/PDF» | — | ✔ | Tablero, CSV/XLSX/PDF y comparación de periodos implementados; el envío programado queda como automatización operativa. |
 | RF-42 | Consultar tablero de indicadores | CU-36 | HU-39.1–3 | `reports/reports.integration.spec.ts` · «el tablero está aislado por centro y no acepta un centerId del cliente»; `pages/ReportsPage.test.tsx` (web) | — | ✔ | Tablero por centro, tarjetas y exportación; roles de gestión. |
 
 ### 2.10 M11 IA Local
@@ -134,8 +134,8 @@ Diferencias con la auditoría del 2026-10-30, que contaba 19 OK, 8 PARCIAL y 7 F
 |---|---|---|---|---|---|---|---|
 | RF-43 | Consultar la normativa y los manuales del área | CU-37 | HU-40.1–3 | `local-ai/local-ai.integration.spec.ts` · «indexa un documento, lista la base y responde con cita del fragmento»; `local-ai.real-rag.integration.spec.ts` (sidecar + Ollama real) | — | ✔ | RAG híbrido con citas, negativas y NO ENCONTRADO; prueba real ejecutada con `qwen3.5:2b`. |
 | RF-44 | Clasificar mensajes por tema y tono | CU-38 | HU-41.1–4 | `local-ai/local-ai.integration.spec.ts` · «clasifica y audita sin devolver el texto»; `apps/ai/tests/test_rag_api.py` · «classify valida tema y tono» | — | ✔ | Clasificación local con JSON validado y auditoría sin guardar el mensaje. |
-| RF-45 | Ejecutar la inferencia en la infraestructura del área | CU-37, CU-38 | HU-40.3<br>HU-41.4 | `local-ai.real-rag.integration.spec.ts` · API Nest → sidecar → pgvector → Ollama local | — | ✔ | Inferencia local verificada; falta la prueba de red aislada de despliegue (ADR-0020). |
-| RF-46 | Indexar la base documental local | CU-39, CU-40 | HU-42.1–3<br>HU-43.1–3 | `local-ai/local-ai.integration.spec.ts` · «indexa un documento, lista la base…» y «rechaza un documento con correo o teléfono evidente»; `apps/ai/tests/test_rag_api.py` · extracción TXT/MD/HTML/PDF/DOCX | — | ✔ | Indexación, fragmentos, vectores, versión y fecha; detector mínimo de correos/teléfonos y revisión humana pendiente de política. |
+| RF-45 | Ejecutar la inferencia en la infraestructura del área | CU-37, CU-38 | HU-40.3<br>HU-41.4 | `local-ai.real-rag.integration.spec.ts` · API Nest → sidecar → pgvector → Ollama local; `apps/ai/tests/test_local_only.py` · host loopback por defecto | — | ✔ | Inferencia local verificada; falta la prueba de red aislada del despliegue (ADR-0020). |
+| RF-46 | Indexar la base documental local | CU-39, CU-40 | HU-42.1–3<br>HU-43.1–3 | `local-ai/local-ai.integration.spec.ts` · «indexa un documento, lista la base…» y «rechaza un documento con correo o teléfono evidente»; `apps/ai/tests/test_rag_api.py` · extracción TXT/MD/HTML/PDF/DOCX | — | ✔ | Indexación, fragmentos, vectores, versión y fecha; detector mínimo de correos/teléfonos/documentos y revisión humana pendiente de política. |
 
 ### 2.11 M3 Control de equipos portátiles (opcional)
 

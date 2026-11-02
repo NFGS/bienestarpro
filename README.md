@@ -21,7 +21,7 @@ BienestarPro es una plataforma web progresiva (PWA) multi-plataforma que central
 | 1 — Requisitos | Documentados (ver el ERS, los casos de uso y las historias de usuario) — pendientes de validar con el área |
 | 2 — Arquitectura | Documentado (ADR, modelo de datos, threat model, referencia); topología de producción propuesta en ADR-0020 |
 | 3 — UX | En curso (prototipo, design system v0.1, capturas e instrumento de validación listos; falta la validación con usuarios) |
-| 4 — Construcción + piloto | En curso: módulos de gestión, M5 Informes y M11 IA Local implementados; faltan el piloto con el área y los productos de investigación |
+| 4 — Construcción + piloto | En curso: módulos de gestión, M5 Informes y M11 IA Local implementados; faltan el piloto con el área, la prueba de red aislada y los productos de investigación |
 | 5 — Post-piloto (evaluación pre/post y SUS) | Pendiente |
 | 6 — Cierre y productos de investigación | Pendiente |
 
