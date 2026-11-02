@@ -974,8 +974,13 @@ export const aiDocuments = pgTable(
     /** SHA-256 del texto normalizado: evita indexar dos veces el mismo documento en el centro. */
     checksum: text('checksum').notNull(),
     sizeBytes: integer('size_bytes').notNull().default(0),
+    /** Versión explícita del documento en la base local (1 = primera indexación). */
+    version: integer('version').notNull().default(1),
     createdBy: uuid('created_by').references(() => users.id),
     createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },

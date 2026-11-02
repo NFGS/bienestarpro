@@ -73,3 +73,40 @@ describe('M5 Informes: tablero, CSV, permisos y aislamiento', () => {
     expect(res.json()).toMatchObject({ code: 'MODULE_DISABLED', module: 'reports' });
   });
 });
+
+
+describe('M5 Informes: comparación y exportables', () => {
+  it('compara el periodo con el anterior y exporta XLSX/PDF', async () => {
+    const ctx = await createTwoCenters({ tag: 'm5-export', enableModules: ['reports'] });
+    const { A } = ctx;
+    try {
+      const comparison = await ctx.call(
+        A.users.coordinacion,
+        'GET',
+        '/api/reports/comparison?from=2026-10-01&to=2026-10-31',
+      );
+      expect(comparison.statusCode, comparison.body).toBe(200);
+      const body = comparison.json() as {
+        from: string;
+        to: string;
+        previousFrom: string;
+        metrics: { key: string; current: number; previous: number }[];
+      };
+      expect(body).toMatchObject({ from: '2026-10-01', to: '2026-10-31' });
+      expect(body.previousFrom).toBe('2026-08-31');
+      expect(body.metrics.map((metric) => metric.key)).toContain('learners');
+
+      const xlsx = await ctx.call(A.users.coordinacion, 'GET', '/api/reports/summary/export.xlsx');
+      expect(xlsx.statusCode, xlsx.body).toBe(200);
+      expect(xlsx.headers['content-type']).toContain('spreadsheetml');
+      expect(xlsx.rawPayload.length).toBeGreaterThan(100);
+
+      const pdf = await ctx.call(A.users.coordinacion, 'GET', '/api/reports/summary/export.pdf');
+      expect(pdf.statusCode, pdf.body).toBe(200);
+      expect(pdf.headers['content-type']).toContain('application/pdf');
+      expect(pdf.rawPayload.subarray(0, 4).toString()).toBe('%PDF');
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+});

@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gte, lte, sql } from 'drizzle-orm';
+import ExcelJS from 'exceljs';
+import PDFDocument from 'pdfkit';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { DbService } from '../db/db.module';
 import {
@@ -181,9 +183,146 @@ export class ReportsService {
     });
   }
 
-  async exportCsv(actor: AuthenticatedUser) {
+  private period(fromRaw?: string, toRaw?: string) {
+    const to = toRaw ? new Date(`${toRaw}T23:59:59.999Z`) : new Date();
+    const from = fromRaw ? new Date(`${fromRaw}T00:00:00.000Z`) : new Date(to.getTime() - 30 * 86_400_000);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      throw new BadRequestException('Las fechas del periodo no son válidas (usa YYYY-MM-DD).');
+    }
+    if (from > to) {
+      throw new BadRequestException('La fecha inicial no puede ser posterior a la final.');
+    }
+    if (to.getTime() - from.getTime() > 366 * 86_400_000) {
+      throw new BadRequestException('El periodo no puede superar 366 días.');
+    }
+    const duration = to.getTime() - from.getTime();
+    return {
+      from,
+      to,
+      previousFrom: new Date(from.getTime() - duration),
+      previousTo: new Date(from.getTime() - 1),
+    };
+  }
+
+  /** Compara el periodo solicitado con el inmediatamente anterior (RF-41). */
+  async comparison(actor: AuthenticatedUser, fromRaw?: string, toRaw?: string) {
+    const centerId = this.tenant(actor);
+    const period = this.period(fromRaw, toRaw);
+    return this.dbService.withTenant(centerId, async (db) => {
+      const countRange = async (
+        table: typeof learners | typeof groups | typeof surveys | typeof notifications | typeof publications | typeof meetings | typeof surveyResponses,
+        column: Parameters<typeof gte>[0],
+        dateOnly = false,
+      ): Promise<[number, number]> => {
+        // `submitted_at` es `date` (sin hora): postgres-js exige una cadena ISO de fecha.
+        const from = dateOnly ? period.from.toISOString().slice(0, 10) : period.from;
+        const to = dateOnly ? period.to.toISOString().slice(0, 10) : period.to;
+        const previousFrom = dateOnly
+          ? period.previousFrom.toISOString().slice(0, 10)
+          : period.previousFrom;
+        const previousTo = dateOnly
+          ? period.previousTo.toISOString().slice(0, 10)
+          : period.previousTo;
+        const current = await db
+          .select({ total: sql<number>`count(*)::int` })
+          .from(table)
+          .where(
+            and(
+              sql`${table}.center_id = ${centerId}`,
+              gte(column, from),
+              lte(column, to),
+            ),
+          );
+        const previous = await db
+          .select({ total: sql<number>`count(*)::int` })
+          .from(table)
+          .where(
+            and(
+              sql`${table}.center_id = ${centerId}`,
+              gte(column, previousFrom),
+              lte(column, previousTo),
+            ),
+          );
+        return [current[0]?.total ?? 0, previous[0]?.total ?? 0];
+      };
+      const [learnersPair, groupsPair, surveysPair, responsesPair, meetingsPair, publicationsPair, notificationsPair] =
+        await Promise.all([
+          countRange(learners, learners.createdAt),
+          countRange(groups, groups.createdAt),
+          countRange(surveys, surveys.createdAt),
+          countRange(surveyResponses, surveyResponses.submittedAt, true),
+          countRange(meetings, meetings.startsAt),
+          countRange(publications, publications.publishedAt),
+          countRange(notifications, notifications.createdAt),
+        ]);
+      const metric = (key: string, label: string, [current, previous]: [number, number]) => ({
+        key,
+        label,
+        current,
+        previous,
+        deltaPercent:
+          previous === 0
+            ? current === 0 ? 0 : 100
+            : Math.round(((current - previous) / previous) * 1000) / 10,
+      });
+      return {
+        from: period.from.toISOString().slice(0, 10),
+        to: period.to.toISOString().slice(0, 10),
+        previousFrom: period.previousFrom.toISOString().slice(0, 10),
+        previousTo: period.previousTo.toISOString().slice(0, 10),
+        metrics: [
+          metric('learners', 'Aprendices creados', learnersPair),
+          metric('groups', 'Fichas creadas', groupsPair),
+          metric('surveys', 'Encuestas creadas', surveysPair),
+          metric('responses', 'Respuestas recibidas', responsesPair),
+          metric('meetings', 'Reuniones iniciadas', meetingsPair),
+          metric('publications', 'Publicaciones publicadas', publicationsPair),
+          metric('notifications', 'Notificaciones creadas', notificationsPair),
+        ],
+      };
+    });
+  }
+
+  async exportXlsx(actor: AuthenticatedUser) {
     const data = await this.summary(actor);
-    const rows: [string, string | number][] = [
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Resumen');
+    sheet.columns = [
+      { header: 'Indicador', key: 'label', width: 38 },
+      { header: 'Valor', key: 'value', width: 18 },
+    ];
+    for (const row of this.rows(data)) {
+      sheet.addRow({ label: row[0], value: row[1] });
+    }
+    const buffer = await workbook.xlsx.writeBuffer();
+    return {
+      filename: `informe-${data.centerId.slice(0, 8)}.xlsx`,
+      buffer: Buffer.from(buffer),
+    };
+  }
+
+  async exportPdf(actor: AuthenticatedUser) {
+    const data = await this.summary(actor);
+    const doc = new PDFDocument({ margin: 48, size: 'A4' });
+    const chunks: Buffer[] = [];
+    const done = new Promise<Buffer>((resolve, reject) => {
+      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+    });
+    doc.fontSize(18).text('BienestarPro — Informe consolidado', { underline: true });
+    doc.moveDown(0.5).fontSize(10).text(`Centro: ${data.centerId}`);
+    doc.text(`Generado: ${data.generatedAt}`);
+    doc.moveDown();
+    for (const [label, value] of this.rows(data)) {
+      doc.fontSize(10).text(`${label}: ${value}`);
+    }
+    doc.end();
+    return { filename: `informe-${data.centerId.slice(0, 8)}.pdf`, buffer: await done };
+  }
+
+  private rows(data: ReportSummary): [string, string | number][] {
+    return [
       ['Centro', data.centerId],
       ['Generado', data.generatedAt],
       ['Aprendices', data.learners.total],
@@ -211,6 +350,11 @@ export class ReportsService {
       ['Documentos IA', data.ai.documents],
       ['Fragmentos IA', data.ai.chunks],
     ];
+  }
+
+  async exportCsv(actor: AuthenticatedUser) {
+    const data = await this.summary(actor);
+    const rows = this.rows(data);
     const csv = [
       'Indicador,Valor',
       ...rows.map(([label, value]) => `${csvCell(label)},${csvCell(value)}`),

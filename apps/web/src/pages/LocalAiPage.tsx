@@ -362,7 +362,7 @@ export default function LocalAiPage({ token, role, onBack }: Props) {
                       <strong>{document.title}</strong>
                       <span className="muted">
                         {' '}
-                        · {document.sourceType} · {document.chunks} fragmento(s)
+                        · {document.sourceType} · v{document.version} · {document.chunks} fragmento(s)
                       </span>
                     </div>
                     <button

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
-  downloadReportCsv,
+  downloadReportExport,
+  getReportComparison,
   getReportSummary,
 } from '../lib/api';
-import type { ReportSummary } from '../lib/api';
+import type { ReportComparison, ReportSummary } from '../lib/api';
 import { describeError } from '../lib/errors';
 
 interface Props {
@@ -35,6 +36,9 @@ export default function ReportsPage({ token, onBack }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [comparison, setComparison] = useState<ReportComparison | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -55,14 +59,24 @@ export default function ReportsPage({ token, onBack }: Props) {
     };
   }, [token]);
 
-  async function handleExport(): Promise<void> {
+  async function handleExport(format: 'csv' | 'xlsx' | 'pdf'): Promise<void> {
     setError(null);
     setNotice(null);
     try {
-      await downloadReportCsv(token);
-      setNotice('Informe CSV descargado.');
+      await downloadReportExport(token, format);
+      setNotice(`Informe ${format.toUpperCase()} descargado.`);
     } catch (err) {
       setError(describeError(err, 'No se pudo exportar el informe.'));
+    }
+  }
+
+  async function handleCompare(): Promise<void> {
+    setError(null);
+    setNotice(null);
+    try {
+      setComparison(await getReportComparison(token, from, to));
+    } catch (err) {
+      setError(describeError(err, 'No se pudo comparar el periodo.'));
     }
   }
 
@@ -71,8 +85,14 @@ export default function ReportsPage({ token, onBack }: Props) {
       <header className="home__header">
         <h1>Informes</h1>
         <div className="home__actions">
-          <button className="btn btn--secondary" type="button" onClick={() => void handleExport()}>
-            Exportar CSV
+          <button className="btn btn--secondary" type="button" onClick={() => void handleExport('csv')}>
+            CSV
+          </button>
+          <button className="btn btn--secondary" type="button" onClick={() => void handleExport('xlsx')}>
+            Excel
+          </button>
+          <button className="btn btn--secondary" type="button" onClick={() => void handleExport('pdf')}>
+            PDF
           </button>
           <button className="btn btn--secondary" type="button" onClick={onBack}>
             Volver
@@ -116,6 +136,51 @@ export default function ReportsPage({ token, onBack }: Props) {
               <Card title="Respuestas" value={data.surveys.responses} />
               <Card title="Notificaciones" value={data.notifications.total} detail={`${data.notifications.sent} enviadas · ${data.notifications.failed} fallidas`} />
             </div>
+          </section>
+
+          <section aria-labelledby="report-comparison">
+            <h2 id="report-comparison">Comparar periodos</h2>
+            <div className="admin__form">
+              <div className="field">
+                <label htmlFor="report-from">Desde</label>
+                <input id="report-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+              </div>
+              <div className="field">
+                <label htmlFor="report-to">Hasta</label>
+                <input id="report-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+              </div>
+              <button className="btn btn--secondary" type="button" onClick={() => void handleCompare()}>
+                Comparar
+              </button>
+            </div>
+            {comparison ? (
+              <div className="card">
+                <p className="muted">
+                  {comparison.from} a {comparison.to} frente a {comparison.previousFrom} a{' '}
+                  {comparison.previousTo}
+                </p>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Indicador</th>
+                      <th>Periodo</th>
+                      <th>Anterior</th>
+                      <th>Variación</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparison.metrics.map((metric) => (
+                      <tr key={metric.key}>
+                        <td>{metric.label}</td>
+                        <td>{metric.current}</td>
+                        <td>{metric.previous}</td>
+                        <td>{metric.deltaPercent > 0 ? '+' : ''}{metric.deltaPercent}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
           </section>
 
           <section aria-labelledby="report-agenda">

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ReportsPage from './ReportsPage';
 import { installApiMock } from '../test/api-mock';
@@ -35,6 +35,33 @@ describe('ReportsPage (M5)', () => {
     expect(screen.getByText('36 enviadas · 4 fallidas')).toBeTruthy();
     expect(screen.getAllByText('2').length).toBeGreaterThan(0);
     expect(screen.getByText('14')).toBeTruthy();
+  });
+
+  it('compara dos periodos y muestra la variación', async () => {
+    installApiMock({
+      'GET /api/reports/summary': { json: SUMMARY },
+      'GET /api/reports/comparison': {
+        json: {
+          from: '2026-10-01',
+          to: '2026-10-31',
+          previousFrom: '2026-08-31',
+          previousTo: '2026-09-30',
+          metrics: [
+            { key: 'learners', label: 'Aprendices creados', current: 12, previous: 10, deltaPercent: 20 },
+          ],
+        },
+      },
+    });
+    render(<ReportsPage token="token" onBack={vi.fn()} />);
+    await screen.findByText('25');
+
+    fireEvent.change(screen.getByLabelText('Desde'), { target: { value: '2026-10-01' } });
+    fireEvent.change(screen.getByLabelText('Hasta'), { target: { value: '2026-10-31' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Comparar' }));
+
+    expect(await screen.findByText('Aprendices creados')).toBeTruthy();
+    expect(screen.getByText('+20%')).toBeTruthy();
+    expect(screen.getByText(/2026-10-01 a 2026-10-31/)).toBeTruthy();
   });
 
   it('informa el error si no puede cargar el tablero', async () => {

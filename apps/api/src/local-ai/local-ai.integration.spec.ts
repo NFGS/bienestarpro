@@ -202,6 +202,13 @@ describe('M11 IA Local: privacidad de la base documental', () => {
       );
       expect(withEmail.statusCode).toBe(400);
       expect(withEmail.json().message).toContain('datos personales');
+      const withDocument = await ctx.call(A.users.coordinacion, 'POST', '/api/ai/documents', {
+        title: 'Listado con documento',
+        sourceType: 'txt',
+        content: 'Documento de identificación: 1234567890. Texto suficiente para indexar.',
+      });
+      expect(withDocument.statusCode).toBe(400);
+      expect(withDocument.json().message).toContain('datos personales');
     } finally {
       await ctx.cleanup();
     }

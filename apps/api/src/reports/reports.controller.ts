@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Query,
   Req,
   Res,
   UseGuards,
@@ -35,7 +36,18 @@ export class ReportsController {
     return this.reports.summary(request.user as AuthenticatedUser);
   }
 
+  @Get('comparison')
+  @Roles(...MANAGE_ROLES)
+  comparison(
+    @Req() request: AuthenticatedRequest,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+  ) {
+    return this.reports.comparison(request.user as AuthenticatedUser, from, to);
+  }
+
   @Get('summary/export')
+  @Roles(...MANAGE_ROLES)
   @Roles(...MANAGE_ROLES)
   async export(
     @Req() request: AuthenticatedRequest,
@@ -47,5 +59,33 @@ export class ReportsController {
     reply.header('Content-Type', 'text/csv; charset=utf-8');
     reply.header('Content-Disposition', `attachment; filename="${filename}"`);
     return csv;
+  }
+
+  @Get('summary/export.xlsx')
+  @Roles(...MANAGE_ROLES)
+  async exportXlsx(
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    const { filename, buffer } = await this.reports.exportXlsx(
+      request.user as AuthenticatedUser,
+    );
+    reply.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`);
+    return buffer;
+  }
+
+  @Get('summary/export.pdf')
+  @Roles(...MANAGE_ROLES)
+  async exportPdf(
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    const { filename, buffer } = await this.reports.exportPdf(
+      request.user as AuthenticatedUser,
+    );
+    reply.header('Content-Type', 'application/pdf');
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`);
+    return buffer;
   }
 }

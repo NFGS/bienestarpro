@@ -1547,7 +1547,9 @@ export interface AiDocumentRow {
   sourceName: string | null;
   sourceType: string;
   sizeBytes: number;
+  version: number;
   createdAt: string;
+  updatedAt: string;
   chunks: number;
 }
 
@@ -1644,9 +1646,38 @@ export function getReportSummary(token: string): Promise<ReportSummary> {
   return request<ReportSummary>('/reports/summary', { headers: authHeaders(token) });
 }
 
-/** Descarga el CSV consolidado del centro. */
-export async function downloadReportCsv(token: string): Promise<void> {
-  const res = await fetchWithSession('/reports/summary/export', {
+export interface ReportComparison {
+  from: string;
+  to: string;
+  previousFrom: string;
+  previousTo: string;
+  metrics: {
+    key: string;
+    label: string;
+    current: number;
+    previous: number;
+    deltaPercent: number;
+  }[];
+}
+
+export function getReportComparison(
+  token: string,
+  from: string,
+  to: string,
+): Promise<ReportComparison> {
+  const query = new URLSearchParams({ from, to }).toString();
+  return request<ReportComparison>(`/reports/comparison?${query}`, {
+    headers: authHeaders(token),
+  });
+}
+
+/** Descarga el consolidado en CSV, XLSX o PDF. */
+export async function downloadReportExport(
+  token: string,
+  format: 'csv' | 'xlsx' | 'pdf',
+): Promise<void> {
+  const suffix = format === 'csv' ? '' : `.${format}`;
+  const res = await fetchWithSession(`/reports/summary/export${suffix}`, {
     headers: authHeaders(token),
   });
   if (!res.ok) {
@@ -1658,7 +1689,7 @@ export async function downloadReportCsv(token: string): Promise<void> {
   }
   const disposition = res.headers.get('content-disposition') ?? '';
   const filename =
-    /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'informe-bienestarpro.csv';
+    /filename="([^"]+)"/.exec(disposition)?.[1] ?? `informe-bienestarpro.${format}`;
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -1666,4 +1697,8 @@ export async function downloadReportCsv(token: string): Promise<void> {
   anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
+}
+
+export function downloadReportCsv(token: string): Promise<void> {
+  return downloadReportExport(token, 'csv');
 }

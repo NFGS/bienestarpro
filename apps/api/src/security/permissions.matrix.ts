@@ -211,6 +211,9 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   // ---- M5 Informes ----
   allow('GET', '/api/reports/summary', MANAGE, 'Tablero consolidado del centro, sin aceptar centerId del cliente.', 'reports'),
   allow('GET', '/api/reports/summary/export', MANAGE, 'CSV del informe consolidado del centro.', 'reports'),
+  allow('GET', '/api/reports/summary/export.xlsx', MANAGE, 'Excel del informe consolidado del centro.', 'reports'),
+  allow('GET', '/api/reports/summary/export.pdf', MANAGE, 'PDF del informe consolidado del centro.', 'reports'),
+  allow('GET', '/api/reports/comparison', MANAGE, 'Comparación del periodo solicitado con el anterior.', 'reports'),
 
   // ---- M11 IA Local ----
   allow('GET', '/api/ai/documents', MANAGE, 'Base documental del centro; nunca regional en este corte.', 'local_ai'),

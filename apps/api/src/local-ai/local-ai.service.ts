@@ -64,7 +64,8 @@ function checksum(text: string): string {
 function containsPersonalData(text: string): boolean {
   return (
     /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(text) ||
-    /(?:\+?57[\s-]?)?(?:3\d{2}|60\d)[\s-]?\d{3}[\s-]?\d{4}\b/.test(text)
+    /(?:\+?57[\s-]?)?(?:3\d{2}|60\d)[\s-]?\d{3}[\s-]?\d{4}\b/.test(text) ||
+    /(?:documento|c[eé]dula|identificaci[oó]n|contacto)\D{0,20}\d{6,12}/i.test(text)
   );
 }
 
@@ -113,7 +114,9 @@ export class LocalAiService {
         sourceName: document.sourceName,
         sourceType: document.sourceType,
         sizeBytes: document.sizeBytes,
+        version: document.version,
         createdAt: document.createdAt,
+        updatedAt: document.updatedAt,
         chunks:
           counts.find((count) => count.documentId === document.id)?.total ?? 0,
       }));
@@ -188,6 +191,7 @@ export class LocalAiService {
             sourceType: dto.sourceType,
             checksum: hash,
             sizeBytes: Buffer.byteLength(text, 'utf8'),
+            version: 1,
             createdBy: actor.id,
           })
           .returning();
