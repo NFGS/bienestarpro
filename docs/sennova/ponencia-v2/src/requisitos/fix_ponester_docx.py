@@ -33,7 +33,7 @@ POSTER_RUNS: dict[int, str] = {
        "notificaciones con acuses, contactos de emergencia, noticias, encuestas, reuniones con RSVP, informes, "
        "IA Local, servicio de alimentación y control de equipos portátiles.",
     9: "La plataforma sigue en desarrollo; el piloto de 1–2 fichas aún no ha comenzado.",
-    10: "Pendiente: informes, aplicación de IA Local, línea base y piloto.",
+    10: "Pendiente: línea base, piloto y evaluación SUS/pre-post.",
     12: "Servicio Nacional de Aprendizaje — Centro de Comercio y Turismo (Armenia, Quindío) — Tecnólogo en "
         "Análisis y Desarrollo de Software (ADSO) — Semillero de investigación E-QUID",
     14: "Investigación aplicada, método inductivo y enfoque mixto (variables cuantitativas y cualitativas). "
