@@ -32,11 +32,7 @@ import {
   PublishEventDto,
 } from './dto/events.dto';
 
-/** Enlace de confirmación que viaja en la convocatoria (RF-15). */
-function buildConfirmUrl(qrToken: string): string {
-  const base = process.env.PUBLIC_CONFIRM_BASE_URL;
-  return base ? `${base}?token=${qrToken}` : `token de confirmación: ${qrToken}`;
-}
+import { buildConfirmUrl } from './event-links';
 
 /**
  * CU-10 a CU-17 / RF-12 a RF-21 — Refrigerios (M1).

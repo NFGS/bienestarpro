@@ -36,42 +36,21 @@ type MeetingRow = typeof meetings.$inferSelect;
 type InviteeRow = typeof meetingInvitees.$inferSelect;
 
 const MANAGER_ROLES = ['superadmin', 'coordinacion'];
-const HOUR_MS = 60 * 60 * 1000;
 /** Recordatorios que se reclaman por centro en cada pasada del planificador. */
 const REMINDER_BATCH_SIZE = 20;
 
-/** Fecha y hora de la reunión en hora de Colombia (UTC-5). */
-function formatWhen(date: Date): string {
-  return new Intl.DateTimeFormat('es-CO', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-    timeZone: 'America/Bogota',
-  }).format(date);
-}
+import {
+  CRITICAL_REASON_URGENT_CANCELLATION,
+  formatWhen,
+  isUrgentCancellation,
+  meetingEnd,
+} from './meeting-time';
 
-function meetingEnd(start: Date, end: Date | null): Date {
-  return end ?? new Date(start.getTime() + HOUR_MS);
-}
-
-/** Motivo registrado en el aviso crítico de una cancelación urgente (RF-24: excepción con motivo). */
-export const CRITICAL_REASON_URGENT_CANCELLATION = 'reunion_cancelada_proximas_24h';
-
-/** Ventana en la que una cancelación es urgente: la reunión empieza dentro de las próximas 24 horas. */
-export const URGENT_CANCELLATION_WINDOW_MS = 24 * HOUR_MS;
-
-/**
- * AVISO CRÍTICO (RN-05; paquete D1b): la cancelación de una reunión que empieza dentro de las
- * próximas 24 horas, o que ya empezó (incluye «el mismo día» y la de mañana temprano cancelada esta
- * noche). Si ese aviso esperara al fin del horario silencioso, la persona podría llegar a una
- * reunión que ya no existe. Ignora el horario silencioso, pero NO las preferencias de canal ni el
- * consentimiento, y el despachador registra la excepción (`critico_ignora_silencio`). Los demás
- * avisos (agendar, editar, recordar, acta, publicaciones, encuestas, convocatorias) no son críticos.
- * RN-05 sigue «por confirmar» con el área: ampliar la lista (p. ej. un cambio de hora del mismo
- * día) es decisión suya.
- */
-export function isUrgentCancellation(startsAt: Date, now: Date): boolean {
-  return startsAt.getTime() - now.getTime() <= URGENT_CANCELLATION_WINDOW_MS;
-}
+export {
+  CRITICAL_REASON_URGENT_CANCELLATION,
+  URGENT_CANCELLATION_WINDOW_MS,
+  isUrgentCancellation,
+} from './meeting-time';
 
 /**
  * CU-30 a CU-33 — RF-36 a RF-39: reuniones y agenda (M8).
