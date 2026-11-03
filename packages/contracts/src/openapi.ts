@@ -1544,12 +1544,46 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        LoginDto: Record<string, never>;
+        LoginDto: {
+            /**
+             * @description Documento o correo institucional.
+             * @example CCYT-123456
+             */
+            identifier: string;
+            /**
+             * @description Contraseña de la cuenta.
+             * @example ClaveSegura123*
+             */
+            password: string;
+            /** @example 123456 */
+            totpCode?: string;
+            /** @default false */
+            sharedDevice: boolean;
+        };
         ChangePasswordDto: Record<string, never>;
         ForgotPasswordDto: Record<string, never>;
         ResetPasswordDto: Record<string, never>;
         ActivateTotpDto: Record<string, never>;
-        CreateUserDto: Record<string, never>;
+        CreateUserDto: {
+            /** @example 1234567890 */
+            document: string;
+            /** @example persona@sena.edu.co */
+            email: string;
+            /** @example Ana Pérez */
+            name: string;
+            /**
+             * @description Clave temporal; se cambia al ingresar.
+             * @example ClaveSegura123*
+             */
+            password: string;
+            /**
+             * @example coordinacion
+             * @enum {string}
+             */
+            role: "superadmin" | "coordinacion" | "auxiliar" | "instructor" | "vocero" | "aprendiz" | "cafeteria" | "porteria";
+            /** Format: uuid */
+            centerId?: string;
+        };
         UpdateUserDto: Record<string, never>;
         ResetUserPasswordDto: Record<string, never>;
         ResetTotpDto: Record<string, never>;

@@ -2827,7 +2827,30 @@
     "schemas": {
       "LoginDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "example": "CCYT-123456",
+            "description": "Documento o correo institucional."
+          },
+          "password": {
+            "type": "string",
+            "example": "ClaveSegura123*",
+            "description": "Contraseña de la cuenta."
+          },
+          "totpCode": {
+            "type": "string",
+            "example": "123456"
+          },
+          "sharedDevice": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "identifier",
+          "password"
+        ]
       },
       "ChangePasswordDto": {
         "type": "object",
@@ -2847,7 +2870,50 @@
       },
       "CreateUserDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "document": {
+            "type": "string",
+            "example": "1234567890"
+          },
+          "email": {
+            "type": "string",
+            "example": "persona@sena.edu.co"
+          },
+          "name": {
+            "type": "string",
+            "example": "Ana Pérez"
+          },
+          "password": {
+            "type": "string",
+            "example": "ClaveSegura123*",
+            "description": "Clave temporal; se cambia al ingresar."
+          },
+          "role": {
+            "type": "string",
+            "example": "coordinacion",
+            "enum": [
+              "superadmin",
+              "coordinacion",
+              "auxiliar",
+              "instructor",
+              "vocero",
+              "aprendiz",
+              "cafeteria",
+              "porteria"
+            ]
+          },
+          "centerId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "document",
+          "email",
+          "name",
+          "password",
+          "role"
+        ]
       },
       "UpdateUserDto": {
         "type": "object",
