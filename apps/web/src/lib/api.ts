@@ -9,6 +9,7 @@ import { getAccessToken, setAccessToken } from '../auth/token-store';
 const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
 import type {
   ModuleKey,
+  components,
   MyModule,
   MyModulesResponse,
   SessionResponse,
@@ -25,16 +26,7 @@ export type { ModuleKey, MyModule, MyModulesResponse, SessionResponse, SessionUs
 /** Nombre anterior de la respuesta de ingreso; se conserva por compatibilidad. */
 export type LoginResponse = SessionResponse;
 
-export interface UserRow {
-  id: string;
-  centerId: string | null;
-  document: string;
-  email: string;
-  name: string;
-  role: string;
-  status: string;
-  createdAt: string;
-}
+export type UserRow = components['schemas']['UserResponseDto'];
 
 export interface AuditRow {
   id: string;

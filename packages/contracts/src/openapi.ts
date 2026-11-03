@@ -1574,6 +1574,20 @@ export interface components {
         ActivateTotpDto: {
             code: string;
         };
+        UserResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            centerId: Record<string, never> | null;
+            document: string;
+            /** Format: email */
+            email: string;
+            name: string;
+            role: string;
+            status: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         CreateUserDto: {
             /** @example 1234567890 */
             document: string;
@@ -2003,7 +2017,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto"][];
+                };
             };
         };
     };
@@ -2024,7 +2040,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto"];
+                };
             };
         };
     };
@@ -2047,7 +2065,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserResponseDto"];
+                };
             };
         };
     };

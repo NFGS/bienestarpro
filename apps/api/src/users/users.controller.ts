@@ -22,6 +22,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { ResetTotpDto } from './dto/reset-totp.dto';
 import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
 import { UserQueryDto } from './dto/user-query.dto';
+import { UserResponseDto } from './dto/user-response.dto';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
@@ -32,6 +34,7 @@ export class UsersController {
 
   @Get()
   @Roles('superadmin', 'coordinacion')
+  @ApiOkResponse({ type: [UserResponseDto] })
   list(
     @Req() request: AuthenticatedRequest,
     @Query() query: UserQueryDto,
@@ -41,6 +44,7 @@ export class UsersController {
 
   @Post()
   @Roles('superadmin', 'coordinacion')
+  @ApiCreatedResponse({ type: UserResponseDto })
   create(
     @Body() dto: CreateUserDto,
     @Req() request: AuthenticatedRequest,
@@ -50,6 +54,7 @@ export class UsersController {
 
   @Patch(':id')
   @Roles('superadmin', 'coordinacion')
+  @ApiOkResponse({ type: UserResponseDto })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateUserDto,
