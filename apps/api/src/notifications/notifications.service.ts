@@ -444,7 +444,10 @@ export class NotificationsService {
     actor: AuthenticatedUser,
     sourceType: NotificationSourceType,
     sourceId: string,
+    query: { limit?: number; offset?: number } = {},
   ): Promise<NotificationAckDto[]> {
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
+    const offset = Math.max(0, query.offset ?? 0);
     const centerId = this.tenant(actor);
     return this.dbService.withTenant(centerId, (db) =>
       db
@@ -471,7 +474,9 @@ export class NotificationsService {
             eq(notifications.sourceId, sourceId),
           ),
         )
-        .orderBy(desc(notifications.createdAt)),
+        .orderBy(desc(notifications.createdAt))
+        .limit(limit)
+        .offset(offset),
     );
   }
 

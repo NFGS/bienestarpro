@@ -98,15 +98,22 @@ export class UsersService {
     return actor.centerId;
   }
 
-  async list(actor: AuthenticatedUser): Promise<PublicUser[]> {
+  async list(
+    actor: AuthenticatedUser,
+    query: { limit?: number; offset?: number } = {},
+  ): Promise<PublicUser[]> {
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
+    const offset = Math.max(0, query.offset ?? 0);
     const rows =
       actor.role === 'superadmin'
-        ? await this.dbService.db.select().from(users).orderBy(asc(users.name))
+        ? await this.dbService.db.select().from(users).orderBy(asc(users.name)).limit(limit).offset(offset)
         : await this.dbService.db
             .select()
             .from(users)
             .where(eq(users.centerId, this.requireCenter(actor)))
-            .orderBy(asc(users.name));
+            .orderBy(asc(users.name))
+            .limit(limit)
+            .offset(offset);
     return rows.map(toPublic);
   }
 

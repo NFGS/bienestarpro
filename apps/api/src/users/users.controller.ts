@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -20,6 +21,7 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ResetTotpDto } from './dto/reset-totp.dto';
 import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
+import { UserQueryDto } from './dto/user-query.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
@@ -30,8 +32,11 @@ export class UsersController {
 
   @Get()
   @Roles('superadmin', 'coordinacion')
-  list(@Req() request: AuthenticatedRequest) {
-    return this.users.list(request.user as AuthenticatedUser);
+  list(
+    @Req() request: AuthenticatedRequest,
+    @Query() query: UserQueryDto,
+  ) {
+    return this.users.list(request.user as AuthenticatedUser, query);
   }
 
   @Post()

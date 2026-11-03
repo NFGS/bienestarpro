@@ -732,6 +732,7 @@ export const notifications = pgTable(
     index('notifications_outbox_idx').on(table.outboxId),
     index('notifications_source_idx').on(table.sourceType, table.sourceId),
     index('notifications_recipient_learner_idx').on(table.recipientLearnerId),
+    index('notifications_recipient_email_idx').on(table.recipientEmail),
   ],
 );
 

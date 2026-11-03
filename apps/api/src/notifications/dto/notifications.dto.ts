@@ -3,7 +3,10 @@ import {
   ArrayMaxSize,
   IsArray,
   IsIn,
+  IsInt,
   IsOptional,
+  Max,
+  Min,
   IsString,
   IsUrl,
   IsUUID,
@@ -11,6 +14,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export const NOTIFICATION_TYPES = [
   'evento_convocatoria',
@@ -35,6 +39,19 @@ export class NotificationsBySourceQueryDto {
 
   @IsUUID()
   sourceId!: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limit?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 }
 
 export class CreateTemplateDto {
@@ -106,11 +123,11 @@ export class PreferencesDto {
   channels?: string[];
 
   @IsOptional()
-  @Matches(/^\d{2}:\d{2}$/)
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
   quietHoursStart?: string;
 
   @IsOptional()
-  @Matches(/^\d{2}:\d{2}$/)
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/)
   quietHoursEnd?: string;
 }
 

@@ -128,6 +128,7 @@ export class NotificationsController {
       request.user as AuthenticatedUser,
       query.sourceType,
       query.sourceId,
+      query,
     );
   }
 
