@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 const STATUSES = ['disponible', 'mantenimiento', 'baja'] as const;
 const BORROWER_TYPES = ['aprendiz', 'instructor', 'funcionario', 'visitante'] as const;
@@ -15,11 +16,13 @@ export class CreateEquipmentDto {
   @IsString()
   @MinLength(2)
   @MaxLength(40)
+  @ApiProperty()
   code!: string;
 
   @IsString()
   @MinLength(3)
   @MaxLength(120)
+  @ApiProperty()
   name!: string;
 
   @IsOptional()
@@ -49,6 +52,7 @@ export class CreateEquipmentDto {
 
 export class UpdateEquipmentStatusDto {
   @IsIn(STATUSES)
+  @ApiProperty()
   status!: (typeof STATUSES)[number];
 }
 
@@ -56,14 +60,17 @@ export class CreateLoanDto {
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   borrowerName!: string;
 
   @IsString()
   @MinLength(4)
   @MaxLength(20)
+  @ApiProperty()
   borrowerDocument!: string;
 
   @IsIn(BORROWER_TYPES)
+  @ApiProperty()
   borrowerType!: (typeof BORROWER_TYPES)[number];
 
   @IsOptional()
@@ -89,17 +96,21 @@ export class CreateKioskEntryDto {
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   ownerName!: string;
 
   @IsString()
   @MinLength(4)
   @MaxLength(20)
+  @ApiProperty()
   ownerDocument!: string;
 
   @IsIn(BORROWER_TYPES)
+  @ApiProperty()
   ownerType!: (typeof BORROWER_TYPES)[number];
 
   @IsUUID()
+  @ApiProperty()
   entryClientUuid!: string;
 
   @IsOptional()
@@ -128,6 +139,7 @@ export class CreateKioskExitDto {
   reason?: string;
 
   @IsUUID()
+  @ApiProperty()
   exitClientUuid!: string;
 
   @IsOptional()
@@ -139,11 +151,13 @@ export class UpsertVisitorDto {
   @IsString()
   @MinLength(4)
   @MaxLength(20)
+  @ApiProperty()
   document!: string;
 
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   name!: string;
 
   @IsOptional()
@@ -152,6 +166,7 @@ export class UpsertVisitorDto {
   phone?: string;
 
   @IsISO8601()
+  @ApiProperty()
   consentAt!: string;
 }
 
@@ -160,18 +175,22 @@ export class ChangeEquipmentOwnerDto {
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   ownerName!: string;
 
   @IsString()
   @MinLength(4)
   @MaxLength(20)
+  @ApiProperty()
   ownerDocument!: string;
 
   @IsIn(BORROWER_TYPES)
+  @ApiProperty()
   ownerType!: (typeof BORROWER_TYPES)[number];
 
   @IsString()
   @MinLength(5)
   @MaxLength(500)
+  @ApiProperty()
   reason!: string;
 }

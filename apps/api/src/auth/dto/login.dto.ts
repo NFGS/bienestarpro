@@ -14,12 +14,14 @@ export class LoginDto {
   @IsString()
   @MinLength(4)
   @MaxLength(120)
+  @ApiProperty()
   identifier!: string;
 
   @ApiProperty({ example: 'ClaveSegura123*', description: 'Contraseña de la cuenta.' })
   @IsString()
   @MinLength(8)
   @MaxLength(128)
+  @ApiProperty()
   password!: string;
 
   /** Código TOTP de 6 dígitos (RF-05), requerido si el rol lo exige. */

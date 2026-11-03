@@ -1,10 +1,12 @@
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { CENTER_CODE_MESSAGE, CENTER_CODE_PATTERN, NormalizeCenterCode } from './center-code';
 
 export class CreateCenterDto {
   @IsString()
   @MinLength(3)
   @MaxLength(120)
+  @ApiProperty()
   name!: string;
 
   @IsOptional()

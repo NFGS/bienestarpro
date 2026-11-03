@@ -1560,10 +1560,20 @@ export interface components {
             /** @default false */
             sharedDevice: boolean;
         };
-        ChangePasswordDto: Record<string, never>;
-        ForgotPasswordDto: Record<string, never>;
-        ResetPasswordDto: Record<string, never>;
-        ActivateTotpDto: Record<string, never>;
+        ChangePasswordDto: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        ForgotPasswordDto: {
+            email: string;
+        };
+        ResetPasswordDto: {
+            token: string;
+            newPassword: string;
+        };
+        ActivateTotpDto: {
+            code: string;
+        };
         CreateUserDto: {
             /** @example 1234567890 */
             document: string;
@@ -1585,56 +1595,168 @@ export interface components {
             centerId?: string;
         };
         UpdateUserDto: Record<string, never>;
-        ResetUserPasswordDto: Record<string, never>;
-        ResetTotpDto: Record<string, never>;
-        SetModuleEnabledDto: Record<string, never>;
-        CreateCenterDto: Record<string, never>;
+        ResetUserPasswordDto: {
+            reason: string;
+        };
+        ResetTotpDto: {
+            reason: string;
+        };
+        SetModuleEnabledDto: {
+            enabled: boolean;
+        };
+        CreateCenterDto: {
+            name: string;
+        };
         UpdateCenterDto: Record<string, never>;
-        CreateProgramDto: Record<string, never>;
+        CreateProgramDto: {
+            name: string;
+        };
         UpdateProgramDto: Record<string, never>;
-        CreateGroupDto: Record<string, never>;
+        CreateGroupDto: {
+            programId: string;
+            code: string;
+            journey: string;
+        };
         UpdateGroupDto: Record<string, never>;
-        CreateLearnerDto: Record<string, never>;
+        CreateLearnerDto: {
+            groupId: string;
+            document: string;
+            fullName: string;
+        };
         UpdateLearnerDto: Record<string, never>;
-        AssignInstructorDto: Record<string, never>;
-        GrantConsentDto: Record<string, never>;
-        CreateEmergencyContactDto: Record<string, never>;
+        AssignInstructorDto: {
+            instructorId: string;
+            roleInGroup: string;
+        };
+        GrantConsentDto: {
+            policyVersion: string;
+        };
+        CreateEmergencyContactDto: {
+            name: string;
+            relationship: string;
+            phone: string;
+        };
         UpdateEmergencyContactDto: Record<string, never>;
-        CreateTemplateDto: Record<string, never>;
-        UpdateTemplateDto: Record<string, never>;
+        CreateTemplateDto: {
+            type: string;
+            channel: string;
+            content: string;
+        };
+        UpdateTemplateDto: {
+            content: string;
+        };
         PreferencesDto: Record<string, never>;
-        NotificationReceiptDto: Record<string, never>;
-        PushSubscriptionDto: Record<string, never>;
-        RemovePushSubscriptionDto: Record<string, never>;
-        CreateKioskEntryDto: Record<string, never>;
-        CreateKioskExitDto: Record<string, never>;
-        UpsertVisitorDto: Record<string, never>;
-        CreateEquipmentDto: Record<string, never>;
-        ChangeEquipmentOwnerDto: Record<string, never>;
-        UpdateEquipmentStatusDto: Record<string, never>;
-        CreateLoanDto: Record<string, never>;
-        CreateEventDto: Record<string, never>;
+        NotificationReceiptDto: {
+            status: string;
+        };
+        PushSubscriptionDto: {
+            endpoint: string;
+            p256dh: string;
+            auth: string;
+        };
+        RemovePushSubscriptionDto: {
+            endpoint: string;
+        };
+        CreateKioskEntryDto: {
+            ownerName: string;
+            ownerDocument: string;
+            ownerType: Record<string, never>;
+            entryClientUuid: string;
+        };
+        CreateKioskExitDto: {
+            exitClientUuid: string;
+        };
+        UpsertVisitorDto: {
+            document: string;
+            name: string;
+            consentAt: string;
+        };
+        CreateEquipmentDto: {
+            code: string;
+            name: string;
+        };
+        ChangeEquipmentOwnerDto: {
+            ownerName: string;
+            ownerDocument: string;
+            ownerType: Record<string, never>;
+            reason: string;
+        };
+        UpdateEquipmentStatusDto: {
+            status: Record<string, never>;
+        };
+        CreateLoanDto: {
+            borrowerName: string;
+            borrowerDocument: string;
+            borrowerType: Record<string, never>;
+        };
+        CreateEventDto: {
+            date: string;
+            journey: string;
+        };
         PublishEventDto: Record<string, never>;
-        AdjustQuotaDto: Record<string, never>;
-        DeliveryDto: Record<string, never>;
-        PublicConfirmationDto: Record<string, never>;
-        CreatePublicationDto: Record<string, never>;
+        AdjustQuotaDto: {
+            quota: number;
+            reason: string;
+        };
+        DeliveryDto: {
+            method: string;
+            clientUuid: string;
+        };
+        PublicConfirmationDto: {
+            token: string;
+            attending: boolean;
+        };
+        CreatePublicationDto: {
+            type: string;
+            title: string;
+            content: string;
+        };
         UpdatePublicationDto: Record<string, never>;
-        SchedulePublicationDto: Record<string, never>;
-        PublicationMetricDto: Record<string, never>;
-        CreateSurveyDto: Record<string, never>;
+        SchedulePublicationDto: {
+            scheduledAt: string;
+        };
+        PublicationMetricDto: {
+            event: string;
+        };
+        CreateSurveyDto: {
+            title: string;
+            description: string;
+            anonymous: boolean;
+        };
         UpdateSurveyDto: Record<string, never>;
-        SubmitSurveyDto: Record<string, never>;
-        CreateMeetingDto: Record<string, never>;
+        SubmitSurveyDto: {
+            answers: string[];
+        };
+        CreateMeetingDto: {
+            title: string;
+            startsAt: string;
+            location: string;
+            invitees: string[];
+        };
         UpdateMeetingDto: Record<string, never>;
         CancelMeetingDto: Record<string, never>;
-        RsvpDto: Record<string, never>;
-        UpsertMinutesDto: Record<string, never>;
-        CommitmentStatusDto: Record<string, never>;
-        CreateAiDocumentDto: Record<string, never>;
+        RsvpDto: {
+            status: string;
+        };
+        UpsertMinutesDto: {
+            topics: string;
+            attendees: string[];
+            commitments: string[];
+        };
+        CommitmentStatusDto: {
+            done: boolean;
+        };
+        CreateAiDocumentDto: {
+            title: string;
+            sourceType: Record<string, never>;
+        };
         ReindexAiDocumentDto: Record<string, never>;
-        QueryAiDto: Record<string, never>;
-        ClassifyAiDto: Record<string, never>;
+        QueryAiDto: {
+            question: string;
+        };
+        ClassifyAiDto: {
+            text: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -2591,7 +2713,10 @@ export interface operations {
     };
     NotificationsController_listBySource: {
         parameters: {
-            query?: never;
+            query: {
+                sourceType: string;
+                sourceId: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3415,7 +3540,9 @@ export interface operations {
     };
     ReportsController_exportEventPlanilla: {
         parameters: {
-            query?: never;
+            query: {
+                format: string;
+            };
             header?: never;
             path: {
                 id: string;

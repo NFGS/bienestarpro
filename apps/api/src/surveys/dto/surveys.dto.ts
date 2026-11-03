@@ -15,11 +15,13 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class SurveyOptionDto {
   @IsString()
   @MinLength(1)
   @MaxLength(160)
+  @ApiProperty()
   label!: string;
 }
 
@@ -27,9 +29,11 @@ export class SurveyQuestionDto {
   @IsString()
   @MinLength(3)
   @MaxLength(300)
+  @ApiProperty()
   text!: string;
 
   @IsIn(['unica', 'multiple', 'escala'])
+  @ApiProperty()
   type!: 'unica' | 'multiple' | 'escala';
 
   @IsOptional()
@@ -60,11 +64,13 @@ export class SurveyQuestionDto {
 
 export class SurveySegmentDto {
   @IsIn(['programa', 'ficha', 'jornada'])
+  @ApiProperty()
   segmentType!: 'programa' | 'ficha' | 'jornada';
 
   @IsString()
   @MinLength(3)
   @MaxLength(60)
+  @ApiProperty()
   segmentValue!: string;
 }
 
@@ -72,14 +78,17 @@ export class CreateSurveyDto {
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   title!: string;
 
   @IsString()
   @MinLength(3)
   @MaxLength(1000)
+  @ApiProperty()
   description!: string;
 
   @IsBoolean()
+  @ApiProperty()
   anonymous!: boolean;
 
   /** Umbral de respuestas para desgloses en encuestas anónimas (RN-08). */
@@ -146,6 +155,7 @@ export class UpdateSurveyDto {
 
 export class SurveyAnswerDto {
   @IsUUID()
+  @ApiProperty()
   questionId!: string;
 
   @IsOptional()
@@ -167,5 +177,6 @@ export class SubmitSurveyDto {
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => SurveyAnswerDto)
+  @ApiProperty()
   answers!: SurveyAnswerDto[];
 }

@@ -1,4 +1,5 @@
 import { IsIn, IsOptional, IsUUID, Matches } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 const JOURNEY_VALUES = ['manana', 'tarde', 'noche'] as const;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -28,6 +29,7 @@ export class ReportFiltersDto {
 /** Informe consolidado por periodo (semana lunes–domingo o mes calendario). */
 export class ConsolidatedQueryDto extends ReportFiltersDto {
   @IsIn(['semanal', 'mensual'])
+  @ApiProperty()
   period!: 'semanal' | 'mensual';
 
   /** Día contenido en el periodo a informar; por defecto, hoy (Bogotá). */
@@ -39,11 +41,13 @@ export class ConsolidatedQueryDto extends ReportFiltersDto {
 /** Exportación del informe consolidado en XLSX o PDF (CU-35, FL-3). */
 export class ExportQueryDto extends ConsolidatedQueryDto {
   @IsIn(['xlsx', 'pdf'])
+  @ApiProperty()
   format!: 'xlsx' | 'pdf';
 }
 
 /** Exportación de la planilla de un evento en XLSX o PDF (CU-34, FL-3). */
 export class PlanillaExportQueryDto {
   @IsIn(['xlsx', 'pdf'])
+  @ApiProperty()
   format!: 'xlsx' | 'pdf';
 }

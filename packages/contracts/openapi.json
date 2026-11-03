@@ -1098,7 +1098,24 @@
     "/api/notifications": {
       "get": {
         "operationId": "NotificationsController_listBySource",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "sourceType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -2119,6 +2136,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "format",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2854,19 +2879,55 @@
       },
       "ChangePasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
       },
       "ForgotPasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ]
       },
       "ResetPasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "newPassword"
+        ]
       },
       "ActivateTotpDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
       },
       "CreateUserDto": {
         "type": "object",
@@ -2921,19 +2982,47 @@
       },
       "ResetUserPasswordDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "ResetTotpDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "SetModuleEnabledDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
       },
       "CreateCenterDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "UpdateCenterDto": {
         "type": "object",
@@ -2941,7 +3030,14 @@
       },
       "CreateProgramDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "UpdateProgramDto": {
         "type": "object",
@@ -2949,7 +3045,22 @@
       },
       "CreateGroupDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "programId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "journey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "programId",
+          "code",
+          "journey"
+        ]
       },
       "UpdateGroupDto": {
         "type": "object",
@@ -2957,7 +3068,22 @@
       },
       "CreateLearnerDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "document": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId",
+          "document",
+          "fullName"
+        ]
       },
       "UpdateLearnerDto": {
         "type": "object",
@@ -2965,15 +3091,48 @@
       },
       "AssignInstructorDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "instructorId": {
+            "type": "string"
+          },
+          "roleInGroup": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "instructorId",
+          "roleInGroup"
+        ]
       },
       "GrantConsentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "policyVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyVersion"
+        ]
       },
       "CreateEmergencyContactDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "relationship",
+          "phone"
+        ]
       },
       "UpdateEmergencyContactDto": {
         "type": "object",
@@ -2981,11 +3140,33 @@
       },
       "CreateTemplateDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "channel",
+          "content"
+        ]
       },
       "UpdateTemplateDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ]
       },
       "PreferencesDto": {
         "type": "object",
@@ -2993,47 +3174,180 @@
       },
       "NotificationReceiptDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "PushSubscriptionDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          },
+          "p256dh": {
+            "type": "string"
+          },
+          "auth": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ]
       },
       "RemovePushSubscriptionDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "endpoint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint"
+        ]
       },
       "CreateKioskEntryDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "ownerName": {
+            "type": "string"
+          },
+          "ownerDocument": {
+            "type": "string"
+          },
+          "ownerType": {
+            "type": "object"
+          },
+          "entryClientUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ownerName",
+          "ownerDocument",
+          "ownerType",
+          "entryClientUuid"
+        ]
       },
       "CreateKioskExitDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "exitClientUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exitClientUuid"
+        ]
       },
       "UpsertVisitorDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "consentAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "name",
+          "consentAt"
+        ]
       },
       "CreateEquipmentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
       },
       "ChangeEquipmentOwnerDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "ownerName": {
+            "type": "string"
+          },
+          "ownerDocument": {
+            "type": "string"
+          },
+          "ownerType": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ownerName",
+          "ownerDocument",
+          "ownerType",
+          "reason"
+        ]
       },
       "UpdateEquipmentStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "CreateLoanDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "borrowerName": {
+            "type": "string"
+          },
+          "borrowerDocument": {
+            "type": "string"
+          },
+          "borrowerType": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "borrowerName",
+          "borrowerDocument",
+          "borrowerType"
+        ]
       },
       "CreateEventDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "journey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "journey"
+        ]
       },
       "PublishEventDto": {
         "type": "object",
@@ -3041,19 +3355,67 @@
       },
       "AdjustQuotaDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "quota": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "quota",
+          "reason"
+        ]
       },
       "DeliveryDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "clientUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "clientUuid"
+        ]
       },
       "PublicConfirmationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "attending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "token",
+          "attending"
+        ]
       },
       "CreatePublicationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "content"
+        ]
       },
       "UpdatePublicationDto": {
         "type": "object",
@@ -3061,15 +3423,44 @@
       },
       "SchedulePublicationDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "scheduledAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduledAt"
+        ]
       },
       "PublicationMetricDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "event": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event"
+        ]
       },
       "CreateSurveyDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "anonymous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "anonymous"
+        ]
       },
       "UpdateSurveyDto": {
         "type": "object",
@@ -3077,11 +3468,43 @@
       },
       "SubmitSurveyDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "answers"
+        ]
       },
       "CreateMeetingDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "invitees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "startsAt",
+          "location",
+          "invitees"
+        ]
       },
       "UpdateMeetingDto": {
         "type": "object",
@@ -3093,19 +3516,65 @@
       },
       "RsvpDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ]
       },
       "UpsertMinutesDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "topics": {
+            "type": "string"
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "topics",
+          "attendees",
+          "commitments"
+        ]
       },
       "CommitmentStatusDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "done"
+        ]
       },
       "CreateAiDocumentDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "title",
+          "sourceType"
+        ]
       },
       "ReindexAiDocumentDto": {
         "type": "object",
@@ -3113,11 +3582,25 @@
       },
       "QueryAiDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "question": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ]
       },
       "ClassifyAiDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
       }
     }
   }

@@ -1,4 +1,5 @@
 import { IsString, MaxLength, MinLength } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 /**
  * CU-44 / SEG-12. La política (longitud mínima, claves comunes, distinta de la actual) la aplica
@@ -9,10 +10,12 @@ export class ChangePasswordDto {
   @IsString()
   @MinLength(1)
   @MaxLength(128)
+  @ApiProperty()
   currentPassword!: string;
 
   @IsString()
   @MinLength(1)
   @MaxLength(128)
+  @ApiProperty()
   newPassword!: string;
 }

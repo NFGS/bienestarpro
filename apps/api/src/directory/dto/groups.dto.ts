@@ -7,6 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export const JOURNEYS = ['manana', 'tarde', 'noche'] as const;
 
@@ -22,14 +23,17 @@ export class GroupQueryDto {
 
 export class CreateGroupDto {
   @IsUUID()
+  @ApiProperty()
   programId!: string;
 
   @IsString()
   @MinLength(3)
   @MaxLength(20)
+  @ApiProperty()
   code!: string;
 
   @IsIn([...JOURNEYS])
+  @ApiProperty()
   journey!: string;
 
   @IsOptional()
@@ -61,8 +65,10 @@ export class UpdateGroupDto {
 
 export class AssignInstructorDto {
   @IsUUID()
+  @ApiProperty()
   instructorId!: string;
 
   @IsIn(['director', 'instructor'])
+  @ApiProperty()
   roleInGroup!: 'director' | 'instructor';
 }

@@ -13,12 +13,15 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class MeetingInviteeDto {
   @IsIn(['usuario', 'ficha'])
+  @ApiProperty()
   inviteeType!: 'usuario' | 'ficha';
 
   @IsUUID()
+  @ApiProperty()
   inviteeId!: string;
 }
 
@@ -26,6 +29,7 @@ export class CreateMeetingDto {
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   title!: string;
 
   @IsOptional()
@@ -34,6 +38,7 @@ export class CreateMeetingDto {
   description?: string;
 
   @IsDateString()
+  @ApiProperty()
   startsAt!: string;
 
   @IsOptional()
@@ -44,6 +49,7 @@ export class CreateMeetingDto {
   @IsString()
   @MinLength(3)
   @MaxLength(300)
+  @ApiProperty()
   location!: string;
 
   /** Momento del recordatorio automático (RF-38). */
@@ -56,6 +62,7 @@ export class CreateMeetingDto {
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => MeetingInviteeDto)
+  @ApiProperty()
   invitees!: MeetingInviteeDto[];
 }
 
@@ -101,6 +108,7 @@ export class UpdateMeetingDto {
 
 export class RsvpDto {
   @IsIn(['confirmado', 'rechazado'])
+  @ApiProperty()
   status!: 'confirmado' | 'rechazado';
 }
 
@@ -120,6 +128,7 @@ export class MinutesCommitmentDto {
   @IsString()
   @MinLength(2)
   @MaxLength(300)
+  @ApiProperty()
   text!: string;
 
   @IsOptional()
@@ -131,22 +140,26 @@ export class UpsertMinutesDto {
   @IsString()
   @MinLength(3)
   @MaxLength(4000)
+  @ApiProperty()
   topics!: string;
 
   @IsArray()
   @ArrayMaxSize(200)
   @IsString({ each: true })
   @MaxLength(160, { each: true })
+  @ApiProperty()
   attendees!: string[];
 
   @IsArray()
   @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => MinutesCommitmentDto)
+  @ApiProperty()
   commitments!: MinutesCommitmentDto[];
 }
 
 export class CommitmentStatusDto {
   @IsBoolean()
+  @ApiProperty()
   done!: boolean;
 }

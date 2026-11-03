@@ -5,6 +5,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 const SOURCE_TYPES = ['txt', 'md', 'html', 'pdf', 'docx'] as const;
 
@@ -12,6 +13,7 @@ export class CreateAiDocumentDto {
   @IsString()
   @MinLength(3)
   @MaxLength(200)
+  @ApiProperty()
   title!: string;
 
   @IsOptional()
@@ -20,6 +22,7 @@ export class CreateAiDocumentDto {
   sourceName?: string;
 
   @IsIn(SOURCE_TYPES)
+  @ApiProperty()
   sourceType!: (typeof SOURCE_TYPES)[number];
 
   /** Texto pegado. Obligatorio si no se envía un archivo en base64. */
@@ -62,6 +65,7 @@ export class QueryAiDto {
   @IsString()
   @MinLength(3)
   @MaxLength(2000)
+  @ApiProperty()
   question!: string;
 }
 
@@ -69,5 +73,6 @@ export class ClassifyAiDto {
   @IsString()
   @MinLength(3)
   @MaxLength(8000)
+  @ApiProperty()
   text!: string;
 }

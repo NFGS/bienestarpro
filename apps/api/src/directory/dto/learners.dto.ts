@@ -8,6 +8,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import {
   CONSENT_SUBJECT_TYPES,
   KNOWN_POLICY_VERSIONS,
@@ -23,16 +24,19 @@ export class LearnerQueryDto {
 
 export class CreateLearnerDto {
   @IsUUID()
+  @ApiProperty()
   groupId!: string;
 
   @IsString()
   @MinLength(6)
   @MaxLength(20)
+  @ApiProperty()
   document!: string;
 
   @IsString()
   @MinLength(3)
   @MaxLength(160)
+  @ApiProperty()
   fullName!: string;
 
   /** Se guarda normalizado (minúsculas, sin espacios; vacío = sin correo). Único por centro (D1b). */
@@ -81,6 +85,7 @@ export class GrantConsentDto {
   @IsIn([...KNOWN_POLICY_VERSIONS], {
     message: `La versión del aviso de privacidad no es válida. Versiones vigentes: ${KNOWN_POLICY_VERSIONS.join(', ')}.`,
   })
+  @ApiProperty()
   policyVersion!: string;
 
   /** Quién autoriza: `titular` (por defecto) o `representante_legal` (obligatorio para menores de edad). */

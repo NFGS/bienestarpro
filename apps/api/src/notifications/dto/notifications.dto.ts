@@ -14,6 +14,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export const NOTIFICATION_TYPES = [
@@ -35,9 +36,11 @@ export type NotificationSourceType = (typeof NOTIFICATION_SOURCE_TYPES)[number];
 /** `GET /notifications?sourceType=&sourceId=`: ambos son obligatorios (nunca un listado sin filtro). */
 export class NotificationsBySourceQueryDto {
   @IsIn([...NOTIFICATION_SOURCE_TYPES])
+  @ApiProperty()
   sourceType!: NotificationSourceType;
 
   @IsUUID()
+  @ApiProperty()
   sourceId!: string;
 
   @IsOptional()
@@ -56,14 +59,17 @@ export class NotificationsBySourceQueryDto {
 
 export class CreateTemplateDto {
   @IsIn([...NOTIFICATION_TYPES])
+  @ApiProperty()
   type!: string;
 
   @IsIn([...NOTIFICATION_CHANNELS])
+  @ApiProperty()
   channel!: string;
 
   @IsString()
   @MinLength(5)
   @MaxLength(2000)
+  @ApiProperty()
   content!: string;
 }
 
@@ -71,22 +77,26 @@ export class UpdateTemplateDto {
   @IsString()
   @MinLength(5)
   @MaxLength(2000)
+  @ApiProperty()
   content!: string;
 }
 
 export class PushSubscriptionDto {
   @IsUrl({ require_protocol: true })
   @MaxLength(2048)
+  @ApiProperty()
   endpoint!: string;
 
   @IsString()
   @MinLength(16)
   @MaxLength(200)
+  @ApiProperty()
   p256dh!: string;
 
   @IsString()
   @MinLength(8)
   @MaxLength(100)
+  @ApiProperty()
   auth!: string;
 
   @IsOptional()
@@ -98,11 +108,13 @@ export class PushSubscriptionDto {
 export class RemovePushSubscriptionDto {
   @IsUrl({ require_protocol: true })
   @MaxLength(2048)
+  @ApiProperty()
   endpoint!: string;
 }
 
 export class NotificationReceiptDto {
   @IsIn(['delivered', 'read'])
+  @ApiProperty()
   status!: 'delivered' | 'read';
 }
 

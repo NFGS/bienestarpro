@@ -12,13 +12,16 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { JOURNEYS } from '../../directory/dto/groups.dto';
 
 export class CreateEventDto {
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @ApiProperty()
   date!: string;
 
   @IsIn([...JOURNEYS])
+  @ApiProperty()
   journey!: string;
 
   @IsOptional()
@@ -46,16 +49,19 @@ export class AdjustQuotaDto {
   @IsInt()
   @Min(0)
   @Max(10000)
+  @ApiProperty()
   quota!: number;
 
   @IsString()
   @MinLength(3)
   @MaxLength(200)
+  @ApiProperty()
   reason!: string;
 }
 
 export class DeliveryDto {
   @IsIn(['qr', 'manual'])
+  @ApiProperty()
   method!: 'qr' | 'manual';
 
   /** Método QR: token del aprendiz. */
@@ -70,6 +76,7 @@ export class DeliveryDto {
 
   /** Idempotencia para sincronización offline (UUID generado en el cliente). */
   @IsUUID()
+  @ApiProperty()
   clientUuid!: string;
 
   /** Motivo (obligatorio en manual; requerido al autorizar excepciones). */
@@ -86,8 +93,10 @@ export class DeliveryDto {
 
 export class PublicConfirmationDto {
   @IsUUID()
+  @ApiProperty()
   token!: string;
 
   @IsBoolean()
+  @ApiProperty()
   attending!: boolean;
 }
