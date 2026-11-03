@@ -1,6 +1,6 @@
 # Hallazgos de la auditoría previa a la entrega — 2026-10-30
 
-**Estado:** Vigente como registro histórico. La columna «Estado de la corrección» quedó desactualizada después del 2026-10-31: varias filas marcadas «Pendiente» ya se implementaron (L5/ADR-0021, L10, M5, M11, M3, sesiones) y otras siguen abiertas (SEG-11 web, SEG-12 recuperación de clave, L6 despliegue, L11-L15). Verificar siempre contra el código y los gates actuales antes de citar esta tabla como estado vigente.
+**Estado:** Vigente como registro histórico. La columna «Estado de la corrección» quedó desactualizada después del 2026-10-31: varias filas marcadas «Pendiente» ya se implementaron (L5/ADR-0021, L10, M5, M11, M3, sesiones y SEG-12) y otras siguen abiertas (SEG-11 web, L6 despliegue probado, L11-L15). Verificar siempre contra el código y los gates actuales antes de citar esta tabla como estado vigente.
 
 **Fecha:** 2026-10-30
 

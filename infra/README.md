@@ -1,6 +1,6 @@
 # Infraestructura de BienestarPro
 
-Esta carpeta reúne lo necesario para correr BienestarPro en desarrollo y la receta mínima para producción. La topología de producción de referencia (servidor propio con Docker Compose y Caddy) está **propuesta** en [ADR-0020](../docs/adr/ADR-0020-topologia-de-despliegue-de-referencia.md); todavía no existen el Dockerfile de la API, el compose de producción, el Caddyfile, los respaldos ni el runbook (ver «Pendiente» al final).
+Esta carpeta reúne lo necesario para correr BienestarPro en desarrollo y la receta de producción. La topología de referencia (servidor propio con Docker Compose y Caddy) está en [ADR-0020](../docs/adr/ADR-0020-topologia-de-despliegue-de-referencia.md); ya existen Dockerfiles, compose de producción, Caddyfile, readiness, respaldos y runbook, pendientes de probar en el servidor definitivo.
 
 | Ruta | Contenido |
 |---|---|
@@ -193,4 +193,4 @@ Open Notebook (herramienta de investigación documental; ver [`docs/02-arquitect
 
 ## Pendiente (ADR-0020)
 
-Dockerfile de la API y del sidecar de IA, compose de producción, Caddyfile, endpoint de readiness, respaldos de PostgreSQL con restauración probada y runbook de operación. Los registros estructurados ya están (ver «Registros»); falta recogerlos y rotarlos en el servidor.
+Queda pendiente la prueba real en el servidor del SENA: construir las imágenes, restaurar un respaldo, validar TLS/CSP y ejecutar la prueba de red aislada. Los archivos base están en `infra/docker-compose.prod.yml`, `infra/Caddyfile`, `infra/RUNBOOK.md` y `infra/scripts/backup-db.sh`.

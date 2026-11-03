@@ -109,6 +109,7 @@ export const ALLOWED_WHILE_PASSWORD_CHANGE_REQUIRED: readonly string[] = [
 export const PERMISSIONS: readonly PermissionEntry[] = [
   // ---- Sin sesión ----
   allow('GET', '/api/health', 'public', 'Sondeo de salud; no expone datos.'),
+  allow('GET', '/api/health/ready', 'public', 'Readiness; solo indica si PostgreSQL responde.'),
   allow('POST', '/api/auth/login', 'public', 'Ingreso; límite de uso propio, respuesta uniforme (SEG-10, SEG-19) y control de origen (CSRF, ADR-0021).'),
   cookieSession('POST', '/api/auth/refresh', 'Renueva el acceso con la cookie httpOnly y la rota; reutilizar un token rotado revoca la familia (ADR-0021); grupo estricto del limitador.'),
   cookieSession('POST', '/api/auth/logout', 'Revoca la familia de la cookie y la borra; 204 aunque no haya cookie (ADR-0021); grupo estricto del limitador.'),
@@ -118,6 +119,9 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/auth/me', ALL_ROLES, 'Sesión actual; permite restaurarla antes de verificar el TOTP.'),
   allow('POST', '/api/auth/totp/enroll', ALL_ROLES, 'Inicia el enrolamiento del segundo factor propio.'),
   allow('POST', '/api/auth/totp/activate', ALL_ROLES, 'Activa el segundo factor propio con un código real.'),
+  allow('POST', '/api/auth/forgot-password', 'public', 'Solicita recuperación; respuesta no enumerable.'),
+  allow('POST', '/api/auth/reset-password', 'public', 'Consume token de un solo uso y fija clave nueva.'),
+  allow('POST', '/api/users/:id/password/reset', ['superadmin'], 'Clave temporal para otra cuenta; motivo y auditoría.'),
   allow('POST', '/api/auth/change-password', ALL_ROLES, 'Cambio de la contraseña propia (clave actual + política de personas); revoca todas las sesiones y abre una nueva en este dispositivo (SEG-12).'),
 
   // ---- M4 Administración ----

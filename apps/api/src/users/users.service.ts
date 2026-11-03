@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { hash } from 'argon2';
+import { randomBytes } from 'node:crypto';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
@@ -277,6 +278,51 @@ export class UsersService {
    * siguiente ingreso la persona enrola de nuevo. El superadmin es regional: puede hacerlo en
    * cualquier centro (el controlador ya restringe el rol).
    */
+  /**
+   * SEG-12: un superadmin genera una clave temporal para otra cuenta. Se muestra una sola vez,
+   * se marca el cambio obligatorio y se revocan todas las sesiones.
+   */
+  async resetPassword(
+    id: string,
+    reason: string,
+    actor: AuthenticatedUser,
+  ): Promise<{ userId: string; temporaryPassword: string; sessionsRevoked: number }> {
+    if (actor.role !== 'superadmin') {
+      throw new ForbiddenException('Solo un superadmin puede resetear contraseñas');
+    }
+    if (id === actor.id) {
+      throw new BadRequestException('No puedes resetear tu propia contraseña por esta vía');
+    }
+    const [target] = await this.dbService.db
+      .select({ id: users.id, centerId: users.centerId, email: users.email })
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
+    if (!target) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    const temporaryPassword = `Bp-${randomBytes(12).toString('base64url')}`;
+    const passwordHash = await hash(temporaryPassword);
+    const sessionsRevoked = await this.sessions.runInScope(async (tx) => {
+      await tx
+        .update(users)
+        .set({ passwordHash, mustChangePassword: true })
+        .where(eq(users.id, id));
+      const revoked = await this.sessions.revokeAllForUserIn(tx, id, 'password_reset');
+      await this.audit.recordIn(tx, {
+        action: 'user.password_reset_admin',
+        entity: 'user',
+        entityId: id,
+        actorId: actor.id,
+        actorEmail: actor.email,
+        centerId: target.centerId,
+        detail: { motivo: reason.trim(), sesionesRevocadas: revoked },
+      });
+      return revoked;
+    });
+    return { userId: id, temporaryPassword, sessionsRevoked };
+  }
+
   async resetTotp(
     id: string,
     reason: string,

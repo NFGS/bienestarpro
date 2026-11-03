@@ -32,6 +32,7 @@ export type RevocationReason =
   | 'logout'
   | 'reuse_detected'
   | 'password_changed'
+  | 'password_reset'
   | 'account_disabled'
   | 'totp_reset';
 

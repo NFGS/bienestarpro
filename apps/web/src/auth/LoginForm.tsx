@@ -164,6 +164,9 @@ export default function LoginForm({ onAuthenticated }: Props) {
             <button className="btn btn--primary" type="submit" disabled={loading}>
               {loading ? 'Ingresando…' : 'Ingresar'}
             </button>
+            <p className="field__help">
+              <a href="/forgot-password">¿Olvidaste tu contraseña?</a>
+            </p>
           </form>
         </>
       ) : null}

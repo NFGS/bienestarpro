@@ -20,6 +20,7 @@ import {
 } from './auth.service';
 import { ActivateTotpDto } from './dto/activate-totp.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { ForgotPasswordDto, ResetPasswordDto } from './dto/password-reset.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthenticatedRequest, JwtAuthGuard } from './jwt-auth.guard';
 import { AllowWhilePasswordChangeRequired } from './password-change.decorator';
@@ -29,6 +30,7 @@ import {
   readCookie,
   serializeRefreshCookie,
 } from './refresh-cookie';
+import { PasswordResetService } from './password-reset.service';
 import { SameOriginGuard } from './same-origin.guard';
 import { SESSION_CONFIG } from './session-config';
 import type { SessionConfig } from './session-config';
@@ -47,6 +49,7 @@ function firstHeader(value: string | string[] | undefined): string | undefined {
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly passwordReset: PasswordResetService,
     @Inject(SESSION_CONFIG) private readonly config: SessionConfig,
   ) {}
 
@@ -145,6 +148,24 @@ export class AuthController {
       }
       throw error;
     }
+  }
+
+  /** SEG-12: solicitar recuperación; siempre responde igual para no enumerar cuentas. */
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(SameOriginGuard)
+  @Header('Cache-Control', 'no-store')
+  forgotPassword(@Body() dto: ForgotPasswordDto): Promise<{ ok: true }> {
+    return this.passwordReset.request(dto.email);
+  }
+
+  /** SEG-12: consumir el token de recuperación y fijar una contraseña nueva. */
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(SameOriginGuard)
+  @Header('Cache-Control', 'no-store')
+  resetPassword(@Body() dto: ResetPasswordDto): Promise<{ ok: true }> {
+    return this.passwordReset.reset(dto.token, dto.newPassword);
   }
 
   /** Sesión actual (para restaurar la sesión en la PWA). */

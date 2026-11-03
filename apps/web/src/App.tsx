@@ -27,6 +27,7 @@ import DeliveryPage from './pages/DeliveryPage';
 import EventDetailPage from './pages/EventDetailPage';
 import EquipmentPage from './pages/EquipmentPage';
 import EventsPage from './pages/EventsPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import GroupDetailPage from './pages/GroupDetailPage';
 import GroupsPage from './pages/GroupsPage';
 import HomePage from './pages/HomePage';
@@ -38,6 +39,7 @@ import MeetingsPage from './pages/MeetingsPage';
 import PreferencesPage from './pages/PreferencesPage';
 import PublicationsPage from './pages/PublicationsPage';
 import ReportsPage from './pages/ReportsPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import SurveyAnswerPage from './pages/SurveyAnswerPage';
 import SurveysPage from './pages/SurveysPage';
 import TemplatesPage from './pages/TemplatesPage';
@@ -189,6 +191,14 @@ function App() {
       void logout();
     },
   });
+
+  const publicPath = window.location.pathname;
+  if (publicPath === '/forgot-password') {
+    return <ForgotPasswordPage />;
+  }
+  if (publicPath === '/reset-password') {
+    return <ResetPasswordPage />;
+  }
 
   if (booting) {
     return (

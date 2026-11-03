@@ -843,6 +843,22 @@ export function getMyPreferences(
   });
 }
 
+/** SEG-12: solicita el enlace de recuperación; la respuesta es siempre genérica. */
+export function requestPasswordReset(email: string): Promise<{ ok: boolean }> {
+  return request('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+/** SEG-12: consume el token y fija la contraseña nueva. */
+export function resetPassword(token: string, newPassword: string): Promise<{ ok: boolean }> {
+  return request('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  });
+}
+
 export function updateMyPreferences(
   token: string,
   payload: {

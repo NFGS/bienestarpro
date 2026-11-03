@@ -91,6 +91,24 @@ export const users = pgTable('users', {
  * `app.auth_scope = 'sessions'` (migración 0027): solo `auth/sessions.service.ts` fija ese ajuste,
  * y `auth/refresh-tokens.architecture.spec.ts` impide importar la tabla fuera de `auth/`.
  */
+/** Tokens de recuperación de contraseña: hash, un solo uso y vencimiento corto. */
+export const passwordResetTokens = pgTable(
+  'password_reset_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index('password_reset_user_idx').on(table.userId)],
+);
+
 export const refreshTokens = pgTable(
   'refresh_tokens',
   {

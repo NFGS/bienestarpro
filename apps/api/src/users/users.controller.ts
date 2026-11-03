@@ -19,6 +19,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ResetTotpDto } from './dto/reset-totp.dto';
+import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UsersService } from './users.service';
 
@@ -50,6 +51,18 @@ export class UsersController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.users.update(id, dto, request.user as AuthenticatedUser);
+  }
+
+  /** SEG-12: clave temporal para otra persona (solo superadmin; motivo obligatorio). */
+  @Post(':id/password/reset')
+  @Roles('superadmin')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResetUserPasswordDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.users.resetPassword(id, dto.reason, request.user as AuthenticatedUser);
   }
 
   /** CU-45: reinicio del segundo factor de otra persona (solo superadmin; motivo obligatorio). */

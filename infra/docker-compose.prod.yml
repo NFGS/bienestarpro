@@ -1,0 +1,113 @@
+# Producción de referencia (ADR-0020). No publica PostgreSQL, Redis, IA ni API:
+# solo Caddy expone 80/443. Requiere `infra/.env.production` (no versionado) y
+# `apps/web/dist` construido con `pnpm --filter @bienestarpro/web build:release`.
+name: bienestarpro
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    env_file: .env.production
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bienestarpro}
+      POSTGRES_USER: ${POSTGRES_USER:-bienestarpro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bienestarpro} -d ${POSTGRES_DB:-bienestarpro}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  ai:
+    build:
+      context: ..
+      dockerfile: apps/ai/Dockerfile
+    environment:
+      AI_OLLAMA_URL: http://ollama:11434
+      AI_MODEL: ${AI_MODEL:-qwen3.5:2b}
+      AI_EMBED_MODEL: ${AI_EMBED_MODEL:-qwen3-embedding:0.6b}
+    depends_on:
+      ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:0.40.13
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    env_file: .env.production
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3001
+      MIGRATIONS_DATABASE_URL: ${MIGRATIONS_DATABASE_URL:?define MIGRATIONS_DATABASE_URL}
+      DATABASE_URL: ${DATABASE_URL:?define DATABASE_URL}
+      REDIS_URL: redis://redis:6379
+      AI_SIDECAR_URL: http://ai:8000
+    command: ["sh", "-c", "pnpm --filter @bienestarpro/api db:migrate && pnpm --filter @bienestarpro/api db:provision && node apps/api/dist/main.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.8-alpine
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../apps/web/dist:/srv/web:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  redis-data:
+  ollama-data:
+  caddy-data:
+  caddy-config:
