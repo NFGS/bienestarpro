@@ -15,7 +15,9 @@
     "pwa:smoke": "node scripts/pwa-smoke.mjs",
     "e2e:kiosk-offline": "node scripts/kiosk-offline-e2e.mjs",
     "e2e:kiosk-ui": "node scripts/kiosk-ui-e2e.mjs",
-    "e2e:push": "node scripts/push-e2e.mjs"
+    "e2e:push": "node scripts/push-e2e.mjs",
+    "e2e:login": "node scripts/login-totp-e2e.mjs",
+    "e2e:flows": "node scripts/login-totp-e2e.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
