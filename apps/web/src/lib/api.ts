@@ -1467,14 +1467,7 @@ export interface SetCenterModuleResponse extends CenterModulesResponse {
   changed: boolean;
 }
 
-export interface CenterRow {
-  id: string;
-  name: string;
-  region: string;
-  /** Código corto único (mayúsculas y dígitos, de 2 a 12); opcional. */
-  code: string | null;
-  createdAt: string;
-}
+export type CenterRow = components['schemas']['CenterResponseDto'];
 
 /** Módulos activos del centro de quien inició sesión. */
 export function getMyModules(token: string): Promise<MyModulesResponse> {

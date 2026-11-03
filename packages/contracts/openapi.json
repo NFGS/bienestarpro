@@ -462,7 +462,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CenterResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -484,7 +494,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenterResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -517,7 +534,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenterResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2961,7 +2985,7 @@
             "format": "uuid"
           },
           "centerId": {
-            "type": "object",
+            "type": "string",
             "format": "uuid",
             "nullable": true
           },
@@ -3079,6 +3103,37 @@
         },
         "required": [
           "enabled"
+        ]
+      },
+      "CenterResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "example": "CCYT"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "region",
+          "code",
+          "createdAt"
         ]
       },
       "CreateCenterDto": {

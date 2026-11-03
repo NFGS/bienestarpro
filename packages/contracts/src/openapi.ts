@@ -1578,7 +1578,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            centerId: Record<string, never> | null;
+            centerId: string | null;
             document: string;
             /** Format: email */
             email: string;
@@ -1617,6 +1617,16 @@ export interface components {
         };
         SetModuleEnabledDto: {
             enabled: boolean;
+        };
+        CenterResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            region: string;
+            /** @example CCYT */
+            code: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         CreateCenterDto: {
             name: string;
@@ -2190,7 +2200,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CenterResponseDto"][];
+                };
             };
         };
     };
@@ -2211,7 +2223,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CenterResponseDto"];
+                };
             };
         };
     };
@@ -2234,7 +2248,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CenterResponseDto"];
+                };
             };
         };
     };

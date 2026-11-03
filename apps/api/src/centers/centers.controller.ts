@@ -18,6 +18,8 @@ import { RequireTotpGuard } from '../auth/require-totp.guard';
 import { CentersService } from './centers.service';
 import { CreateCenterDto } from './dto/create-center.dto';
 import { UpdateCenterDto } from './dto/update-center.dto';
+import { CenterResponseDto } from './dto/center-response.dto';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 
 @Controller('centers')
 @UseGuards(JwtAuthGuard, RolesGuard, RequireTotpGuard)
@@ -26,12 +28,14 @@ export class CentersController {
 
   @Get()
   @Roles('superadmin', 'coordinacion')
+  @ApiOkResponse({ type: [CenterResponseDto] })
   list(@Req() request: AuthenticatedRequest) {
     return this.centers.list(request.user as AuthenticatedUser);
   }
 
   @Post()
   @Roles('superadmin')
+  @ApiCreatedResponse({ type: CenterResponseDto })
   create(
     @Body() dto: CreateCenterDto,
     @Req() request: AuthenticatedRequest,
@@ -41,6 +45,7 @@ export class CentersController {
 
   @Patch(':id')
   @Roles('superadmin')
+  @ApiOkResponse({ type: CenterResponseDto })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCenterDto,
