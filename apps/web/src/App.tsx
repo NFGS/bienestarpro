@@ -16,6 +16,7 @@ import {
   onSessionExpired,
 } from './auth/session-events';
 import { useIdleLogout } from './auth/useIdleLogout';
+import { useHashView } from './router/useHashView';
 import type { ModuleKey, SessionResponse } from './lib/api';
 import ModuleDisabledNotice from './modules/ModuleDisabledNotice';
 import ModulesProvider from './modules/ModulesProvider';
@@ -64,6 +65,33 @@ type View =
   | 'centers'
   | 'reports'
   | 'local-ai';
+
+const HASHES: Partial<Record<View, string>> = {
+  home: '/inicio',
+  users: '/usuarios',
+  audit: '/auditoria',
+  groups: '/fichas',
+  'group-detail': '/fichas/detalle',
+  equipment: '/equipos',
+  events: '/refrigerios',
+  'event-detail': '/refrigerios/detalle',
+  delivery: '/refrigerios/entrega',
+  preferences: '/preferencias',
+  templates: '/plantillas',
+  publications: '/noticias',
+  surveys: '/encuestas',
+  meetings: '/reuniones',
+  'meeting-detail': '/reuniones/detalle',
+  centers: '/centros',
+  reports: '/informes',
+  'local-ai': '/ia-local',
+};
+const VIEW_BY_HASH = new Map(
+  Object.entries(HASHES).map(([view, hash]) => [hash, view as View]),
+);
+const parseView = (hash: string): View | null =>
+  VIEW_BY_HASH.get(hash.replace(/^#/, '')) ?? null;
+const formatView = (view: View): string => HASHES[view] ?? '/inicio';
 
 const MANAGER_ROLES = ['superadmin', 'coordinacion'];
 
@@ -170,6 +198,7 @@ function App() {
     setSession(next);
     setExpired(false);
     if (differentPerson) {
+      window.location.hash = '/inicio';
       setEpoch((current) => current + 1);
     }
   }, []);
@@ -266,7 +295,7 @@ interface ViewsProps {
 
 /** Vista actual de la aplicación (sin router). Vive dentro de `ModulesProvider`. */
 function Views({ session, onLogout }: ViewsProps) {
-  const [view, setView] = useState<View>('home');
+  const [view, setView] = useHashView<View>('home', parseView, formatView);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
