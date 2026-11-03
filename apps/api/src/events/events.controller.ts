@@ -29,6 +29,8 @@ import {
   EventQueryDto,
   PublishEventDto,
 } from './dto/events.dto';
+import { EventDetailResponseDto, EventResponseDto } from './dto/event-response.dto';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { EventsService } from './events.service';
 
 const READ_ROLES: AppRole[] = [
@@ -55,12 +57,14 @@ export class EventsController {
   /** CU-10 / RF-12: eventos del centro. */
   @Get()
   @Roles(...READ_ROLES)
+  @ApiOkResponse({ type: [EventResponseDto] })
   list(@Query() query: EventQueryDto, @Req() request: AuthenticatedRequest) {
     return this.events.list(request.user as AuthenticatedUser, query);
   }
 
   @Post()
   @Roles(...MANAGE_ROLES)
+  @ApiCreatedResponse({ type: EventResponseDto })
   create(
     @Body() dto: CreateEventDto,
     @Req() request: AuthenticatedRequest,
@@ -71,6 +75,7 @@ export class EventsController {
   /** Detalle del evento con cupos, participantes y entregas. */
   @Get(':id')
   @Roles(...READ_ROLES)
+  @ApiOkResponse({ type: EventDetailResponseDto })
   detail(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: AuthenticatedRequest,

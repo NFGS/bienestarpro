@@ -1740,9 +1740,54 @@ export interface components {
             borrowerDocument: string;
             borrowerType: Record<string, never>;
         };
+        EventResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            journey: string;
+            status: string;
+            planned?: number;
+            participantsByStatus?: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            confirmationDeadline: string | null;
+            /** Format: date-time */
+            cafeteriaPreparedAt: string | null;
+            closeSummary: Record<string, never> | null;
+        };
         CreateEventDto: {
             date: string;
             journey: string;
+        };
+        EventGroupResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            groupId: string;
+            groupCode: string;
+            calculatedQuota: number;
+            adjustedQuota: number | null;
+        };
+        EventDetailResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            date: string;
+            journey: string;
+            status: string;
+            planned?: number;
+            participantsByStatus?: {
+                [key: string]: number;
+            };
+            /** Format: date-time */
+            confirmationDeadline: string | null;
+            /** Format: date-time */
+            cafeteriaPreparedAt: string | null;
+            closeSummary: Record<string, never> | null;
+            groups: components["schemas"]["EventGroupResponseDto"][];
+            deliveriesTotal: number;
         };
         PublishEventDto: Record<string, never>;
         AdjustQuotaDto: {
@@ -3193,7 +3238,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EventResponseDto"][];
+                };
             };
         };
     };
@@ -3214,7 +3261,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EventResponseDto"];
+                };
             };
         };
     };
@@ -3233,7 +3282,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EventDetailResponseDto"];
+                };
             };
         };
     };

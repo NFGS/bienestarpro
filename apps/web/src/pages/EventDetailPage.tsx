@@ -162,7 +162,7 @@ export default function EventDetailPage({
     );
   }
 
-  const status = detail.participantsByStatus;
+  const status = detail.participantsByStatus ?? {};
 
   return (
     <main className="admin">

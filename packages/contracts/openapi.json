@@ -1669,7 +1669,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1691,7 +1701,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1714,7 +1731,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetailResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -3570,6 +3594,57 @@
           "borrowerType"
         ]
       },
+      "EventResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "journey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "planned": {
+            "type": "number"
+          },
+          "participantsByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "confirmationDeadline": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cafeteriaPreparedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closeSummary": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "journey",
+          "status",
+          "confirmationDeadline",
+          "cafeteriaPreparedAt",
+          "closeSummary"
+        ]
+      },
       "CreateEventDto": {
         "type": "object",
         "properties": {
@@ -3583,6 +3658,98 @@
         "required": [
           "date",
           "journey"
+        ]
+      },
+      "EventGroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupCode": {
+            "type": "string"
+          },
+          "calculatedQuota": {
+            "type": "number"
+          },
+          "adjustedQuota": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "groupCode",
+          "calculatedQuota",
+          "adjustedQuota"
+        ]
+      },
+      "EventDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "journey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "planned": {
+            "type": "number"
+          },
+          "participantsByStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "confirmationDeadline": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cafeteriaPreparedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "closeSummary": {
+            "type": "object",
+            "nullable": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventGroupResponseDto"
+            }
+          },
+          "deliveriesTotal": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "journey",
+          "status",
+          "confirmationDeadline",
+          "cafeteriaPreparedAt",
+          "closeSummary",
+          "groups",
+          "deliveriesTotal"
         ]
       },
       "PublishEventDto": {

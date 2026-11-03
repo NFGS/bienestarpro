@@ -134,7 +134,7 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
     );
   }
 
-  const status = detail.participantsByStatus;
+  const status = detail.participantsByStatus ?? {};
 
   return (
     <main className="admin">

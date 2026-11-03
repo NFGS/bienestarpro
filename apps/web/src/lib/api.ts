@@ -609,31 +609,11 @@ export function deleteEmergencyContact(
 
 // ---------- Refrigerios (M1) ----------
 
-export interface EventRow {
-  id: string;
-  date: string;
-  journey: string;
-  status: string;
-  planned?: number;
-  participantsByStatus?: Record<string, number>;
-  confirmationDeadline: string | null;
-  cafeteriaPreparedAt: string | null;
-  closeSummary: Record<string, unknown> | null;
-}
+export type EventRow = components['schemas']['EventResponseDto'];
 
-export interface EventGroupRow {
-  id: string;
-  groupId: string;
-  groupCode: string;
-  calculatedQuota: number;
-  adjustedQuota: number | null;
-}
+export type EventGroupRow = components['schemas']['EventGroupResponseDto'];
 
-export interface EventDetail extends EventRow {
-  groups: EventGroupRow[];
-  participantsByStatus: Record<string, number>;
-  deliveriesTotal: number;
-}
+export type EventDetail = components['schemas']['EventDetailResponseDto'];
 
 export interface CafeteriaSummary {
   eventId: string;
