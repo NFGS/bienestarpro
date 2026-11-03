@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   ArrayNotEmpty,
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsDateString,
@@ -51,6 +52,7 @@ export class CreateMeetingDto {
   reminderAt?: string;
 
   @IsArray()
+  @ArrayMaxSize(200)
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => MeetingInviteeDto)
@@ -90,6 +92,7 @@ export class UpdateMeetingDto {
   /** Reemplaza la lista de convocados (solo en reuniones agendadas). */
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => MeetingInviteeDto)
@@ -131,11 +134,13 @@ export class UpsertMinutesDto {
   topics!: string;
 
   @IsArray()
+  @ArrayMaxSize(200)
   @IsString({ each: true })
   @MaxLength(160, { each: true })
   attendees!: string[];
 
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => MinutesCommitmentDto)
   commitments!: MinutesCommitmentDto[];

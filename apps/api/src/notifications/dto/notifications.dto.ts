@@ -1,5 +1,6 @@
 import {
   ArrayMinSize,
+  ArrayMaxSize,
   IsArray,
   IsIn,
   IsOptional,
@@ -96,6 +97,7 @@ export class PreferencesDto {
    */
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ArrayMinSize(1, {
     message:
       'Elige al menos un canal para recibir los avisos (push, WhatsApp o correo electrónico).',

@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   ArrayNotEmpty,
+  ArrayMaxSize,
   IsArray,
   IsBoolean,
   IsIn,
@@ -38,6 +39,7 @@ export class SurveyQuestionDto {
   /** Opciones para unica/multiple. */
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => SurveyOptionDto)
   options?: SurveyOptionDto[];
@@ -89,12 +91,14 @@ export class CreateSurveyDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => SurveyQuestionDto)
   questions?: SurveyQuestionDto[];
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => SurveySegmentDto)
   segments?: SurveySegmentDto[];
@@ -126,6 +130,7 @@ export class UpdateSurveyDto {
   /** Reemplaza la estructura de preguntas (solo en borrador). */
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => SurveyQuestionDto)
   questions?: SurveyQuestionDto[];
@@ -133,6 +138,7 @@ export class UpdateSurveyDto {
   /** Reemplaza los segmentos (solo en borrador). */
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => SurveySegmentDto)
   segments?: SurveySegmentDto[];
@@ -144,6 +150,7 @@ export class SurveyAnswerDto {
 
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(200)
   @IsUUID(undefined, { each: true })
   optionIds?: string[];
 
@@ -156,6 +163,7 @@ export class SurveyAnswerDto {
 
 export class SubmitSurveyDto {
   @IsArray()
+  @ArrayMaxSize(200)
   @ArrayNotEmpty()
   @ValidateNested({ each: true })
   @Type(() => SurveyAnswerDto)
