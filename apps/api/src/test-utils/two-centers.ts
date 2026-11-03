@@ -472,7 +472,12 @@ export async function createTwoCenters(options: TwoCentersOptions): Promise<TwoC
     const buildCenter = async (key: CenterKey): Promise<TestCenter> => {
       const lower = key.toLowerCase();
       const name = `${CENTER_PREFIX} [${tag}] ${key}`;
-      const [center] = await adminDb.insert(centers).values({ name }).returning();
+      // Los centros de prueba representan centros existentes antes del corte de rollout
+      // (reports/local_ai nacen apagados). Un centro nuevo real, posterior al corte, nace activo.
+      const [center] = await adminDb
+        .insert(centers)
+        .values({ name, createdAt: new Date('2026-11-02T12:00:00-05:00') })
+        .returning();
       createdCenterIds.push(center.id);
 
       const inserted = await adminDb
