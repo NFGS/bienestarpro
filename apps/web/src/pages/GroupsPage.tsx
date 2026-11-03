@@ -5,6 +5,7 @@ import {
   createProgram,
   listGroups,
   listPrograms,
+  updateProgram,
 } from '../lib/api';
 import type { GroupRow, ProgramRow } from '../lib/api';
 
@@ -73,6 +74,22 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo crear el programa.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleProgram(program: ProgramRow): Promise<void> {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const next = program.status === 'activo' ? 'inactivo' : 'activo';
+      await updateProgram(token, program.id, { status: next });
+      setNotice(`Programa ${next === 'activo' ? 'activado' : 'desactivado'}: ${program.name}`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo cambiar el programa.');
     } finally {
       setSaving(false);
     }
@@ -206,6 +223,34 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
           </form>
         </section>
       )}
+
+      <section className="card">
+        <h2>Programas ({programs.length})</h2>
+        <ul className="admin__list">
+          {programs.map((program) => (
+            <li key={program.id} className="admin__row">
+              <div className="admin__info">
+                <strong>{program.name}</strong>
+                <span className="admin__chips">
+                  <span className={program.status === 'activo' ? 'chip chip--ok' : 'chip chip--off'}>
+                    {program.status}
+                  </span>
+                </span>
+              </div>
+              <div className="admin__actions">
+                <button
+                  className="btn btn--secondary btn--small"
+                  type="button"
+                  onClick={() => void toggleProgram(program)}
+                  disabled={saving}
+                >
+                  {program.status === 'activo' ? 'Desactivar' : 'Activar'}
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="card">
         <h2>Fichas ({groups.length})</h2>

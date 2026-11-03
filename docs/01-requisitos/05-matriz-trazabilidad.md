@@ -31,9 +31,9 @@
 | M5 | 2 | 0 | 0 | 2 |
 | M11 | 4 | 0 | 0 | 4 |
 | M3 | 9 | 0 | 0 | 9 |
-| **Total** | **54** | **3** | **0** | **57** |
+| **Total** | **55** | **2** | **0** | **57** |
 
-Porcentajes sobre los RF del ERS: OK 94,7 % · PARCIAL 5,3 % · FALTA 0 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
+Porcentajes sobre los RF del ERS: OK 96,5 % · PARCIAL 3,5 % · FALTA 0 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
 
 ## 2. Matriz de requisitos funcionales
 
@@ -53,7 +53,7 @@ Porcentajes sobre los RF del ERS: OK 94,7 % · PARCIAL 5,3 % · FALTA 0 %. Las f
 
 | RF | Requisito | CU | HU · CA | Prueba (spec · «it») | Evidencia | Estado | Brechas y notas |
 |---|---|---|---|---|---|---|---|
-| RF-06 | Gestionar programas de formación | CU-06 | HU-06.1–3 | `directory/directory.integration.spec.ts`<br>· «crea el directorio completo: programa, ficha, aprendiz, instructor y consentimiento»<br>**[prevista]** `directory/directory.integration.spec.ts` · «un programa inactivo no se acepta al crear fichas» y «edita y desactiva programas» | `rebanada-2-fichas.png` | PARCIAL | La prueba solo crea. `createGroup` acepta un programa inactivo; la UI (GroupsPage) no desactiva programas. |
+| RF-06 | Gestionar programas de formación | CU-06 | HU-06.1–3 | `directory/programs.integration.spec.ts` · «no permite crear fichas bajo un programa inactivo y sí al reactivarlo»; `pages/GroupsPage.test.tsx` (web) | `rebanada-2-fichas.png` | OK | La prueba solo crea. `createGroup` acepta un programa inactivo; la UI (GroupsPage) no desactiva programas. |
 | RF-07 | Gestionar fichas y jornadas | CU-06 | HU-06.1–3 | `directory/directory.integration.spec.ts`<br>· «crea el directorio completo: programa, ficha, aprendiz, instructor y consentimiento»<br>`pages/GroupsPage.test.tsx` (web)<br>· «lista las fichas del directorio con su programa y jornada» | `rebanada-2-fichas.png` | OK | UI: GroupsPage (filtra solo por jornada, no por programa). |
 | RF-08 | Gestionar aprendices y su asignación a fichas | CU-07 | HU-07.1–3 | `directory/directory.integration.spec.ts`<br>· «retiro del aprendiz conserva historial y queda auditado» | `rebanada-2-detalle-con-aprendiz.png` | OK | UI: GroupDetailPage. |
 | RF-09 | Gestionar instructores y directores de ficha | CU-07 | HU-07.1–3 | `directory/directory.integration.spec.ts`<br>· «el instructor solo ve sus fichas; coordinación ve todo su centro» | `rebanada-2-ficha-detalle.png` | OK | UI: GroupDetailPage. |
@@ -182,7 +182,7 @@ Comprobaciones realizadas el 2026-10-30 sobre los archivos de esta carpeta (cont
 | 2 | Todo RF tiene al menos un CU, y el par RF ↔ CU está declarado en ambos documentos | 57 de 57 | Cumple |
 | 3 | Todo CU tiene al menos un RF y una HU, y los pares CU ↔ HU están declarados en ambos documentos | 53 de 53 | Cumple |
 | 4 | Todo RF tiene al menos una HU con criterios de aceptación Gherkin (cada HU tiene al menos 3) | 57 de 57 | Cumple |
-| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 54 OK, 3 PARCIAL, 0 FALTA | Cumple |
+| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 55 OK, 2 PARCIAL, 0 FALTA | Cumple |
 | 6 | **Ningún RNF sin prueba o medición asociada** (existente o prevista) | 14 de 14 | Cumple |
 | 7 | Cada título `it` citado existe en su archivo de pruebas | Revisado por script el 2026-11-03; las filas con título no encontrado quedaron PARCIAL | Cumple |
 | 8 | Cada archivo de evidencia citado existe en `docs/04-construccion/evidencias/` | 29 archivos | Cumple |

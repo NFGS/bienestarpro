@@ -475,6 +475,18 @@ export function createProgram(token: string, name: string): Promise<ProgramRow> 
   });
 }
 
+export function updateProgram(
+  token: string,
+  id: string,
+  payload: { name?: string; status?: string },
+): Promise<ProgramRow> {
+  return request(`/programs/${id}`, {
+    method: 'PATCH',
+    headers: authHeaders(token),
+    body: JSON.stringify(payload),
+  });
+}
+
 export function listGroups(
   token: string,
   params?: { journey?: string; programId?: string },
