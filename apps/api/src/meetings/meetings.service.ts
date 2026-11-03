@@ -43,8 +43,8 @@ import {
   CRITICAL_REASON_URGENT_CANCELLATION,
   formatWhen,
   isUrgentCancellation,
-  meetingEnd,
 } from './meeting-time';
+import { findConflicts, validateInvitees } from './meeting-conflicts';
 
 export {
   CRITICAL_REASON_URGENT_CANCELLATION,
@@ -84,79 +84,6 @@ export class MeetingsService {
    * así que el centro se verifica de forma explícita: sin esto se podía convocar a usuarios de
    * otro centro y enviarles avisos. Las fichas sí están bajo RLS; el filtro es defensa en profundidad.
    */
-  private async validateInvitees(
-    db: Database,
-    centerId: string,
-    invitees: { inviteeType: string; inviteeId: string }[],
-  ): Promise<void> {
-    const unique = new Set(
-      invitees.map((invitee) => `${invitee.inviteeType}:${invitee.inviteeId}`),
-    );
-    if (unique.size !== invitees.length) {
-      throw new BadRequestException('Hay convocados repetidos');
-    }
-    const userIds = invitees
-      .filter((invitee) => invitee.inviteeType === 'usuario')
-      .map((invitee) => invitee.inviteeId);
-    if (userIds.length > 0) {
-      const found = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(and(inArray(users.id, userIds), eq(users.centerId, centerId)));
-      if (found.length !== userIds.length) {
-        throw new BadRequestException(
-          'Alguno de los convocados no existe en tu centro',
-        );
-      }
-    }
-    const groupIds = invitees
-      .filter((invitee) => invitee.inviteeType === 'ficha')
-      .map((invitee) => invitee.inviteeId);
-    if (groupIds.length > 0) {
-      const found = await db
-        .select({ id: groups.id })
-        .from(groups)
-        .where(and(inArray(groups.id, groupIds), eq(groups.centerId, centerId)));
-      if (found.length !== groupIds.length) {
-        throw new BadRequestException(
-          'Alguna de las fichas convocadas no existe en tu centro',
-        );
-      }
-    }
-  }
-
-  /** CU-30 FA-2: advertencia (no bloqueante) por cruce con otra reunión. */
-  private async findConflicts(
-    db: Database,
-    organizerId: string,
-    startsAt: Date,
-    endsAt: Date | null,
-    excludeId?: string,
-  ): Promise<{ id: string; title: string; startsAt: Date }[]> {
-    const rows = await db
-      .select()
-      .from(meetings)
-      .where(
-        and(
-          eq(meetings.organizerId, organizerId),
-          eq(meetings.status, 'agendada'),
-        ),
-      );
-    const end = meetingEnd(startsAt, endsAt);
-    return rows
-      .filter((row) => {
-        if (row.id === excludeId) {
-          return false;
-        }
-        const rowEnd = meetingEnd(row.startsAt, row.endsAt);
-        return (
-          startsAt.getTime() < rowEnd.getTime() &&
-          row.startsAt.getTime() < end.getTime()
-        );
-      })
-      .map((row) => ({ id: row.id, title: row.title, startsAt: row.startsAt }));
-  }
-
   /**
    * Destinatarios del hub: personas convocadas + aprendices de las fichas. Cada uno lleva su cuenta
    * (`userId`) o su registro de aprendiz (`learnerId`) para que el despachador aplique preferencias,
@@ -342,8 +269,8 @@ export class MeetingsService {
       );
     }
     const result = await this.dbService.withTenant(centerId, async (db) => {
-      await this.validateInvitees(db, centerId, dto.invitees);
-      const conflicts = await this.findConflicts(
+      await validateInvitees(db, centerId, dto.invitees);
+      const conflicts = await findConflicts(
         db,
         actor.id,
         startsAt,
@@ -527,7 +454,7 @@ export class MeetingsService {
         .from(meetingInvitees)
         .where(eq(meetingInvitees.meetingId, id));
       if (dto.invitees) {
-        await this.validateInvitees(db, centerId, dto.invitees);
+        await validateInvitees(db, centerId, dto.invitees);
         await db
           .delete(meetingInvitees)
           .where(eq(meetingInvitees.meetingId, id));
@@ -564,7 +491,7 @@ export class MeetingsService {
           .set({ rsvpStatus: 'pendiente', respondedAt: null })
           .where(eq(meetingInvitees.meetingId, id));
       }
-      const conflicts = await this.findConflicts(
+      const conflicts = await findConflicts(
         db,
         current.organizerId,
         startsAt,

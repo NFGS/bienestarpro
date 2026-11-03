@@ -123,4 +123,25 @@ describe('AuditService.recordIn: bitácora atómica con la operación (SEG-09 / 
       errorSpy.mockRestore();
     }
   });
-});
+
+  it('pagina la bitácora y respeta el centro del actor', async () => {
+    const action = `${marker}.pagination`;
+    for (let index = 0; index < 3; index += 1) {
+      await dbService.withTenant(centerId, (db) =>
+        audit.recordIn(db, { action, centerId, actorEmail: `pagina${index}@test.local` }),
+      );
+    }
+    const actor = {
+      id: '00000000-0000-4000-8000-000000000001',
+      email: 'coordinacion@test.local',
+      role: 'coordinacion',
+      centerId,
+    } as never;
+    const first = await audit.list(actor, { action, page: 1, limit: 2 });
+    const second = await audit.list(actor, { action, page: 2, limit: 2 });
+    expect(first.total).toBe(3);
+    expect(first.items).toHaveLength(2);
+    expect(second.items).toHaveLength(1);
+    expect(first.items.map((row) => row.id)).not.toContain(second.items[0]!.id);
+  });
+})
