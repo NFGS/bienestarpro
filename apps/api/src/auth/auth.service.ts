@@ -474,7 +474,7 @@ export class AuthService implements OnModuleInit {
   }
 
   /** CU-05 / RF-05: activa el segundo factor verificando un código real. */
-  async activateTotp(actor: AuthenticatedUser, code: string): Promise<void> {
+  async activateTotp(actor: AuthenticatedUser, code: string): Promise<{ ok: true }> {
     const [row] = await this.dbService.db
       .select()
       .from(users)
@@ -504,6 +504,7 @@ export class AuthService implements OnModuleInit {
       actorEmail: actor.email,
       centerId: actor.centerId,
     });
+    return { ok: true };
   }
 
   private verifyTotpCode(

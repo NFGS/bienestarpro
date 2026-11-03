@@ -17,7 +17,8 @@
     "e2e:kiosk-ui": "node scripts/kiosk-ui-e2e.mjs",
     "e2e:push": "node scripts/push-e2e.mjs",
     "e2e:login": "node scripts/login-totp-e2e.mjs",
-    "e2e:flows": "node scripts/login-totp-e2e.mjs"
+    "e2e:flows": "node scripts/login-totp-e2e.mjs",
+    "e2e:full": "node scripts/full-stack-e2e.mjs"
   },
   "dependencies": {
     "@bienestarpro/contracts": "workspace:*",

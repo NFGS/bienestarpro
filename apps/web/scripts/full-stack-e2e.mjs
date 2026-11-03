@@ -1,0 +1,183 @@
+/**
+ * E2E full-stack real: PostgreSQL/pgvector + Redis + API Nest + Vite + Chromium.
+ * Hace login con la cuenta demo, completa el enrolamiento TOTP y llega al inicio.
+ * No intercepta `/api`.
+ *
+ * Uso: node apps/web/scripts/full-stack-e2e.mjs
+ * Requisitos: docker, pnpm, dotfiles de la API; puertos libres.
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:net';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const WEB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(WEB_DIR, '..', '..');
+const requireFromApi = createRequire(join(ROOT, 'apps/api/package.json'));
+const { generateSync } = requireFromApi('otplib');
+
+const PFX = 'bp-e2e-full';
+const PG_PORT = 55610;
+const REDIS_PORT = 56610;
+const API_PORT = 55611;
+const DEMO_EMAIL = 'coordinacion.demo@bienestarpro.local';
+const DEMO_PASSWORD = 'DemoSegura123*';
+const JWT_SECRET = 'e2e-full-stack-secret-0123456789abcdef';
+const TOTP_KEY = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+function run(command, args, env = {}) {
+  const result = spawnSync(command, args, {
+    cwd: ROOT,
+    env: { ...process.env, ...env },
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) {
+    throw new Error(
+      `${command} ${args.join(' ')} falló:\n${result.stdout}\n${result.stderr}`,
+    );
+  }
+  return result;
+}
+
+function waitFor(url, timeoutMs = 60_000) {
+  return new Promise((resolve, reject) => {
+    const deadline = Date.now() + timeoutMs;
+    const poll = async () => {
+      try {
+        const response = await fetch(url);
+        if (response.ok) return resolve();
+      } catch {
+        // todavía no
+      }
+      if (Date.now() > deadline) return reject(new Error(`timeout esperando ${url}`));
+      setTimeout(poll, 400);
+    };
+    void poll();
+  });
+}
+
+const dbEnv = {
+  DATABASE_URL: `postgres://bienestarpro_app:app-e2e-password-2026@127.0.0.1:${PG_PORT}/bienestarpro`,
+  MIGRATIONS_DATABASE_URL: `postgres://bienestarpro:owner-e2e-password-2026@127.0.0.1:${PG_PORT}/bienestarpro`,
+  APP_DB_PASSWORD: 'app-e2e-password-2026',
+  REDIS_URL: `redis://127.0.0.1:${REDIS_PORT}`,
+  JWT_SECRET,
+  TOTP_ENCRYPTION_KEY: TOTP_KEY,
+  DEMO_PASSWORD,
+};
+
+let pg;
+let redis;
+let api;
+let vite;
+let browser;
+
+function stopContainer(name) {
+  spawnSync('docker', ['stop', name], { stdio: 'ignore' });
+}
+
+try {
+  run('docker', [
+    'run', '-d', '--rm', '--name', `${PFX}-pg`,
+    '-p', `127.0.0.1:${PG_PORT}:5432`,
+    '-e', 'POSTGRES_USER=bienestarpro',
+    '-e', 'POSTGRES_PASSWORD=owner-e2e-password-2026',
+    '-e', 'POSTGRES_DB=bienestarpro',
+    'pgvector/pgvector:pg17',
+  ]);
+  pg = `${PFX}-pg`;
+  run('docker', [
+    'run', '-d', '--rm', '--name', `${PFX}-redis`,
+    '-p', `127.0.0.1:${REDIS_PORT}:6379`, 'redis:7-alpine',
+  ]);
+  redis = `${PFX}-redis`;
+
+  for (let i = 0; i < 60; i += 1) {
+    const ready = spawnSync('docker', ['exec', pg, 'pg_isready', '-U', 'bienestarpro', '-d', 'bienestarpro']);
+    if (ready.status === 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+
+  run('pnpm', ['--filter', '@bienestarpro/contracts', 'build']);
+  run('pnpm', ['--filter', '@bienestarpro/api', 'build']);
+  run('pnpm', ['--filter', '@bienestarpro/api', 'db:migrate'], dbEnv);
+  run('pnpm', ['--filter', '@bienestarpro/api', 'db:provision'], dbEnv);
+  run('pnpm', ['--filter', '@bienestarpro/api', 'db:seed', '--', '--demo'], dbEnv);
+
+  const webPort = await freePort();
+  const origin = `http://127.0.0.1:${webPort}`;
+  api = spawn('node', ['apps/api/dist/main.js'], {
+    cwd: ROOT,
+    env: {
+      ...process.env,
+      ...dbEnv,
+      NODE_ENV: 'development',
+      HOST: '127.0.0.1',
+      PORT: String(API_PORT),
+      CORS_ORIGINS: origin,
+      MEETINGS_SCHEDULER_ENABLED: 'false',
+      REPORTS_SCHEDULER_ENABLED: 'false',
+      PUBLICATIONS_SCHEDULER_ENABLED: 'false',
+      EVENTS_REMINDER_SCHEDULER_ENABLED: 'false',
+      VISITORS_RETENTION_SCHEDULER_ENABLED: 'false',
+    },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  api.stdout?.on('data', (chunk) => process.stdout.write(`[api] ${chunk}`));
+  api.stderr?.on('data', (chunk) => process.stderr.write(`[api] ${chunk}`));
+  api.on('exit', (code) => console.error(`[api] terminó con ${code}`));
+  await waitFor(`http://127.0.0.1:${API_PORT}/api/health/ready`);
+
+  vite = spawn('pnpm', ['exec', 'vite', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
+    cwd: WEB_DIR,
+    env: { ...process.env, VITE_PROXY_TARGET: `http://127.0.0.1:${API_PORT}` },
+    stdio: ['ignore', 'ignore', 'inherit'],
+    detached: true,
+  });
+  await waitFor(`${origin}/`);
+
+  browser = await chromium.launch();
+  const page = await browser.newPage();
+  await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
+  await page.getByLabel('Documento o correo').fill(DEMO_EMAIL);
+  await page.getByLabel('Contraseña').fill(DEMO_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await page.locator('.auth__secret strong').waitFor({ timeout: 30_000 });
+  const secret = (await page.locator('.auth__secret strong').innerText()).trim();
+  const code = generateSync({ secret });
+  await page.getByLabel('Código de 6 dígitos que muestra la aplicación').fill(code);
+  await page.getByRole('button', { name: 'Activar y continuar' }).click();
+  await page.waitForTimeout(2500);
+  const body = await page.locator('body').innerText();
+  if (!/Hola,/.test(body) && !/Cambia tu contraseña/.test(body)) {
+    throw new Error(`estado inesperado tras TOTP:\n${body}`);
+  }
+
+  console.log('E2E full-stack: OK (PostgreSQL + Redis + API + Vite + TOTP real)');
+} finally {
+  await browser?.close();
+  if (vite?.pid) {
+    try {
+      process.kill(-vite.pid, 'SIGTERM');
+    } catch {
+      // ya terminó
+    }
+  }
+  api?.kill('SIGTERM');
+  if (pg) stopContainer(pg);
+  if (redis) stopContainer(redis);
+}
