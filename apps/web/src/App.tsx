@@ -272,6 +272,23 @@ function Views({ session, onLogout }: ViewsProps) {
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const modules = useModules();
 
+  useEffect(() => {
+    const labels: Record<View, string> = {
+      home: 'Inicio', users: 'Usuarios', audit: 'Auditoría', groups: 'Fichas',
+      'group-detail': 'Detalle de ficha', equipment: 'Equipos', events: 'Refrigerios',
+      'event-detail': 'Detalle del evento', delivery: 'Entrega', preferences: 'Preferencias',
+      templates: 'Plantillas', publications: 'Noticias', surveys: 'Encuestas',
+      meetings: 'Reuniones', 'meeting-detail': 'Detalle de reunión', centers: 'Centros',
+      reports: 'Informes', 'local-ai': 'IA Local',
+    };
+    document.title = `${labels[view]} · BienestarPro`;
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }, [view]);
+
   // Un módulo inactivo no deja la pantalla rota: se muestra el aviso en su lugar.
   const gatedModule = MODULE_OF_VIEW[view];
   if (

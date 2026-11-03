@@ -215,7 +215,7 @@ def main() -> int:
         ok(f"protocolo y ficha declaran los mismos {n_protocolo} objetivos específicos")
 
     # La lámina: se lee del archivo de la ponencia (notas de la diapositiva 4).
-    deck = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v3).pptx"
+    deck = ROOT / "Ponencia - Encuentro de Investigación 2026 | BienestarPro (SENA GC-F-004 v4).pptx"
     if deck.exists():
         try:
             import zipfile

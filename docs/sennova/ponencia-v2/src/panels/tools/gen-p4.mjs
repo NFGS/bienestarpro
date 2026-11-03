@@ -21,6 +21,7 @@ const ESPECIFICOS = [
 //   node tools/gen-p4.mjs          -> ../P4-objetivos.html con 4 objetivos (2x2)   [compilado]
 //   node tools/gen-p4.mjs --con4   -> ../_P4-prueba-4.html con la misma rejilla   [solo revisión; no se compila]
 ESPECIFICOS.push({ icon: 'science', text: 'Aplicar la solución en el piloto de 1\u20132 fichas con la información representativa entregada por el área.' });
+ESPECIFICOS.push({ icon: 'fact-check', text: 'Validar con el área mediante pruebas de usabilidad (SUS) y comparación pre/post de indicadores.' });
 
 const CHIPS = [['hub', 'Información centralizada', 'centralizada'], ['notifications', 'Avisos oportunos', 'avisos'], ['menu-book', 'Conocimiento accesible', 'conocimiento'], ['shield-lock', 'Datos protegidos', 'datos']];
 const N = ESPECIFICOS.length;
