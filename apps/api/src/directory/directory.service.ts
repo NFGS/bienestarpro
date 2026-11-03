@@ -285,6 +285,9 @@ export class DirectoryService {
         if (!program) {
           throw new BadRequestException('El programa indicado no existe');
         }
+        if (program.status !== 'activo') {
+          throw new BadRequestException('El programa indicado está inactivo');
+        }
         const [row] = await db
           .insert(groups)
           .values({
