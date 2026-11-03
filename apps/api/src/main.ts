@@ -3,6 +3,7 @@ import './config/env';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { isProductionEnv, parseCorsOrigins } from './config/env.validation';
 import { readHttpConfig } from './config/http-config';
@@ -45,6 +46,16 @@ async function bootstrap(): Promise<void> {
       'Rol de base de datos verificado: sin superusuario ni BYPASSRLS.',
     );
   }
+
+  const openApi = new DocumentBuilder()
+    .setTitle('BienestarPro API')
+    .setDescription('Contrato HTTP de la API core (M4, M9, M2, M10, M6, M7, M8, M5, M11, M1 y M3).')
+    .setVersion(process.env.npm_package_version ?? '0.1.0')
+    .addBearerAuth()
+    .build();
+  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, openApi), {
+    jsonDocumentUrl: 'docs-json',
+  });
 
   await app.listen(http.port, http.host);
 }
