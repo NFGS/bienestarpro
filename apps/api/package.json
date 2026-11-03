@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:provision": "tsx src/db/provision.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "openapi:generate": "pnpm build && node dist/openapi-generate.js"
   },
   "dependencies": {
     "@bienestarpro/contracts": "workspace:*",

@@ -70,3 +70,5 @@ export interface MyModulesResponse {
   centerId: string | null;
   modules: MyModule[];
 }
+
+export type { paths, components, operations } from './openapi';

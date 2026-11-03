@@ -7,10 +7,12 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "openapi:types": "openapi-typescript openapi.json -o src/openapi.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint"
   },
   "devDependencies": {
+    "openapi-typescript": "^7.13.0",
     "oxlint": "^1.87.0",
     "typescript": "^6.0.3"
   }
