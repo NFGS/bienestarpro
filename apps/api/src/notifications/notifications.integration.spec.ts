@@ -438,4 +438,35 @@ describe('Hub de notificaciones M2 (RF-22 a RF-26)', () => {
     const rows = await sql`select count(*)::int as n from notifications`;
     expect(rows[0].n).toBe(0);
   });
-});
+
+  it('RF-26: registra los acuses delivered y read de una notificación enviada', async () => {
+    const enqueued = await service.enqueue({
+      centerId,
+      eventType: 'generico',
+      recipients: [{ email: EMAILS.coordinacion, name: 'Coordinación' }],
+      payload: { detail: 'acuse' },
+    });
+    const [row] = await withContext(
+      (tx) => tx`select id from notifications where outbox_id = ${enqueued.outboxId}`,
+    ) as unknown as { id: string }[];
+    await withContext((tx) => tx`update notifications set status = 'sent' where id = ${row.id}`);
+    const delivered = await app.inject({
+      method: 'POST',
+      url: `/api/notifications/${row.id}/receipt`,
+      headers: { authorization: `Bearer ${coordToken}` },
+      payload: { status: 'delivered' },
+    });
+    expect(delivered.statusCode, delivered.body).toBe(200);
+    const read = await app.inject({
+      method: 'POST',
+      url: `/api/notifications/${row.id}/receipt`,
+      headers: { authorization: `Bearer ${coordToken}` },
+      payload: { status: 'read' },
+    });
+    expect(read.statusCode, read.body).toBe(200);
+    const [after] = await withContext(
+      (tx) => tx`select status from notifications where id = ${row.id}`,
+    ) as unknown as { status: string }[];
+    expect(after.status).toBe('read');
+  });
+})
