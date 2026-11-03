@@ -142,6 +142,13 @@ describe('Acuses por origen: GET /api/notifications (M2 sin depender de M1)', ()
     const cancelled = await ctx.call(coordinatorA(), 'POST', `/api/meetings/${id}/cancel`, { reason: 'imprevisto' });
     expect(cancelled.statusCode, cancelled.body).toBe(200);
     expect((await bySource(coordinatorA(), 'meeting', id)).json()).toHaveLength(2);
+    const page = await ctx.call(
+      coordinatorA(),
+      'GET',
+      `/api/notifications?sourceType=meeting&sourceId=${id}&limit=1&offset=1`,
+    );
+    expect(page.statusCode, page.body).toBe(200);
+    expect(page.json()).toHaveLength(1);
   });
 
   it('exige sourceType y sourceId válidos: sin ellos no hay listado sin filtro (400)', async () => {
