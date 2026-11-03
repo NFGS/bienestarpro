@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CURRENT_POLICY_VERSION } from '../common/consent';
 import { normalizeEmail } from '../common/email';
 import { learners, users } from '../db/schema';
 import {
@@ -63,12 +64,19 @@ describe('Vínculo aprendiz↔cuenta y correo normalizado (D1b, L4)', () => {
 
   async function createLearner(center: TestCenter, email: string | undefined) {
     sequence += 1;
-    return ctx.call(coord(center), 'POST', '/api/learners', {
+    const created = await ctx.call(coord(center), 'POST', '/api/learners', {
       groupId: center.groupId,
       document: ctx.document(),
       fullName: `Aprendiz vínculo ${sequence}`,
       ...(email === undefined ? {} : { email }),
     });
+    if (created.statusCode === 201) {
+      const id = (created.json() as { id: string }).id;
+      await ctx.call(coord(center), 'POST', `/api/learners/${id}/consents`, {
+        policyVersion: CURRENT_POLICY_VERSION,
+      });
+    }
+    return created;
   }
 
   async function publishSurvey(title: string): Promise<{ id: string; questionId: string }> {
@@ -93,7 +101,7 @@ describe('Vínculo aprendiz↔cuenta y correo normalizado (D1b, L4)', () => {
   };
 
   beforeAll(async () => {
-    ctx = await createTwoCenters({ tag: 'd1b-link' });
+    ctx = await createTwoCenters({ tag: 'd1b-link', learnerConsent: true });
     ({ A, B } = ctx);
   });
 

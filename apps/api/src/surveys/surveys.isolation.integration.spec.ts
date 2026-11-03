@@ -77,7 +77,7 @@ describe('Aislamiento entre centros: encuestas M7', () => {
     ctx.inTenant(center, async (tx) => (await tx.select({ n: count() }).from(table))[0].n);
 
   beforeAll(async () => {
-    ctx = await createTwoCenters({ tag: 'iso-surveys' });
+    ctx = await createTwoCenters({ tag: 'iso-surveys', learnerConsent: true });
     ({ A, B } = ctx);
     bPublished = await createSurvey(B, 'Encuesta publicada de B', { anonymous: true, publish: true });
     bDraft = await createSurvey(B, 'Encuesta borrador de B', { anonymous: false, publish: false });

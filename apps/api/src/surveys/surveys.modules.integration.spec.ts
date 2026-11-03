@@ -71,7 +71,7 @@ describe('Compuerta de módulo: encuestas M7 (surveys)', () => {
   ) => ctx.inTenant(center, async (tx) => (await tx.select({ n: count() }).from(table))[0].n);
 
   beforeAll(async () => {
-    ctx = await createTwoCenters({ tag: 'mod-surveys' });
+    ctx = await createTwoCenters({ tag: 'mod-surveys', learnerConsent: true });
     ({ A, B } = ctx);
     aDraft = await createSurvey(A, 'Encuesta borrador de A', false);
     aPublished = await createSurvey(A, 'Encuesta publicada de A', true);

@@ -5,7 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { findLearnerForAccount } from '../common/learner-account';
@@ -13,6 +13,7 @@ import { resolveSegmentLearners, validateSegment } from '../common/segments';
 import { isUniqueViolation } from '../db/db-errors';
 import { DbService, type Database } from '../db/db.module';
 import {
+  consents,
   groups,
   surveyAnswers,
   surveyOptions,
@@ -617,6 +618,24 @@ export class SurveysService {
         throw new ForbiddenException(
           'Tu usuario no está vinculado a una ficha de aprendiz',
         );
+      }
+      if (!survey.anonymous) {
+        const [consent] = await db
+          .select({ id: consents.id })
+          .from(consents)
+          .where(
+            and(
+              eq(consents.learnerId, learner.id),
+              isNull(consents.revokedAt),
+              learner.isMinor ? eq(consents.subjectType, 'representante_legal') : undefined,
+            ),
+          )
+          .limit(1);
+        if (!consent) {
+          throw new ForbiddenException(
+            'Necesitas un consentimiento vigente para responder una encuesta identificada.',
+          );
+        }
       }
       const segments = await db
         .select()
