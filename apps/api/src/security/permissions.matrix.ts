@@ -224,6 +224,7 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/reports/summary/export.xlsx', MANAGE, 'Excel del informe consolidado del centro.', 'reports'),
   allow('GET', '/api/reports/summary/export.pdf', MANAGE, 'PDF del informe consolidado del centro.', 'reports'),
   allow('GET', '/api/reports/comparison', MANAGE, 'Comparación del periodo solicitado con el anterior.', 'reports'),
+  allow('GET', '/api/reports/events/:id/export', MANAGE, 'Planilla del evento en XLSX/PDF; requiere M1 activo.', 'snacks'),
 
   // ---- M3 Equipos portátiles (portería) ----
   allow('GET', '/api/equipment', EQUIPMENT_READ, 'Inventario y préstamo activo del centro.', 'equipment'),

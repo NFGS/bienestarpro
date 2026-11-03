@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { and, eq, gte, lte, sql } from 'drizzle-orm';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
@@ -8,6 +8,9 @@ import {
   aiChunks,
   aiDocuments,
   consents,
+  deliveries,
+  eventParticipants,
+  events,
   groups,
   learners,
   meetings,
@@ -354,6 +357,86 @@ export class ReportsService {
       ['Documentos IA', data.ai.documents],
       ['Fragmentos IA', data.ai.chunks],
     ];
+  }
+
+  /** RF-40/CU-34: planilla de un evento en XLSX o PDF, solo del centro de la sesión. */
+  async exportEventPlanilla(
+    eventId: string,
+    format: 'xlsx' | 'pdf',
+    actor: AuthenticatedUser,
+  ) {
+    if (!actor.centerId) {
+      throw new BadRequestException('Tu usuario no tiene centro asignado');
+    }
+    const centerId = actor.centerId;
+    const data = await this.dbService.withTenant(centerId, async (db) => {
+      const [event] = await db
+        .select()
+        .from(events)
+        .where(and(eq(events.id, eventId), eq(events.centerId, centerId)))
+        .limit(1);
+      if (!event) {
+        throw new NotFoundException('Evento no encontrado');
+      }
+      const rows = await db
+        .select({
+          name: learners.fullName,
+          document: learners.document,
+          status: eventParticipants.status,
+          method: deliveries.method,
+          deliveredAt: deliveries.deliveredAt,
+          reason: deliveries.reason,
+        })
+        .from(eventParticipants)
+        .innerJoin(learners, eq(learners.id, eventParticipants.learnerId))
+        .leftJoin(deliveries, eq(deliveries.participantId, eventParticipants.id))
+        .where(eq(eventParticipants.eventId, eventId))
+        .orderBy(learners.fullName);
+      return { event, rows };
+    });
+
+    const filenameBase = `planilla-${data.event.date}-${data.event.journey}`;
+    if (format === 'xlsx') {
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet('Planilla');
+      sheet.columns = [
+        { header: 'Nombre', key: 'name', width: 34 },
+        { header: 'Documento', key: 'document', width: 18 },
+        { header: 'Estado', key: 'status', width: 16 },
+        { header: 'Entrega', key: 'method', width: 12 },
+        { header: 'Entregado', key: 'deliveredAt', width: 24 },
+        { header: 'Motivo', key: 'reason', width: 30 },
+      ];
+      for (const row of data.rows) sheet.addRow(row);
+      return {
+        filename: `${filenameBase}.xlsx`,
+        contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        buffer: Buffer.from(await workbook.xlsx.writeBuffer()),
+      };
+    }
+
+    const doc = new PDFDocument({ margin: 40, size: 'A4', layout: 'landscape' });
+    const chunks: Buffer[] = [];
+    const done = new Promise<Buffer>((resolve, reject) => {
+      doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+      doc.on('end', () => resolve(Buffer.concat(chunks)));
+      doc.on('error', reject);
+    });
+    doc.fontSize(16).text(`BienestarPro — Planilla ${data.event.date} · ${data.event.journey}`);
+    doc.moveDown(0.5).fontSize(9);
+    for (const row of data.rows) {
+      doc.text(
+        `${row.name} · ${row.document} · ${row.status}` +
+          (row.method ? ` · ${row.method} · ${row.deliveredAt?.toISOString() ?? ''}` : '') +
+          (row.reason ? ` · ${row.reason}` : ''),
+      );
+    }
+    doc.end();
+    return {
+      filename: `${filenameBase}.pdf`,
+      contentType: 'application/pdf',
+      buffer: await done,
+    };
   }
 
   async exportCsv(actor: AuthenticatedUser) {

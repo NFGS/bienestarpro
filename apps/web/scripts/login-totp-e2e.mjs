@@ -187,6 +187,7 @@ try {
   await page.getByLabel('Código de verificación').fill('123456');
   await page.getByRole('button', { name: 'Verificar e ingresar' }).click();
   await page.getByRole('heading', { name: 'Hola, Usuario TOTP' }).waitFor();
+  if (sawCode !== '123456') throw new Error('el código TOTP no llegó a la API');
 
   await page.getByRole('button', { name: 'Noticias' }).click();
   await page.getByLabel('Título').fill('Noticia E2E');

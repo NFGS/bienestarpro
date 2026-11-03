@@ -1,6 +1,8 @@
 import {
   Controller,
   Get,
+  Param,
+  ParseUUIDPipe,
   Query,
   Req,
   Res,
@@ -16,6 +18,7 @@ import { RolesGuard } from '../auth/roles.guard';
 import { ModuleEnabledGuard } from '../center-modules/module-enabled.guard';
 import { ModuleGate } from '../center-modules/module-gate.decorator';
 import { ReportsService } from './reports.service';
+import { PlanillaExportQueryDto } from './dto/reports.dto';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
 
@@ -44,6 +47,26 @@ export class ReportsController {
     @Query('to') to?: string,
   ) {
     return this.reports.comparison(request.user as AuthenticatedUser, from, to);
+  }
+
+  /** RF-40/CU-34: planilla de un evento (XLSX/PDF), con compuerta de M1. */
+  @Get('events/:id/export')
+  @Roles(...MANAGE_ROLES)
+  @ModuleGate('snacks')
+  async exportEventPlanilla(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: PlanillaExportQueryDto,
+    @Req() request: AuthenticatedRequest,
+    @Res({ passthrough: true }) reply: HeaderReply,
+  ) {
+    const file = await this.reports.exportEventPlanilla(
+      id,
+      query.format,
+      request.user as AuthenticatedUser,
+    );
+    reply.header('Content-Type', file.contentType);
+    reply.header('Content-Disposition', `attachment; filename="${file.filename}"`);
+    return file.buffer;
   }
 
   @Get('summary/export')

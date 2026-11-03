@@ -108,7 +108,7 @@ const OWNERSHIP: Readonly<Record<string, ControllerOwnership>> = {
   PublicController: { module: 'snacks', public: true },
   LocalAiController: { module: 'local_ai' },
   EquipmentController: { module: 'equipment' },
-  ReportsController: { module: 'reports' },
+  ReportsController: { module: 'reports', methods: { exportEventPlanilla: 'snacks' } },
 };
 
 /** Módulos opcionales con código que, por excepción, NO exponen ninguna ruta HTTP. Hoy ninguno. */

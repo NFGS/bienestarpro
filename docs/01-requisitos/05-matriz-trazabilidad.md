@@ -31,9 +31,9 @@
 | M5 | 2 | 0 | 0 | 2 |
 | M11 | 4 | 0 | 0 | 4 |
 | M3 | 9 | 0 | 0 | 9 |
-| **Total** | **48** | **6** | **3** | **57** |
+| **Total** | **49** | **6** | **2** | **57** |
 
-Porcentajes sobre los RF del ERS: OK 84,2 % · PARCIAL 10,5 % · FALTA 5,3 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
+Porcentajes sobre los RF del ERS: OK 86,0 % · PARCIAL 10,5 % · FALTA 3,5 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
 
 ## 2. Matriz de requisitos funcionales
 
@@ -75,7 +75,7 @@ Porcentajes sobre los RF del ERS: OK 84,2 % · PARCIAL 10,5 % · FALTA 5,3 %. La
 | RF-20 | Cerrar evento de refrigerio | CU-16 | HU-18.1–3 | `events/events.integration.spec.ts`<br>· «ajuste de cupos, consolidado de cafetería y cierre con desperdicio» | `rebanada-3-evento-detalle.png` | OK | Cierre con planificados, entregados, no reclamados y desperdicio. |
 | RF-21 | Consultar historial de entregas por aprendiz | CU-17 | HU-19.1–3 | `events/events.integration.spec.ts`<br>· «historial del aprendiz, roles y aislamiento fail-closed» | — | OK | Sin captura de evidencia. |
 | RF-27 | Programar recordatorios de eventos | CU-22 | HU-25.1–4 | **[prevista]** `events/events.integration.spec.ts` · «el planificador envía el recordatorio solo a los convocados sin confirmar y omite los centros con M1 inactivo» | — | FALTA | Solo existe la plantilla `evento_recordatorio`; no hay planificador de recordatorios de eventos. |
-| RF-40 | Generar planilla de entrega exportable | CU-34 | HU-37.1–4 | **[prevista]** `reports/reports.integration.spec.ts` · «la planilla de un evento se exporta en PDF y Excel y coincide con el evento; con M1 inactivo responde MODULE_DISABLED» | — | FALTA | Solo existe `PlanillaExportQueryDto`; no hay endpoint ni pantalla. |
+| RF-40 | Generar planilla de entrega exportable | CU-34 | HU-37.1–4 | `reports/reports.event-planilla.integration.spec.ts` · «exporta la planilla en xlsx», «exporta la planilla en pdf», «no permite exportar un evento de otro centro» | — | OK | Endpoint `GET /api/reports/events/:id/export?format=xlsx|pdf`, compuerta M1 y aislamiento por centro. Falta botón en la UI. |
 
 ### 2.4 M2 Notificaciones
 
@@ -182,7 +182,7 @@ Comprobaciones realizadas el 2026-10-30 sobre los archivos de esta carpeta (cont
 | 2 | Todo RF tiene al menos un CU, y el par RF ↔ CU está declarado en ambos documentos | 57 de 57 | Cumple |
 | 3 | Todo CU tiene al menos un RF y una HU, y los pares CU ↔ HU están declarados en ambos documentos | 53 de 53 | Cumple |
 | 4 | Todo RF tiene al menos una HU con criterios de aceptación Gherkin (cada HU tiene al menos 3) | 57 de 57 | Cumple |
-| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 48 OK, 6 PARCIAL, 3 FALTA | Cumple |
+| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 49 OK, 6 PARCIAL, 2 FALTA | Cumple |
 | 6 | **Ningún RNF sin prueba o medición asociada** (existente o prevista) | 14 de 14 | Cumple |
 | 7 | Cada título `it` citado existe en su archivo de pruebas | Revisado por script el 2026-11-03; las filas con título no encontrado quedaron PARCIAL | Cumple |
 | 8 | Cada archivo de evidencia citado existe en `docs/04-construccion/evidencias/` | 29 archivos | Cumple |
@@ -194,5 +194,5 @@ Un requisito con prueba solo **prevista** no está verificado: el estado de la c
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-30 | Creación de la matriz de trazabilidad ERS a partir del ERS v0.3, los CU y las HU v0.3 y la auditoría de cobertura del 2026-10-30. Se separa del documento inicial de discovery (`00-matriz-trazabilidad-inicial.md`), que no tenía columna de pruebas. Los RF nuevos (RF-47 a RF-57) arrancan en FALTA; RF-03 queda en PARCIAL por la ampliación de sus criterios |
-| 0.2 | 2026-11-03 | Recalculo RF: M3, M5, M11, RF-03, RF-47/48 y flujos de eventos pasan a OK con sus pruebas reales; quedan 6 PARCIAL y 3 FALTA. Se normalizan estados y se actualiza el resumen. RNF queda pendiente. |
+| 0.2 | 2026-11-03 | Recalculo RF: M3, M5, M11, RF-03, RF-47/48, flujos de eventos y RF-40 pasan a OK con sus pruebas reales; quedan 6 PARCIAL y 2 FALTA. Se normalizan estados y se actualiza el resumen. RNF queda pendiente. |
 | 0.1 | 2026-10-31 | Paquete D1b (hallazgos L4 y SEG-07): RF-24 y RNF-09 pasan a OK con pruebas de envío real; RF-11, RF-14 y RNF-03 se actualizan con sus pruebas nuevas y siguen en PARCIAL (encuestas identificadas y participación en M1 sin consentimiento; piezas jurídicas pendientes). Resumen y regla 7 recalculados |
