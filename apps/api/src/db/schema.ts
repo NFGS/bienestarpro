@@ -396,6 +396,8 @@ export const events = pgTable('events', {
   confirmationDeadline: timestamp('confirmation_deadline', {
     withTimezone: true,
   }),
+  reminderAt: timestamp('reminder_at', { withTimezone: true }),
+  reminderSentAt: timestamp('reminder_sent_at', { withTimezone: true }),
   publishedAt: timestamp('published_at', { withTimezone: true }),
   closedAt: timestamp('closed_at', { withTimezone: true }),
   closeSummary: jsonb('close_summary'),
@@ -494,8 +496,9 @@ export const publications = pgTable('publications', {
   type: text('type').notNull(),
   title: text('title').notNull(),
   content: text('content').notNull(),
-  /** borrador | publicada */
+  /** borrador | programada | publicada */
   status: text('status').notNull().default('borrador'),
+  scheduledAt: timestamp('scheduled_at', { withTimezone: true }),
   publishedAt: timestamp('published_at', { withTimezone: true }),
   authorId: uuid('author_id')
     .notNull()

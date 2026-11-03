@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsDateString,
   IsIn,
   IsOptional,
   IsString,
@@ -38,6 +39,11 @@ export class CreatePublicationDto {
   @ValidateNested({ each: true })
   @Type(() => PublicationSegmentDto)
   segments?: PublicationSegmentDto[];
+}
+
+export class SchedulePublicationDto {
+  @IsDateString()
+  scheduledAt!: string;
 }
 
 export class UpdatePublicationDto {

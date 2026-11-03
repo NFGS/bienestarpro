@@ -212,7 +212,40 @@ export class PublicationsService {
     return updated;
   }
 
-  async publish(id: string, actor: AuthenticatedUser) {
+  /** RF-31: programa una campaña para que el planificador la publique a su hora. */
+  async schedule(id: string, scheduledAt: string, actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const when = new Date(scheduledAt);
+    if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+      throw new BadRequestException('La fecha de programación debe ser futura.');
+    }
+    const [updated] = await this.dbService.withTenant(centerId, (db) =>
+      db
+        .update(publications)
+        .set({ status: 'programada', scheduledAt: when })
+        .where(and(eq(publications.id, id), eq(publications.status, 'borrador')))
+        .returning(),
+    );
+    if (!updated) {
+      throw new ConflictException('Solo una publicación en borrador se puede programar.');
+    }
+    await this.audit.record({
+      action: 'publication.scheduled',
+      entity: 'publication',
+      entityId: id,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+      detail: { scheduledAt: when.toISOString() },
+    });
+    return updated;
+  }
+
+  async publish(
+    id: string,
+    actor: AuthenticatedUser,
+    options: { fromScheduler?: boolean } = {},
+  ) {
     const centerId = this.tenant(actor);
     const result = await this.dbService.withTenant(centerId, async (db) => {
       const [publication] = await db
@@ -223,7 +256,9 @@ export class PublicationsService {
       if (!publication) {
         throw new NotFoundException('Publicación no encontrada');
       }
-      if (publication.status !== 'borrador') {
+      const allowed = publication.status === 'borrador' ||
+        (options.fromScheduler === true && publication.status === 'programada');
+      if (!allowed) {
         throw new ConflictException('La publicación ya fue publicada');
       }
       const segments = await db
@@ -240,7 +275,7 @@ export class PublicationsService {
       const [updated] = await db
         .update(publications)
         .set({ status: 'publicada', publishedAt: new Date() })
-        .where(and(eq(publications.id, id), eq(publications.status, 'borrador')))
+        .where(and(eq(publications.id, id), inArray(publications.status, options.fromScheduler ? ['borrador', 'programada'] : ['borrador'])))
         .returning();
       if (!updated) {
         throw new ConflictException('La publicación ya fue publicada');

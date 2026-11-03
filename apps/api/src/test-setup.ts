@@ -29,3 +29,7 @@ process.env.REPORTS_SCHEDULER_ENABLED = 'false';
 
 // La purga diaria de visitantes se invoca explícitamente en las pruebas.
 process.env.VISITORS_RETENTION_SCHEDULER_ENABLED = 'false';
+
+process.env.PUBLICATIONS_SCHEDULER_ENABLED = 'false';
+
+process.env.EVENTS_REMINDER_SCHEDULER_ENABLED = 'false';

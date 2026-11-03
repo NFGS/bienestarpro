@@ -7,12 +7,13 @@ import {
   EventsController,
   LearnerDeliveriesController,
 } from './events.controller';
+import { EventsReminderScheduler } from './events-reminder.scheduler';
 import { EventsService } from './events.service';
 import { PublicController } from './public.controller';
 
 @Module({
   imports: [AuditModule, JwtConfigModule, CenterModulesModule, NotificationsModule],
   controllers: [EventsController, LearnerDeliveriesController, PublicController],
-  providers: [EventsService],
+  providers: [EventsService, EventsReminderScheduler],
 })
 export class EventsModule {}

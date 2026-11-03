@@ -31,9 +31,9 @@
 | M5 | 2 | 0 | 0 | 2 |
 | M11 | 4 | 0 | 0 | 4 |
 | M3 | 9 | 0 | 0 | 9 |
-| **Total** | **49** | **6** | **2** | **57** |
+| **Total** | **51** | **6** | **0** | **57** |
 
-Porcentajes sobre los RF del ERS: OK 86,0 % · PARCIAL 10,5 % · FALTA 3,5 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
+Porcentajes sobre los RF del ERS: OK 89,5 % · PARCIAL 10,5 % · FALTA 0 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
 
 ## 2. Matriz de requisitos funcionales
 
@@ -74,7 +74,7 @@ Porcentajes sobre los RF del ERS: OK 86,0 % · PARCIAL 10,5 % · FALTA 3,5 %. La
 | RF-19 | Generar consolidado diario para cafetería | CU-15 | HU-17.1–3 | `events/events.integration.spec.ts`<br>· «ajuste de cupos, consolidado de cafetería y cierre con desperdicio» | `rebanada-3-evento-detalle.png` | OK | UI: bloque «Cafetería» de EventDetailPage. |
 | RF-20 | Cerrar evento de refrigerio | CU-16 | HU-18.1–3 | `events/events.integration.spec.ts`<br>· «ajuste de cupos, consolidado de cafetería y cierre con desperdicio» | `rebanada-3-evento-detalle.png` | OK | Cierre con planificados, entregados, no reclamados y desperdicio. |
 | RF-21 | Consultar historial de entregas por aprendiz | CU-17 | HU-19.1–3 | `events/events.integration.spec.ts`<br>· «historial del aprendiz, roles y aislamiento fail-closed» | — | OK | Sin captura de evidencia. |
-| RF-27 | Programar recordatorios de eventos | CU-22 | HU-25.1–4 | **[prevista]** `events/events.integration.spec.ts` · «el planificador envía el recordatorio solo a los convocados sin confirmar y omite los centros con M1 inactivo» | — | FALTA | Solo existe la plantilla `evento_recordatorio`; no hay planificador de recordatorios de eventos. |
+| RF-27 | Programar recordatorios de eventos | CU-22 | HU-25.1–4 | `events/events-reminder.integration.spec.ts` · «encola el recordatorio una sola vez para los convocados» | — | OK | Planificador `EventsReminderScheduler`, `reminderAt`/`reminderSentAt`, compuerta M1 y encolado idempotente. |
 | RF-40 | Generar planilla de entrega exportable | CU-34 | HU-37.1–4 | `reports/reports.event-planilla.integration.spec.ts` · «exporta la planilla en xlsx», «exporta la planilla en pdf», «no permite exportar un evento de otro centro» | — | OK | Endpoint `GET /api/reports/events/:id/export?format=xlsx|pdf`, compuerta M1 y aislamiento por centro. Falta botón en la UI. |
 
 ### 2.4 M2 Notificaciones
@@ -99,7 +99,7 @@ Porcentajes sobre los RF del ERS: OK 86,0 % · PARCIAL 10,5 % · FALTA 3,5 %. La
 | RF | Requisito | CU | HU · CA | Prueba (spec · «it») | Evidencia | Estado | Brechas y notas |
 |---|---|---|---|---|---|---|---|
 | RF-30 | Publicar noticias y avisos segmentados | CU-25 | HU-28.1 | `publications/publications.integration.spec.ts` · «prepara borrador, publicación general y publicaciones por ficha, jornada y programa», «quien no gestiona no recibe borradores, totales ni datos internos» | — | OK | `GET /publications` devuelve borradores a cualquier rol (SEG-16). UI: PublicationsPage ofrece un solo segmento. |
-| RF-31 | Programar campañas | CU-25 | HU-28.2–3 | **[prevista]** `publications/publications.integration.spec.ts` · «una campaña programada se publica a su hora y puede cancelarse antes» | — | FALTA | Sin columna ni planificador. |
+| RF-31 | Programar campañas | CU-25 | HU-28.2–3 | `publications/publications.scheduler.integration.spec.ts` · «publica una campaña cuando vence su hora y no la duplica» | — | OK | `scheduledAt`, estado `programada` y `PublicationsScheduler`; publicación idempotente. |
 | RF-32 | Consultar analítica básica de campañas | CU-26 | HU-29.1–3 | `publications/publications.integration.spec.ts`<br>· «analítica agregada por día (vistas, lecturas y clics sin identidad)» | `rebanada-6-noticias.png` | OK | UI: PublicationsPage (solo totales). |
 
 ### 2.7 M7 Encuestas
@@ -182,7 +182,7 @@ Comprobaciones realizadas el 2026-10-30 sobre los archivos de esta carpeta (cont
 | 2 | Todo RF tiene al menos un CU, y el par RF ↔ CU está declarado en ambos documentos | 57 de 57 | Cumple |
 | 3 | Todo CU tiene al menos un RF y una HU, y los pares CU ↔ HU están declarados en ambos documentos | 53 de 53 | Cumple |
 | 4 | Todo RF tiene al menos una HU con criterios de aceptación Gherkin (cada HU tiene al menos 3) | 57 de 57 | Cumple |
-| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 49 OK, 6 PARCIAL, 2 FALTA | Cumple |
+| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 51 OK, 6 PARCIAL, 0 FALTA | Cumple |
 | 6 | **Ningún RNF sin prueba o medición asociada** (existente o prevista) | 14 de 14 | Cumple |
 | 7 | Cada título `it` citado existe en su archivo de pruebas | Revisado por script el 2026-11-03; las filas con título no encontrado quedaron PARCIAL | Cumple |
 | 8 | Cada archivo de evidencia citado existe en `docs/04-construccion/evidencias/` | 29 archivos | Cumple |
@@ -194,5 +194,5 @@ Un requisito con prueba solo **prevista** no está verificado: el estado de la c
 | Versión | Fecha | Cambio |
 |---|---|---|
 | 0.1 | 2026-10-30 | Creación de la matriz de trazabilidad ERS a partir del ERS v0.3, los CU y las HU v0.3 y la auditoría de cobertura del 2026-10-30. Se separa del documento inicial de discovery (`00-matriz-trazabilidad-inicial.md`), que no tenía columna de pruebas. Los RF nuevos (RF-47 a RF-57) arrancan en FALTA; RF-03 queda en PARCIAL por la ampliación de sus criterios |
-| 0.2 | 2026-11-03 | Recalculo RF: M3, M5, M11, RF-03, RF-47/48, flujos de eventos y RF-40 pasan a OK con sus pruebas reales; quedan 6 PARCIAL y 2 FALTA. Se normalizan estados y se actualiza el resumen. RNF queda pendiente. |
+| 0.2 | 2026-11-03 | Recalculo RF: M3, M5, M11, RF-03, RF-47/48, flujos de eventos y RF-40, RF-27 y RF-31 pasan a OK con sus pruebas reales; quedan 6 PARCIAL. Se normalizan estados y se actualiza el resumen. RNF queda pendiente. |
 | 0.1 | 2026-10-31 | Paquete D1b (hallazgos L4 y SEG-07): RF-24 y RNF-09 pasan a OK con pruebas de envío real; RF-11, RF-14 y RNF-03 se actualizan con sus pruebas nuevas y siguen en PARCIAL (encuestas identificadas y participación en M1 sin consentimiento; piezas jurídicas pendientes). Resumen y regla 7 recalculados |

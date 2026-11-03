@@ -190,6 +190,7 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   allow('GET', '/api/publications', ALL_ROLES, 'Gestión ve todo; el resto, solo lo publicado y dirigido a su segmento (SEG-16).', 'publications'),
   allow('POST', '/api/publications', MANAGE, 'Alta; los segmentos deben ser del centro.', 'publications'),
   allow('PATCH', '/api/publications/:id', MANAGE, 'Solo en borrador.', 'publications'),
+  allow('POST', '/api/publications/:id/schedule', MANAGE, 'Programa una campaña o noticia; la publica el planificador.', 'publications'),
   allow('POST', '/api/publications/:id/publish', MANAGE, 'Publica y difunde por el hub de notificaciones.', 'publications'),
   allow('POST', '/api/publications/:id/metrics', ALL_ROLES, 'Interacción agregada; solo quien puede leer esa publicación (SEG-16).', 'publications'),
   allow('GET', '/api/publications/:id/metrics', MANAGE, 'Serie diaria agregada; solo gestión (SEG-16).', 'publications'),

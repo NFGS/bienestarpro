@@ -24,6 +24,10 @@ export class CreateEventDto {
   @IsOptional()
   @IsISO8601()
   confirmationDeadline?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  reminderAt?: string;
 }
 
 export class EventQueryDto {

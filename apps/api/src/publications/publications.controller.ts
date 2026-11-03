@@ -23,6 +23,7 @@ import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreatePublicationDto,
   PublicationMetricDto,
+  SchedulePublicationDto,
   UpdatePublicationDto,
 } from './dto/publications.dto';
 import { PublicationsService } from './publications.service';
@@ -61,6 +62,18 @@ export class PublicationsController {
     @Req() request: AuthenticatedRequest,
   ) {
     return this.publications.update(id, dto, request.user as AuthenticatedUser);
+  }
+
+  /** RF-31: programar una campaña/noticia para publicación automática. */
+  @Post(':id/schedule')
+  @HttpCode(HttpStatus.OK)
+  @Roles(...MANAGE_ROLES)
+  schedule(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SchedulePublicationDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.publications.schedule(id, dto.scheduledAt, request.user as AuthenticatedUser);
   }
 
   /** Publica y difunde al segmento por el hub de notificaciones. */

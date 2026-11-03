@@ -91,6 +91,7 @@ export class EventsService {
           confirmationDeadline: dto.confirmationDeadline
             ? new Date(dto.confirmationDeadline)
             : null,
+          reminderAt: dto.reminderAt ? new Date(dto.reminderAt) : null,
         })
         .returning();
       return row;
