@@ -301,6 +301,14 @@ function Views({ session, onLogout }: ViewsProps) {
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const modules = useModules();
 
+  // Un enlace directo a una vista de detalle no trae el id: vuelve a su lista.
+  useEffect(() => {
+    if (view === 'group-detail' && !selectedGroupId) queueMicrotask(() => setView('groups'));
+    if (view === 'event-detail' && !selectedEventId) queueMicrotask(() => setView('events'));
+    if (view === 'delivery' && !selectedEventId) queueMicrotask(() => setView('events'));
+    if (view === 'meeting-detail' && !selectedMeetingId) queueMicrotask(() => setView('meetings'));
+  }, [view, selectedGroupId, selectedEventId, selectedMeetingId, setView]);
+
   useEffect(() => {
     const labels: Record<View, string> = {
       home: 'Inicio', users: 'Usuarios', audit: 'Auditoría', groups: 'Fichas',

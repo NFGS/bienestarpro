@@ -47,15 +47,18 @@ async function bootstrap(): Promise<void> {
     );
   }
 
-  const openApi = new DocumentBuilder()
-    .setTitle('BienestarPro API')
-    .setDescription('Contrato HTTP de la API core (M4, M9, M2, M10, M6, M7, M8, M5, M11, M1 y M3).')
-    .setVersion(process.env.npm_package_version ?? '0.1.0')
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, openApi), {
-    jsonDocumentUrl: 'docs-json',
-  });
+  // La documentación no se publica en producción salvo habilitación explícita.
+  if (!production || process.env.OPENAPI_ENABLED === 'true') {
+    const openApi = new DocumentBuilder()
+      .setTitle('BienestarPro API')
+      .setDescription('Contrato HTTP de la API core (M4, M9, M2, M10, M6, M7, M8, M5, M11, M1 y M3).')
+      .setVersion(process.env.npm_package_version ?? '0.1.0')
+      .addBearerAuth()
+      .build();
+    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, openApi), {
+      jsonDocumentUrl: 'docs-json',
+    });
+  }
 
   await app.listen(http.port, http.host);
 }
