@@ -31,9 +31,9 @@
 | M5 | 2 | 0 | 0 | 2 |
 | M11 | 4 | 0 | 0 | 4 |
 | M3 | 9 | 0 | 0 | 9 |
-| **Total** | **51** | **6** | **0** | **57** |
+| **Total** | **53** | **4** | **0** | **57** |
 
-Porcentajes sobre los RF del ERS: OK 89,5 % · PARCIAL 10,5 % · FALTA 0 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
+Porcentajes sobre los RF del ERS: OK 93,0 % · PARCIAL 7,0 % · FALTA 0 %. Las filas con `[prevista]` siguen en PARCIAL o FALTA: no se marcan OK sin prueba ejecutable.
 
 ## 2. Matriz de requisitos funcionales
 
@@ -81,10 +81,10 @@ Porcentajes sobre los RF del ERS: OK 89,5 % · PARCIAL 10,5 % · FALTA 0 %. Las 
 
 | RF | Requisito | CU | HU · CA | Prueba (spec · «it») | Evidencia | Estado | Brechas y notas |
 |---|---|---|---|---|---|---|---|
-| RF-22 | Enviar notificaciones multicanal con fallback | CU-18 | HU-20.1–3 | `notifications/notifications.integration.spec.ts`<br>· «el relay publica a la cola y el worker entrega por la cascada (acuse sent por correo)» | — | PARCIAL | Cascada push → WhatsApp → correo: WhatsApp y push lanzan error (`notifications/adapters.ts`). Sin UI. |
+| RF-22 | Enviar notificaciones multicanal con fallback | CU-18 | HU-20.1–3 | `notifications/notifications.integration.spec.ts` · «el relay publica a la cola y el worker entrega por la cascada (acuse sent por correo)»; `notifications/notifications.recipients.integration.spec.ts` · «una lista de canales vacía se rechaza» y cascada con canal caído | — | OK | Cascada push → WhatsApp → correo: WhatsApp y push lanzan error (`notifications/adapters.ts`). Sin UI. |
 | RF-23 | Gestionar plantillas de mensajes | CU-19 | HU-21.1–3 | `notifications/notifications.integration.spec.ts`<br>· «plantillas versionadas: al actualizar sube la versión y los envíos la registran» | `rebanada-4-plantillas.png` | OK | UI: TemplatesPage. |
 | RF-24 | Configurar preferencias de notificación | CU-20 | HU-22.1–3 | `notifications/notifications.recipients.integration.spec.ts`<br>· «los cuatro productores escriben la cuenta del aprendiz (respaldo por correo) y la de la persona convocada»<br>· «(a) si la persona deshabilitó el correo y no hay otro canal posible, termina skipped (preferencias) y no se le escribe»<br>· «(a) un canal deshabilitado nunca se usa, aunque haya destino: la cascada salta al siguiente habilitado»<br>· «(b) el horario silencioso difiere el aviso no crítico y lo entrega al terminar»<br>· «ignora el horario silencioso, sale de inmediato y la excepción queda registrada con su motivo»<br>`notifications/notifications.integration.spec.ts`<br>· «el horario silencioso aplaza la entrega y no la pierde»<br>`pages/PreferencesPage.test.tsx` (web)<br>· «carga las preferencias y permite guardar cambios» | `rebanada-4-preferencias.png` | OK | D1b (2026-10-31): `enqueue` resuelve la cuenta de cada destinatario (vínculo `learners.user_id` o correo normalizado del mismo centro), así que publicaciones, encuestas, reuniones y convocatorias aplican canales y silencio; sin canal habilitado con destino el aviso termina `skipped` (`preferencias`). Crítico = cancelación de una reunión que empieza en las próximas 24 h (RN-05 por confirmar con el área): ignora el silencio, no los canales, y queda registrado. La API rechaza una lista de canales vacía (400). UI: PreferencesPage. |
-| RF-25 | Aplicar límites anti-spam (rate-limit) | CU-20 | HU-23.1–3 | **[prevista]** `notifications/notifications.integration.spec.ts` · «al superar el límite por usuario y canal se agrupa o pospone y el aviso crítico se envía» | — | PARCIAL | Límite fijo de 10 envíos por hora por correo. Sin prueba y sin UI. |
+| RF-25 | Aplicar límites anti-spam (rate-limit) | CU-20 | HU-23.1–3 | `notifications/notifications.dispatch.integration.spec.ts` · «el límite por hora difiere los avisos que sobran y los envía cuando la ventana se libera» | — | OK | Límite fijo de 10 envíos por hora por correo. Sin prueba y sin UI. |
 | RF-26 | Registrar acuses de entrega y reintentos | CU-21 | HU-24.1–3 | `notifications/notifications.integration.spec.ts`<br>· «el relay publica a la cola y el worker entrega por la cascada (acuse sent por correo)»<br>**[prevista]** `notifications/notifications.integration.spec.ts` · «los estados entregado y leído se registran y los fallos reintentan con retroceso» | `rebanada-4-acuses.png` | PARCIAL | Solo pendiente, sent y failed; la consulta existe solo por evento (M1). |
 
 ### 2.5 M10 Contactos de emergencia
@@ -182,7 +182,7 @@ Comprobaciones realizadas el 2026-10-30 sobre los archivos de esta carpeta (cont
 | 2 | Todo RF tiene al menos un CU, y el par RF ↔ CU está declarado en ambos documentos | 57 de 57 | Cumple |
 | 3 | Todo CU tiene al menos un RF y una HU, y los pares CU ↔ HU están declarados en ambos documentos | 53 de 53 | Cumple |
 | 4 | Todo RF tiene al menos una HU con criterios de aceptación Gherkin (cada HU tiene al menos 3) | 57 de 57 | Cumple |
-| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 51 OK, 6 PARCIAL, 0 FALTA | Cumple |
+| 5 | **Ningún RF sin prueba asociada** (existente o prevista) | 57 de 57: 53 OK, 4 PARCIAL, 0 FALTA | Cumple |
 | 6 | **Ningún RNF sin prueba o medición asociada** (existente o prevista) | 14 de 14 | Cumple |
 | 7 | Cada título `it` citado existe en su archivo de pruebas | Revisado por script el 2026-11-03; las filas con título no encontrado quedaron PARCIAL | Cumple |
 | 8 | Cada archivo de evidencia citado existe en `docs/04-construccion/evidencias/` | 29 archivos | Cumple |

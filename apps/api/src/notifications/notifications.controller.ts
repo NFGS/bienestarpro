@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -23,6 +25,7 @@ import { ModuleGate } from '../center-modules/module-gate.decorator';
 import {
   CreateTemplateDto,
   NotificationsBySourceQueryDto,
+  NotificationReceiptDto,
   PreferencesDto,
   UpdateTemplateDto,
 } from './dto/notifications.dto';
@@ -91,6 +94,22 @@ export class NotificationsController {
   ) {
     return this.notifications.updateMyPreferences(
       dto,
+      request.user as AuthenticatedUser,
+    );
+  }
+
+  /** RF-26: registrar acuse de entrega o lectura. */
+  @Post('notifications/:id/receipt')
+  @HttpCode(HttpStatus.OK)
+  @Roles(...MANAGE_ROLES)
+  receipt(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: NotificationReceiptDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.notifications.registerReceipt(
+      id,
+      dto.status,
       request.user as AuthenticatedUser,
     );
   }

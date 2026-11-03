@@ -83,6 +83,11 @@ export class RemovePushSubscriptionDto {
   endpoint!: string;
 }
 
+export class NotificationReceiptDto {
+  @IsIn(['delivered', 'read'])
+  status!: 'delivered' | 'read';
+}
+
 export class PreferencesDto {
   /**
    * Canales habilitados, en el orden en que se prueban (RF-24, RN-11): solo por ellos se avisa.

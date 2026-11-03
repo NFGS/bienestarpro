@@ -408,6 +408,38 @@ export class NotificationsService {
    * confirmación de cada aprendiz) no salga nunca por esta ruta (SEG-21). El aislamiento entre
    * centros lo da RLS: el origen de otro centro responde lista vacía, igual que uno inexistente.
    */
+  /** RF-26: registra un acuse de entrega o lectura de una notificación ya enviada. */
+  async registerReceipt(id: string, status: 'delivered' | 'read', actor: AuthenticatedUser) {
+    const centerId = this.tenant(actor);
+    const result = await this.dbService.withTenant(centerId, async (db) => {
+      const [row] = await db
+        .select({ id: notifications.id, status: notifications.status })
+        .from(notifications)
+        .where(and(eq(notifications.id, id), eq(notifications.centerId, centerId)))
+        .limit(1);
+      if (!row) throw new NotFoundException('Notificación no encontrada');
+      if (!['sent', 'delivered', 'read'].includes(row.status)) {
+        throw new BadRequestException('La notificación aún no fue enviada');
+      }
+      const [updated] = await db
+        .update(notifications)
+        .set({ status, updatedAt: new Date() })
+        .where(eq(notifications.id, id))
+        .returning({ id: notifications.id, status: notifications.status });
+      return updated;
+    });
+    await this.audit.record({
+      action: 'notification.receipt',
+      entity: 'notification',
+      entityId: id,
+      actorId: actor.id,
+      actorEmail: actor.email,
+      centerId,
+      detail: { status },
+    });
+    return result;
+  }
+
   async listBySource(
     actor: AuthenticatedUser,
     sourceType: NotificationSourceType,
