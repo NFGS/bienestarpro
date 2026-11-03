@@ -624,7 +624,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GroupResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -646,7 +656,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -714,7 +731,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LearnerResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -3166,6 +3193,51 @@
         "type": "object",
         "properties": {}
       },
+      "GroupResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "programId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "journey": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "programName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "programId",
+          "code",
+          "journey",
+          "status",
+          "startDate",
+          "endDate",
+          "programName"
+        ]
+      },
       "CreateGroupDto": {
         "type": "object",
         "properties": {
@@ -3188,6 +3260,47 @@
       "UpdateGroupDto": {
         "type": "object",
         "properties": {}
+      },
+      "LearnerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "groupId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "document": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "retiredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "document",
+          "fullName",
+          "email",
+          "status",
+          "retiredAt"
+        ]
       },
       "CreateLearnerDto": {
         "type": "object",

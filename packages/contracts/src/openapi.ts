@@ -1636,12 +1636,39 @@ export interface components {
             name: string;
         };
         UpdateProgramDto: Record<string, never>;
+        GroupResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            programId: string;
+            code: string;
+            journey: string;
+            status: string;
+            /** Format: date */
+            startDate: string | null;
+            /** Format: date */
+            endDate: string | null;
+            programName: string;
+        };
         CreateGroupDto: {
             programId: string;
             code: string;
             journey: string;
         };
         UpdateGroupDto: Record<string, never>;
+        LearnerResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            groupId: string;
+            document: string;
+            fullName: string;
+            /** Format: email */
+            email: string | null;
+            status: string;
+            /** Format: date-time */
+            retiredAt: string | null;
+        };
         CreateLearnerDto: {
             groupId: string;
             document: string;
@@ -2328,7 +2355,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"][];
+                };
             };
         };
     };
@@ -2349,7 +2378,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["GroupResponseDto"];
+                };
             };
         };
     };
@@ -2408,7 +2439,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LearnerResponseDto"][];
+                };
             };
         };
     };

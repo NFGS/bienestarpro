@@ -34,6 +34,8 @@ import {
   LearnerQueryDto,
   UpdateLearnerDto,
 } from './dto/learners.dto';
+import { GroupResponseDto, LearnerResponseDto } from './dto/group-response.dto';
+import { ApiCreatedResponse, ApiOkResponse } from '@nestjs/swagger';
 import { CreateProgramDto, UpdateProgramDto } from './dto/programs.dto';
 import {
   CreateEmergencyContactDto,
@@ -97,6 +99,7 @@ export class DirectoryController {
 
   @Get('groups')
   @Roles(...READ_ROLES)
+  @ApiOkResponse({ type: [GroupResponseDto] })
   listGroups(
     @Query() query: GroupQueryDto,
     @Req() request: AuthenticatedRequest,
@@ -121,6 +124,7 @@ export class DirectoryController {
 
   @Post('groups')
   @Roles(...MANAGE_ROLES)
+  @ApiCreatedResponse({ type: GroupResponseDto })
   createGroup(
     @Body() dto: CreateGroupDto,
     @Req() request: AuthenticatedRequest,
@@ -146,6 +150,7 @@ export class DirectoryController {
 
   @Get('learners')
   @Roles(...READ_ROLES)
+  @ApiOkResponse({ type: [LearnerResponseDto] })
   listLearners(
     @Query() query: LearnerQueryDto,
     @Req() request: AuthenticatedRequest,

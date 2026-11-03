@@ -398,26 +398,9 @@ export interface ProgramRow {
   status: string;
 }
 
-export interface GroupRow {
-  id: string;
-  programId: string;
-  code: string;
-  journey: string;
-  status: string;
-  startDate: string | null;
-  endDate: string | null;
-  programName: string;
-}
+export type GroupRow = components['schemas']['GroupResponseDto'];
 
-export interface LearnerRow {
-  id: string;
-  groupId: string;
-  document: string;
-  fullName: string;
-  email: string | null;
-  status: string;
-  retiredAt: string | null;
-}
+export type LearnerRow = components['schemas']['LearnerResponseDto'];
 
 export interface ConsentRow {
   id: string;
