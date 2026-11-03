@@ -95,7 +95,7 @@ describe('Compuerta de módulo: refrigerios M1 (snacks), inactivo por defecto', 
 
   beforeAll(async () => {
     // Sin `enableModules`: M1 nace inactivo, que es justo lo que se prueba primero.
-    ctx = await createTwoCenters({ tag: 'mod-snacks' });
+    ctx = await createTwoCenters({ tag: 'mod-snacks', learnerConsent: true });
     ({ A, B } = ctx);
   });
 

@@ -11,7 +11,7 @@ describe('RF-27 recordatorios de eventos', () => {
   let eventId: string;
 
   beforeAll(async () => {
-    ctx = await createTwoCenters({ tag: 'rf27', enableModules: ['snacks'] });
+    ctx = await createTwoCenters({ tag: 'rf27', enableModules: ['snacks'], learnerConsent: true });
     A = ctx.A;
     const created = await ctx.call(A.users.coordinacion, 'POST', '/api/events', {
       date: '2099-12-20',

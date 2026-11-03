@@ -10,6 +10,7 @@ import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { CenterModulesService } from '../center-modules/center-modules.service';
+import { hasValidConsent } from '../common/consent';
 import { taughtGroupIds } from '../common/instructor-scope';
 import { DbService, type Database } from '../db/db.module';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -151,7 +152,11 @@ export class EventsService {
           .select()
           .from(learners)
           .where(
-            and(eq(learners.groupId, group.id), eq(learners.status, 'activo')),
+            and(
+              eq(learners.groupId, group.id),
+              eq(learners.status, 'activo'),
+              hasValidConsent(),
+            ),
           );
         await db.insert(eventGroups).values({
           centerId,

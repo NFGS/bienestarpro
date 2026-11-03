@@ -14,6 +14,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../app.module';
+import { CURRENT_POLICY_VERSION } from '../common/consent';
 import { generateOtpCode } from '../auth/otp';
 import { centers, users } from '../db/schema';
 
@@ -220,6 +221,13 @@ describe('Refrigerios M1 (RF-12 a RF-21)', () => {
         },
       });
       learnerIds.push(learner.json().id as string);
+      const consent = await app.inject({
+        method: 'POST',
+        url: `/api/learners/${learner.json().id}/consents`,
+        headers: { authorization: `Bearer ${coordToken}` },
+        payload: { policyVersion: CURRENT_POLICY_VERSION },
+      });
+      expect(consent.statusCode, consent.body).toBe(201);
     }
   }, 60_000);
 

@@ -76,6 +76,7 @@ describe('Compuerta de módulo: confirmación pública de refrigerios (POST /api
 
   beforeAll(async () => {
     ctx = await createTwoCenters({
+      learnerConsent: true,
       tag: 'mod-public',
       enableModules: [KEY],
       // Mismo montaje que main.ts: el limitador solo cubre rutas registradas después de él.

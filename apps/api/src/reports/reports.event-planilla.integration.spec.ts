@@ -12,7 +12,7 @@ describe('RF-40 planilla exportable de un evento', () => {
   let eventId: string;
 
   beforeAll(async () => {
-    ctx = await createTwoCenters({ tag: 'rf40', enableModules: ['snacks', 'reports'] });
+    ctx = await createTwoCenters({ tag: 'rf40', enableModules: ['snacks', 'reports'], learnerConsent: true });
     A = ctx.A;
     const created = await ctx.call(A.users.coordinacion, 'POST', '/api/events', {
       date: '2099-12-15',
