@@ -17,3 +17,56 @@ export interface HealthResponse {
   /** Fecha y hora en formato ISO 8601 (UTC). */
   timestamp: string;
 }
+
+
+/** Claves del registro de módulos (ADR-0019). */
+export const MODULE_KEYS = [
+  'administration',
+  'directory',
+  'notifications',
+  'emergency_contacts',
+  'publications',
+  'surveys',
+  'meetings',
+  'reports',
+  'local_ai',
+  'snacks',
+  'equipment',
+] as const;
+
+export type ModuleKey = (typeof MODULE_KEYS)[number];
+
+/** Usuario visible en la sesión (sin datos sensibles). */
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  centerId: string | null;
+}
+
+/** Respuesta de ingreso, renovación y cambio de contraseña (ADR-0021). */
+export interface SessionResponse {
+  accessToken: string;
+  expiresIn: number;
+  user: SessionUser;
+  totpEnrollmentRequired: boolean;
+  mustChangePassword: boolean;
+  sharedDevice: boolean;
+  idleTimeoutSeconds: number | null;
+}
+
+/** Módulo tal como lo ve la sesión (`GET /me/modules`). */
+export interface MyModule {
+  id: string;
+  key: ModuleKey;
+  name: string;
+  core: boolean;
+  enabled: boolean;
+  available: boolean;
+}
+
+export interface MyModulesResponse {
+  centerId: string | null;
+  modules: MyModule[];
+}

@@ -277,6 +277,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@bienestarpro/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4

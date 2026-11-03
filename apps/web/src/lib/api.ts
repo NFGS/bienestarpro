@@ -7,35 +7,21 @@ import { getAccessToken, setAccessToken } from '../auth/token-store';
  * En producción `VITE_API_URL` puede apuntar al dominio de la API detrás del mismo sitio.
  */
 const API_URL: string = import.meta.env.VITE_API_URL ?? '/api';
+import type {
+  ModuleKey,
+  MyModule,
+  MyModulesResponse,
+  SessionResponse,
+  SessionUser,
+} from '@bienestarpro/contracts';
 
 function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
-export interface SessionUser {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  centerId: string | null;
-}
 
+export type { ModuleKey, MyModule, MyModulesResponse, SessionResponse, SessionUser };
 /** Respuesta de ingreso, renovación y cambio de contraseña (ADR-0021, SEG-11/SEG-12). */
-export interface SessionResponse {
-  accessToken: string;
-  /** Segundos de vida del token de acceso. */
-  expiresIn: number;
-  user: SessionUser;
-  /** true cuando el rol exige TOTP y aún no está configurado (RF-05). */
-  totpEnrollmentRequired: boolean;
-  /** Hay que cambiar la contraseña temporal antes de continuar. */
-  mustChangePassword: boolean;
-  /** Sesión abierta como «computador compartido». */
-  sharedDevice: boolean;
-  /** Inactividad tras la cual la interfaz cierra la sesión (solo si es compartido). */
-  idleTimeoutSeconds: number | null;
-}
-
 /** Nombre anterior de la respuesta de ingreso; se conserva por compatibilidad. */
 export type LoginResponse = SessionResponse;
 
@@ -1457,38 +1443,6 @@ export function updateMeetingCommitment(
 }
 
 // ---------- Módulos activables y centros (ADR-0019) ----------
-
-/** Claves del registro de módulos. Los tres primeros son núcleo: siempre activos. */
-export type ModuleKey =
-  | 'administration'
-  | 'directory'
-  | 'notifications'
-  | 'emergency_contacts'
-  | 'publications'
-  | 'surveys'
-  | 'meetings'
-  | 'reports'
-  | 'local_ai'
-  | 'snacks'
-  | 'equipment';
-
-/** Un módulo tal como lo ve quien inició sesión (`GET /me/modules`). */
-export interface MyModule {
-  id: string;
-  key: ModuleKey;
-  name: string;
-  core: boolean;
-  /** Activo para el centro de la sesión (ya descuenta lo no disponible y las dependencias). */
-  enabled: boolean;
-  /** El despliegue lo incluye (`MODULES_AVAILABLE`). */
-  available: boolean;
-}
-
-export interface MyModulesResponse {
-  /** `null` para quien no pertenece a ningún centro. */
-  centerId: string | null;
-  modules: MyModule[];
-}
 
 /** Si se puede activar o desactivar un módulo y, si no, por qué (texto en español). */
 export interface ToggleCapability {
