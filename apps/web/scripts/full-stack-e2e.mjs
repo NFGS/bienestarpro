@@ -86,6 +86,12 @@ let api;
 let vite;
 let browser;
 let context;
+let coordToken;
+const surveyLearner = {
+  email: 'aprendiz.fullstack@bienestarpro.local',
+  password: 'AprendizFull123*',
+  document: '990000001',
+};
 
 function stopContainer(name) {
   spawnSync('docker', ['stop', name], { stdio: 'ignore' });
@@ -154,6 +160,10 @@ try {
   browser = await chromium.launch();
   context = await browser.newContext();
   const page = await context.newPage();
+  page.on('request', (request) => {
+    const header = request.headers()['authorization'];
+    if (header?.startsWith('Bearer ')) coordToken = header.slice(7);
+  });
   await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
   await page.getByLabel('Documento o correo').fill(DEMO_EMAIL);
   await page.getByLabel('Contraseña').fill(DEMO_PASSWORD);
@@ -215,7 +225,68 @@ try {
   await page.waitForFunction(() => navigator.onLine);
   await page.getByText(/operación\(es\) sincronizada/).waitFor({ timeout: 30_000 });
 
-  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3 + offline real)');
+  const apiCall = async (path, body, method = 'POST') => {
+    const response = await fetch(`http://127.0.0.1:${API_PORT}/api${path}`, {
+      method,
+      headers: {
+        'content-type': 'application/json',
+        'sec-fetch-site': 'same-origin',
+        authorization: `Bearer ${coordToken}`,
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const text = await response.text();
+    if (!response.ok) throw new Error(`${method} ${path}: ${response.status} ${text}`);
+    return text ? JSON.parse(text) : null;
+  };
+
+  await apiCall('/users', {
+    document: surveyLearner.document,
+    email: surveyLearner.email,
+    name: 'Aprendiz Full-Stack',
+    password: surveyLearner.password,
+    role: 'aprendiz',
+  });
+  run('docker', [
+    'exec', pg, 'psql', '-U', 'bienestarpro', '-d', 'bienestarpro', '-c',
+    `update users set must_change_password = false where email = '${surveyLearner.email}'`,
+  ]);
+  const program = await apiCall('/programs', { name: 'Programa Full-Stack' });
+  const group = await apiCall('/groups', {
+    programId: program.id,
+    code: `FULL-${Date.now().toString().slice(-6)}`,
+    journey: 'manana',
+  });
+  const learner = await apiCall('/learners', {
+    groupId: group.id,
+    document: surveyLearner.document,
+    fullName: 'Aprendiz Full-Stack',
+    email: surveyLearner.email,
+  });
+  await apiCall(`/learners/${learner.id}/consents`, { policyVersion: 'aviso-privacidad-v1' });
+  const survey = await apiCall('/surveys', {
+    title: 'Encuesta full-stack',
+    description: 'Respuesta creada contra la API y PostgreSQL reales.',
+    anonymous: false,
+    questions: [{ text: '¿Cómo fue la atención?', type: 'unica', required: true, options: [{ label: 'Excelente' }, { label: 'Regular' }] }],
+  });
+  await apiCall(`/surveys/${survey.id}/publish`, {});
+
+  await page.evaluate(() => { window.location.hash = '/inicio'; });
+  await page.getByRole('heading', { name: /Hola,/ }).waitFor();
+  await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+  await page.getByLabel('Documento o correo').fill(surveyLearner.email);
+  await page.getByLabel('Contraseña').fill(surveyLearner.password);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await page.getByRole('heading', { name: /Hola,/ }).waitFor();
+  await page.getByRole('button', { name: 'Encuestas' }).click();
+  await page.getByRole('heading', { name: 'Encuesta full-stack' }).waitFor();
+  await page.getByLabel('Excelente').check();
+  await page.getByRole('button', { name: 'Enviar respuestas' }).click();
+  await page.getByText(/Respuestas enviadas/).waitFor();
+  await page.getByText('Ya respondiste esta encuesta.').waitFor();
+
+  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3 + offline real + encuesta)');
 } finally {
   await browser?.close();
   if (vite?.pid) {
