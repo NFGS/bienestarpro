@@ -17,7 +17,7 @@
 
 ## 1. Alcance y método
 
-Se modelan las amenazas de la arquitectura del piloto: PWA offline-first, API core (NestJS), hub de notificaciones (ADR-0004), PostgreSQL multi-tenant con RLS (ADR-0003), identidad propia con TOTP (ADR-0006), modo kiosco de portería (posterior al MVP, diseño previsto, ADR-0008) e integraciones externas (correo, WhatsApp, push).
+Se modelan las amenazas de la arquitectura del piloto: PWA offline-first, API core (NestJS), hub de notificaciones (ADR-0004), PostgreSQL multi-tenant con RLS (ADR-0003), identidad propia con TOTP (ADR-0006), modo kiosco de portería (módulo opcional implementado, ADR-0008) e integraciones externas (correo, WhatsApp, push).
 
 **Límites de confianza principales:**
 
@@ -96,7 +96,7 @@ Se modelan las amenazas de la arquitectura del piloto: PWA offline-first, API co
 | T-25 | Information disclosure | Enumeración de usuarios (mensajes que revelan si la cuenta existe). | Baja | Error genérico en credenciales inválidas (criterio de RF-01). | RF-01 |
 | T-26 | Denial of service | Fuerza bruta contra cuentas. | Media | Bloqueo temporal + rate-limit por IP y cuenta. | RF-01, RNF-08 |
 
-### 3.6 Modo kiosco de portería (posterior al MVP, diseño previsto)
+### 3.6 Modo kiosco de portería (módulo opcional implementado)
 
 | ID | Categoría | Amenaza concreta | Sev. | Mitigación | Requisito |
 |---|---|---|---|---|---|

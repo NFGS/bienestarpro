@@ -144,10 +144,10 @@ Los nueve primeros son el MVP y lo que evalúa el piloto; el producto tiene once
 | M8 Reuniones y agenda | Agenda, RSVP, actas | Piloto |
 | M5 Informes | Informes consolidados, tablero | Piloto (cierre) |
 | M11 IA Local | Consulta citada de la normativa y los manuales del área, clasificación de mensajes, ejecución local | Piloto |
-| M1 Servicio de alimentación | Eventos de refrigerio, convocatoria, entrega con QR. Reutiliza `apps/api/src/events` | Opcional, posterior al MVP (inactivo por defecto) |
-| M3 Control de equipos portátiles | Kiosco de ingreso y salida en portería. Sin código; requisitos por confirmar (RF-49 a RF-57, ERS v0.3) | Opcional, posterior al MVP (inactivo y no disponible) |
+| M1 Servicio de alimentación | Eventos de refrigerio, convocatoria, entrega con QR. Reutiliza `apps/api/src/events` | Implementado; opcional por centro (inactivo por defecto) |
+| M3 Control de equipos portátiles | Kiosco de ingreso y salida en portería, visitantes, préstamos e historial | Implementado; opcional por centro (inactivo por defecto) |
 
-**Módulos opcionales posteriores al MVP:** M1 y M3. Cada centro los activa o no (solo el superadmin; ADR-0019). Quedan fuera de la evaluación de la investigación. El software de M1 permanece en el repositorio (`apps/api`); M3 depende de un diagnóstico de portería que aún no existe.
+**Módulos opcionales:** M1 y M3 están implementados y cada centro los activa o no (solo el superadmin; ADR-0019). Quedan fuera de la evaluación de la investigación, pero forman parte del producto y de la suite de pruebas.
 
 ## 6. Rutas transversales
 

@@ -783,8 +783,8 @@ export class EventsService {
    * con la misma conexión (`isEnabled(..., tx)`), sin pedir una segunda al pool desde un endpoint
    * expuesto. El límite de uso del grupo `public` (rate-limit.ts) actúa antes de llegar aquí.
    *
-   * Pendiente (SEG-08, paquete B6): endurecer la función para que no pise `entregado` y, entonces,
-   * resolver el centro con una función de solo lectura en lugar de aplicar y deshacer.
+   * SEG-08 resuelto en la migración 0033: la función conserva `entregado` y el índice único
+   * impide dos entregas por participante. La resolución del centro sigue dentro de la transacción.
    */
   async confirmByToken(dto: PublicConfirmationDto) {
     const invalidLink = () => new NotFoundException('Enlace de confirmación inválido');
