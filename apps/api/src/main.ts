@@ -55,9 +55,14 @@ async function bootstrap(): Promise<void> {
       .setVersion(process.env.npm_package_version ?? '0.1.0')
       .addBearerAuth()
       .build();
-    SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, openApi), {
-      jsonDocumentUrl: 'docs-json',
-    });
+    const document = SwaggerModule.createDocument(app, openApi);
+    const fastify = app.getHttpAdapter().getInstance();
+    fastify.get('/api/docs-json', (_request, reply) => reply.send(document));
+    fastify.get('/api/docs', (_request, reply) =>
+      reply
+        .type('text/html; charset=utf-8')
+        .send('<!doctype html><html lang="es"><meta charset="utf-8"><title>BienestarPro API</title><body><h1>BienestarPro API</h1><p>Contrato OpenAPI: <a href="/api/docs-json">/api/docs-json</a></p></body></html>'),
+    );
   }
 
   await app.listen(http.port, http.host);
