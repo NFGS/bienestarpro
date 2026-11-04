@@ -75,7 +75,7 @@ up() {
   cat <<EOF
 
 Ambiente de pruebas listo (aislado de producción):
-  PostgreSQL  127.0.0.1:55444  (bienestarpro_test / bienestarpro_test)
+  PostgreSQL  127.0.0.1:55444  (usuario owner: bienestarpro / base: bienestarpro_test)
   Redis       127.0.0.1:56444
   MailHog     http://127.0.0.1:58035  (SMTP 127.0.0.1:58036)
   API         http://127.0.0.1:3001/api  →  bash infra/scripts/test-env.sh api
@@ -109,7 +109,7 @@ case "${1:-}" in
   web)
     cd "$ROOT"
     load_env
-    VITE_API_URL="http://127.0.0.1:3001" pnpm --filter @bienestarpro/web dev --host 127.0.0.1
+    VITE_PROXY_TARGET="http://127.0.0.1:3001" pnpm --filter @bienestarpro/web dev --host 127.0.0.1
     ;;
   smoke)
     cd "$ROOT"

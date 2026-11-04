@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import './config/env';
 import { ValidationPipe } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
 import { NestFactory } from '@nestjs/core';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -57,7 +60,22 @@ async function bootstrap(): Promise<void> {
       .build();
     const document = SwaggerModule.createDocument(app, openApi);
     const fastify = app.getHttpAdapter().getInstance();
+    const swaggerRequire = createRequire(__filename);
+    const swaggerDir = dirname(
+      swaggerRequire.resolve('swagger-ui-dist/package.json', {
+        paths: [dirname(swaggerRequire.resolve('@nestjs/swagger/package.json'))],
+      }),
+    );
+    const asset = (name: string): Buffer => readFileSync(join(swaggerDir, name));
+    const css = asset('swagger-ui.css');
+    const bundle = asset('swagger-ui-bundle.js');
     fastify.get('/api/docs-json', (_request, reply) => reply.send(document));
+    fastify.get('/api/docs/swagger-ui.css', (_request, reply) =>
+      reply.type('text/css; charset=utf-8').send(css),
+    );
+    fastify.get('/api/docs/swagger-ui-bundle.js', (_request, reply) =>
+      reply.type('application/javascript; charset=utf-8').send(bundle),
+    );
     fastify.get('/api/docs', (_request, reply) =>
       reply.type('text/html; charset=utf-8').send(`<!doctype html>
 <html lang="es">
@@ -65,11 +83,11 @@ async function bootstrap(): Promise<void> {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BienestarPro API</title>
-  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <link rel="stylesheet" href="/api/docs/swagger-ui.css">
 </head>
 <body>
   <div id="swagger-ui"></div>
-  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script src="/api/docs/swagger-ui-bundle.js"></script>
   <script>
     window.ui = SwaggerUIBundle({ url: '/api/docs-json', dom_id: '#swagger-ui', deepLinking: true });
   </script>

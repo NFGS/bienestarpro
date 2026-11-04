@@ -299,8 +299,8 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
           </ul>
         )}
       </section>
-          {publications.length >= limit ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          {publications.length >= limit && limit < 200 ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
           Cargar más
         </button>
       ) : null}

@@ -194,8 +194,8 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-          {events.length >= limit ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          {events.length >= limit && limit < 200 ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
           Cargar más
         </button>
       ) : null}

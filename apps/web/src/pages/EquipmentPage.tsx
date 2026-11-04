@@ -347,8 +347,8 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
           </ul>
         )}
       </section>
-          {items.length >= limit ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          {items.length >= limit && limit < 200 ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
           Cargar más
         </button>
       ) : null}

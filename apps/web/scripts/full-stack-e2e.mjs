@@ -187,6 +187,12 @@ try {
   api.stderr?.on('data', (chunk) => process.stderr.write(`[api] ${chunk}`));
   api.on('exit', (code) => console.error(`[api] terminó con ${code}`));
   await waitFor(`http://127.0.0.1:${API_PORT}/api/health/ready`);
+  const docsResponse = await fetch(`http://127.0.0.1:${API_PORT}/api/docs`);
+  const docsHtml = await docsResponse.text();
+  const cssResponse = await fetch(`http://127.0.0.1:${API_PORT}/api/docs/swagger-ui.css`);
+  if (!docsResponse.ok || !docsHtml.includes('/api/docs/swagger-ui.css') || !cssResponse.ok) {
+    throw new Error('Swagger UI local no está sirviendo sus assets');
+  }
 
   vite = spawn('pnpm', ['exec', 'vite', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
     cwd: WEB_DIR,
