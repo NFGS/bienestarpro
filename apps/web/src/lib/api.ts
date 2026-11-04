@@ -766,17 +766,7 @@ export interface NotificationPreferenceRow {
   quietHoursEnd: string | null;
 }
 
-export interface NotificationRow {
-  id: string;
-  type: string;
-  recipientName: string | null;
-  recipientEmail: string | null;
-  status: string;
-  channelEffective: string | null;
-  attempts: number;
-  lastError: string | null;
-  createdAt: string;
-}
+export type NotificationRow = components['schemas']['NotificationResponseDto'];
 
 export interface TemplateRow {
   id: string;
@@ -898,23 +888,9 @@ export function updateTemplate(
 
 // ---------- Noticias y campañas (M6) ----------
 
-export interface PublicationSegment {
-  segmentType: string;
-  segmentValue: string;
-}
+export type PublicationSegment = components['schemas']['PublicationSegmentResponseDto'];
 
-export interface PublicationRow {
-  id: string;
-  type: string;
-  title: string;
-  content: string;
-  status: string;
-  publishedAt: string | null;
-  createdAt: string;
-  segments: PublicationSegment[];
-  /** Solo la gestión (superadmin y coordinación) recibe los totales agregados (SEG-16). */
-  totals?: { views: number; reads: number; clicks: number };
-}
+export type PublicationRow = components['schemas']['PublicationResponseDto'];
 
 export function listPublications(token: string): Promise<PublicationRow[]> {
   return request<PublicationRow[]>('/publications', {
@@ -963,52 +939,15 @@ export function addPublicationMetric(
 
 // ---------- Encuestas (M7) ----------
 
-export interface SurveySegment {
-  segmentType: string;
-  segmentValue: string;
-}
+export type SurveySegment = components['schemas']['SurveySegmentResponseDto'];
 
-export interface QuestionOptionRow {
-  id: string;
-  label: string;
-}
+export type QuestionOptionRow = components['schemas']['SurveyOptionResponseDto'];
 
-export interface SurveyQuestionRow {
-  id: string;
-  text: string;
-  type: string;
-  required: boolean;
-  scaleMin: number | null;
-  scaleMax: number | null;
-  options: QuestionOptionRow[];
-}
+export type SurveyQuestionRow = components['schemas']['SurveyQuestionResponseDto'];
 
-export interface SurveyRow {
-  id: string;
-  title: string;
-  description: string;
-  anonymous: boolean;
-  status: string;
-  minResponses: number;
-  publishedAt: string | null;
-  createdAt: string;
-  questionCount: number;
-  totalResponses: number;
-  segments: SurveySegment[];
-}
+export type SurveyRow = components['schemas']['SurveyResponseDto'];
 
-export interface SurveyDetail {
-  id: string;
-  title: string;
-  description: string;
-  anonymous: boolean;
-  status: string;
-  minResponses: number;
-  publishedAt: string | null;
-  totalResponses: number;
-  segments: SurveySegment[];
-  questions: SurveyQuestionRow[];
-}
+export type SurveyDetail = components['schemas']['SurveyDetailResponseDto'];
 
 export interface QuestionInput {
   text: string;
@@ -1019,15 +958,7 @@ export interface QuestionInput {
   scaleMax?: number;
 }
 
-export interface AvailableSurvey {
-  id: string;
-  title: string;
-  description: string;
-  anonymous: boolean;
-  publishedAt: string | null;
-  answered: boolean;
-  questions: SurveyQuestionRow[];
-}
+export type AvailableSurvey = components['schemas']['AvailableSurveyResponseDto'];
 
 export interface ResultQuestion {
   id: string;
@@ -1184,84 +1115,17 @@ export async function downloadSurveyCsv(
 
 // ---------- Reuniones y agenda (M8) ----------
 
-export interface MeetingInviteeRow {
-  id: string;
-  inviteeType: string;
-  inviteeId: string;
-  rsvpStatus: string;
-  respondedAt: string | null;
-  name: string | null;
-  email: string | null;
-  groupCode: string | null;
-}
+export type MeetingInviteeRow = components['schemas']['MeetingInviteeResponseDto'];
 
-export interface MeetingCommitmentRow {
-  id: string;
-  text: string;
-  done: boolean;
-}
+export type MeetingCommitmentRow = components['schemas']['MeetingCommitmentResponseDto'];
 
-export interface MeetingMinutesRow {
-  id: string;
-  meetingId: string;
-  topics: string;
-  attendees: string[];
-  commitments: MeetingCommitmentRow[];
-  createdAt: string;
-  updatedAt: string;
-}
+export type MeetingMinutesRow = components['schemas']['MeetingMinutesResponseDto'];
 
-export interface MeetingRow {
-  id: string;
-  title: string;
-  description: string;
-  startsAt: string;
-  endsAt: string | null;
-  location: string;
-  status: string;
-  organizerId: string;
-  organizerName: string | null;
-  reminderAt: string | null;
-  reminderSentAt: string | null;
-  createdAt: string;
-  inviteesTotal: number;
-  groupsTotal: number;
-  confirmed: number;
-  pending: number;
-  rejected: number;
-  hasMinutes: boolean;
-}
+export type MeetingRow = components['schemas']['MeetingResponseDto'];
 
-export interface MeetingDetail {
-  id: string;
-  title: string;
-  description: string;
-  startsAt: string;
-  endsAt: string | null;
-  location: string;
-  status: string;
-  organizerId: string;
-  organizerName: string | null;
-  reminderAt: string | null;
-  reminderSentAt: string | null;
-  createdAt: string;
-  myRsvpStatus: string | null;
-  invitees: MeetingInviteeRow[];
-  minutes: MeetingMinutesRow | null;
-  minutesRevisions: number;
-}
+export type MeetingDetail = components['schemas']['MeetingDetailResponseDto'];
 
-export interface InvitedMeetingRow {
-  id: string;
-  title: string;
-  description: string;
-  startsAt: string;
-  endsAt: string | null;
-  location: string;
-  status: string;
-  myRsvpStatus: string;
-  hasMinutes: boolean;
-}
+export type InvitedMeetingRow = components['schemas']['InvitedMeetingResponseDto'];
 
 export interface MeetingInviteeInput {
   inviteeType: 'usuario' | 'ficha';
@@ -1502,17 +1366,7 @@ export function setCenterModule(
 
 // ---------- M11 IA Local ----------
 
-export interface AiDocumentRow {
-  id: string;
-  title: string;
-  sourceName: string | null;
-  sourceType: string;
-  sizeBytes: number;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
-  chunks: number;
-}
+export type AiDocumentRow = components['schemas']['AiDocumentResponseDto'];
 
 export interface AiCitation {
   number: number;
@@ -1666,42 +1520,11 @@ export function downloadReportCsv(token: string): Promise<void> {
 
 // ---------- M3 Control de equipos portátiles ----------
 
-export interface EquipmentLoanSummary {
-  id: string;
-  borrowerName: string;
-  borrowerDocument: string;
-  borrowerType: string;
-  loanedAt: string;
-  dueAt: string | null;
-  overdue: boolean;
-}
+export type EquipmentLoanSummary = components['schemas']['EquipmentLoanSummaryResponseDto'];
 
-export interface EquipmentRow {
-  id: string;
-  code: string;
-  name: string;
-  description: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  loan: EquipmentLoanSummary | null;
-}
+export type EquipmentRow = components['schemas']['EquipmentResponseDto'];
 
-export interface EquipmentLoanRow {
-  id: string;
-  equipmentId: string;
-  equipmentCode: string;
-  equipmentName: string;
-  borrowerName: string;
-  borrowerDocument: string;
-  borrowerType: string;
-  loanedAt: string;
-  dueAt: string | null;
-  returnedAt: string | null;
-  status: string;
-  notes: string | null;
-  overdue: boolean;
-}
+export type EquipmentLoanRow = components['schemas']['EquipmentLoanResponseDto'];
 
 export function listEquipment(token: string): Promise<EquipmentRow[]> {
   return request<EquipmentRow[]>('/equipment', { headers: authHeaders(token) });

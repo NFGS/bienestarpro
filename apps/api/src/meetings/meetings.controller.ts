@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -29,6 +30,11 @@ import {
   UpdateMeetingDto,
   UpsertMinutesDto,
 } from './dto/meetings.dto';
+import {
+  InvitedMeetingResponseDto,
+  MeetingDetailResponseDto,
+  MeetingResponseDto,
+} from '../contracts/response-dtos';
 import { MeetingsService } from './meetings.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -41,11 +47,13 @@ export class MeetingsController {
 
   /** CU-31: mis invitaciones como convocado. */
   @Get('invited')
+  @ApiOkResponse({ type: InvitedMeetingResponseDto, isArray: true })
   invited(@Req() request: AuthenticatedRequest) {
     return this.meetings.invited(request.user as AuthenticatedUser);
   }
 
   @Get()
+  @ApiOkResponse({ type: MeetingResponseDto, isArray: true })
   @Roles(...MANAGE_ROLES)
   list(@Req() request: AuthenticatedRequest) {
     return this.meetings.list(request.user as AuthenticatedUser);
@@ -62,6 +70,7 @@ export class MeetingsController {
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: MeetingDetailResponseDto })
   get(
     @Param('id', ParseUUIDPipe) id: string,
     @Req() request: AuthenticatedRequest,

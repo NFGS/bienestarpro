@@ -1700,6 +1700,17 @@ export interface components {
         NotificationReceiptDto: {
             status: string;
         };
+        NotificationResponseDto: {
+            id: string;
+            type: string;
+            recipientName: string | null;
+            recipientEmail: string | null;
+            status: string;
+            channelEffective: string | null;
+            attempts: number;
+            lastError: string | null;
+            createdAt: string;
+        };
         PushSubscriptionDto: {
             endpoint: string;
             p256dh: string;
@@ -1707,6 +1718,25 @@ export interface components {
         };
         RemovePushSubscriptionDto: {
             endpoint: string;
+        };
+        EquipmentLoanSummaryResponseDto: {
+            id: string;
+            borrowerName: string;
+            borrowerDocument: string;
+            borrowerType: string;
+            loanedAt: string;
+            dueAt: string | null;
+            overdue: boolean;
+        };
+        EquipmentResponseDto: {
+            id: string;
+            code: string;
+            name: string;
+            description: string;
+            status: string;
+            createdAt: string;
+            updatedAt: string;
+            loan: components["schemas"]["EquipmentLoanSummaryResponseDto"] | null;
         };
         CreateKioskEntryDto: {
             ownerName: string;
@@ -1721,6 +1751,21 @@ export interface components {
             document: string;
             name: string;
             consentAt: string;
+        };
+        EquipmentLoanResponseDto: {
+            id: string;
+            equipmentId: string;
+            equipmentCode: string;
+            equipmentName: string;
+            borrowerName: string;
+            borrowerDocument: string;
+            borrowerType: string;
+            loanedAt: string;
+            dueAt: string | null;
+            returnedAt: string | null;
+            status: string;
+            notes: string | null;
+            overdue: boolean;
         };
         CreateEquipmentDto: {
             code: string;
@@ -1802,6 +1847,26 @@ export interface components {
             token: string;
             attending: boolean;
         };
+        PublicationSegmentResponseDto: {
+            segmentType: string;
+            segmentValue: string;
+        };
+        PublicationTotalsResponseDto: {
+            views: number;
+            reads: number;
+            clicks: number;
+        };
+        PublicationResponseDto: {
+            id: string;
+            type: string;
+            title: string;
+            content: string;
+            status: string;
+            publishedAt: string | null;
+            createdAt: string;
+            segments: components["schemas"]["PublicationSegmentResponseDto"][];
+            totals?: components["schemas"]["PublicationTotalsResponseDto"];
+        };
         CreatePublicationDto: {
             type: string;
             title: string;
@@ -1814,20 +1879,144 @@ export interface components {
         PublicationMetricDto: {
             event: string;
         };
+        SurveyOptionResponseDto: {
+            id: string;
+            label: string;
+        };
+        SurveyQuestionResponseDto: {
+            id: string;
+            text: string;
+            type: string;
+            required: boolean;
+            scaleMin: number | null;
+            scaleMax: number | null;
+            options: components["schemas"]["SurveyOptionResponseDto"][];
+        };
+        AvailableSurveyResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            anonymous: boolean;
+            publishedAt: string | null;
+            answered: boolean;
+            questions: components["schemas"]["SurveyQuestionResponseDto"][];
+        };
+        SurveySegmentResponseDto: {
+            segmentType: string;
+            segmentValue: string;
+        };
+        SurveyResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            anonymous: boolean;
+            status: string;
+            minResponses: number;
+            publishedAt: string | null;
+            createdAt: string;
+            questionCount: number;
+            totalResponses: number;
+            segments: components["schemas"]["SurveySegmentResponseDto"][];
+        };
         CreateSurveyDto: {
             title: string;
             description: string;
             anonymous: boolean;
         };
+        SurveyDetailResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            anonymous: boolean;
+            status: string;
+            minResponses: number;
+            publishedAt: string | null;
+            totalResponses: number;
+            segments: components["schemas"]["SurveySegmentResponseDto"][];
+            questions: components["schemas"]["SurveyQuestionResponseDto"][];
+        };
         UpdateSurveyDto: Record<string, never>;
         SubmitSurveyDto: {
             answers: string[];
+        };
+        InvitedMeetingResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            startsAt: string;
+            endsAt: string | null;
+            location: string;
+            status: string;
+            myRsvpStatus: string;
+            hasMinutes: boolean;
+        };
+        MeetingResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            startsAt: string;
+            endsAt: string | null;
+            location: string;
+            status: string;
+            organizerId: string;
+            organizerName: string | null;
+            reminderAt: string | null;
+            reminderSentAt: string | null;
+            createdAt: string;
+            inviteesTotal: number;
+            groupsTotal: number;
+            confirmed: number;
+            pending: number;
+            rejected: number;
+            hasMinutes: boolean;
         };
         CreateMeetingDto: {
             title: string;
             startsAt: string;
             location: string;
             invitees: string[];
+        };
+        MeetingInviteeResponseDto: {
+            id: string;
+            inviteeType: string;
+            inviteeId: string;
+            rsvpStatus: string;
+            respondedAt: string | null;
+            name: string | null;
+            email: string | null;
+            groupCode: string | null;
+        };
+        MeetingCommitmentResponseDto: {
+            id: string;
+            text: string;
+            done: boolean;
+        };
+        MeetingMinutesResponseDto: {
+            id: string;
+            meetingId: string;
+            topics: string;
+            attendees: string[];
+            commitments: components["schemas"]["MeetingCommitmentResponseDto"][];
+            createdAt: string;
+            updatedAt: string;
+        };
+        MeetingDetailResponseDto: {
+            id: string;
+            title: string;
+            description: string;
+            startsAt: string;
+            endsAt: string | null;
+            location: string;
+            status: string;
+            organizerId: string;
+            organizerName: string | null;
+            reminderAt: string | null;
+            reminderSentAt: string | null;
+            createdAt: string;
+            myRsvpStatus: string | null;
+            invitees: components["schemas"]["MeetingInviteeResponseDto"][];
+            minutes: components["schemas"]["MeetingMinutesResponseDto"] | null;
+            minutesRevisions: number;
         };
         UpdateMeetingDto: Record<string, never>;
         CancelMeetingDto: Record<string, never>;
@@ -1841,6 +2030,17 @@ export interface components {
         };
         CommitmentStatusDto: {
             done: boolean;
+        };
+        AiDocumentResponseDto: {
+            id: string;
+            title: string;
+            sourceName: string | null;
+            sourceType: string;
+            sizeBytes: number;
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+            chunks: number;
         };
         CreateAiDocumentDto: {
             title: string;
@@ -2860,7 +3060,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["NotificationResponseDto"][];
+                };
             };
         };
     };
@@ -2936,7 +3138,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EquipmentResponseDto"][];
+                };
             };
         };
     };
@@ -3116,7 +3320,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["EquipmentLoanResponseDto"][];
+                };
             };
         };
     };
@@ -3489,7 +3695,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PublicationResponseDto"][];
+                };
             };
         };
     };
@@ -3743,7 +3951,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AvailableSurveyResponseDto"][];
+                };
             };
         };
     };
@@ -3760,7 +3970,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SurveyResponseDto"][];
+                };
             };
         };
     };
@@ -3800,7 +4012,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["SurveyDetailResponseDto"];
+                };
             };
         };
     };
@@ -3939,7 +4153,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["InvitedMeetingResponseDto"][];
+                };
             };
         };
     };
@@ -3956,7 +4172,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MeetingResponseDto"][];
+                };
             };
         };
     };
@@ -3996,7 +4214,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MeetingDetailResponseDto"];
+                };
             };
         };
     };
@@ -4148,7 +4368,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["AiDocumentResponseDto"][];
+                };
             };
         };
     };

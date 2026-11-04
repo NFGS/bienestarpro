@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -26,6 +27,7 @@ import {
   SchedulePublicationDto,
   UpdatePublicationDto,
 } from './dto/publications.dto';
+import { PublicationResponseDto } from '../contracts/response-dtos';
 import { PublicationsService } from './publications.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -41,6 +43,7 @@ export class PublicationsController {
    * suyo: gestión ve todo; el resto, las publicadas dirigidas a su segmento (SEG-16).
    */
   @Get()
+  @ApiOkResponse({ type: PublicationResponseDto, isArray: true })
   list(@Req() request: AuthenticatedRequest) {
     return this.publications.list(request.user as AuthenticatedUser);
   }

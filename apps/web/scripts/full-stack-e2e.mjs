@@ -7,6 +7,7 @@
  * Requisitos: docker, pnpm, dotfiles de la API; puertos libres.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { createServer as createHttpServer } from 'node:http';
 import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -87,6 +88,7 @@ let vite;
 let browser;
 let context;
 let coordToken;
+let aiSidecar;
 const surveyLearner = {
   email: 'aprendiz.fullstack@bienestarpro.local',
   password: 'AprendizFull123*',
@@ -127,6 +129,42 @@ try {
 
   const webPort = await freePort();
   const origin = `http://127.0.0.1:${webPort}`;
+  aiSidecar = createHttpServer((request, response) => {
+    let raw = '';
+    request.on('data', (chunk) => { raw += chunk; });
+    request.on('end', () => {
+      const body = raw ? JSON.parse(raw) : {};
+      const json = (payload) => {
+        response.writeHead(200, { 'content-type': 'application/json' });
+        response.end(JSON.stringify(payload));
+      };
+      if (request.url === '/chunks') {
+        const chunks = String(body.text ?? '').match(/.{1,80}/gs) ?? [];
+        json({ chunks, tokens: chunks.map((_, index) => index + 1) });
+        return;
+      }
+      if (request.url === '/embeddings') {
+        json({ vectors: (body.texts ?? []).map((_, index) => Array.from({ length: 1024 }, (__, position) => position === index % 1024 ? 1 : 0)) });
+        return;
+      }
+      if (request.url === '/extract') {
+        json({ text: Buffer.from(body.content_base64 ?? '', 'base64').toString('utf8'), source_type: 'txt' });
+        return;
+      }
+      if (request.url === '/rag/generate') {
+        json({ answer: 'Respuesta simulada.', citations: [], found: false });
+        return;
+      }
+      if (request.url === '/classify') {
+        json({ tema: null, tono: null, valido: true });
+        return;
+      }
+      response.writeHead(404).end();
+    });
+  });
+  await new Promise((resolve) => aiSidecar.listen(0, '127.0.0.1', resolve));
+  const aiPort = aiSidecar.address().port;
+
   api = spawn('node', ['apps/api/dist/main.js'], {
     cwd: ROOT,
     env: {
@@ -135,6 +173,7 @@ try {
       NODE_ENV: 'development',
       HOST: '127.0.0.1',
       PORT: String(API_PORT),
+      AI_SIDECAR_URL: `http://127.0.0.1:${aiPort}`,
       CORS_ORIGINS: origin,
       MEETINGS_SCHEDULER_ENABLED: 'false',
       REPORTS_SCHEDULER_ENABLED: 'false',
@@ -271,6 +310,17 @@ try {
     questions: [{ text: '¿Cómo fue la atención?', type: 'unica', required: true, options: [{ label: 'Excelente' }, { label: 'Regular' }] }],
   });
   await apiCall(`/surveys/${survey.id}/publish`, {});
+  const aiDocument = await apiCall('/ai/documents', {
+    title: 'Documento M11 full-stack',
+    sourceType: 'txt',
+    content: 'Contenido inicial suficiente para el documento de prueba M11.',
+  });
+  const reindexed = await apiCall(`/ai/documents/${aiDocument.id}`, {
+    content: 'Contenido actualizado y suficiente para reindexar el documento M11.',
+  }, 'PATCH');
+  if (reindexed.version !== 2) {
+    throw new Error(`M11: se esperaba versión 2, llegó ${reindexed.version}`);
+  }
 
   await page.evaluate(() => { window.location.hash = '/inicio'; });
   await page.getByRole('heading', { name: /Hola,/ }).waitFor();
@@ -286,9 +336,10 @@ try {
   await page.getByText(/Respuestas enviadas/).waitFor();
   await page.getByText('Ya respondiste esta encuesta.').waitFor();
 
-  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3 + offline real + encuesta)');
+  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3 + offline real + encuesta + M11)');
 } finally {
   await browser?.close();
+  if (aiSidecar) await new Promise((resolve) => aiSidecar.close(resolve));
   if (vite?.pid) {
     try {
       process.kill(-vite.pid, 'SIGTERM');

@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -32,6 +33,7 @@ import {
   UpdateEquipmentStatusDto,
   UpsertVisitorDto,
 } from './dto/equipment.dto';
+import { EquipmentLoanResponseDto, EquipmentResponseDto } from '../contracts/response-dtos';
 import { EquipmentService } from './equipment.service';
 
 const READ_ROLES: AppRole[] = [
@@ -55,6 +57,7 @@ export class EquipmentController {
   constructor(private readonly equipment: EquipmentService) {}
 
   @Get()
+  @ApiOkResponse({ type: EquipmentResponseDto, isArray: true })
   @Roles(...READ_ROLES)
   list(@Req() request: AuthenticatedRequest) {
     return this.equipment.list(request.user as AuthenticatedUser);
@@ -137,6 +140,7 @@ export class EquipmentController {
   }
 
   @Get('loans')
+  @ApiOkResponse({ type: EquipmentLoanResponseDto, isArray: true })
   @Roles(...READ_ROLES)
   loans(
     @Req() request: AuthenticatedRequest,

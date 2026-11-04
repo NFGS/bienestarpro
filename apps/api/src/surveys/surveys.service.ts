@@ -11,7 +11,7 @@ import type { AuthenticatedUser } from '../auth/auth.service';
 import { findLearnerForAccount } from '../common/learner-account';
 import { resolveSegmentLearners, validateSegment } from '../common/segments';
 import { isUniqueViolation } from '../db/db-errors';
-import { DbService, type Database } from '../db/db.module';
+import { DbService } from '../db/db.module';
 import {
   consents,
   groups,
@@ -27,11 +27,11 @@ import { NotificationsService } from '../notifications/notifications.service';
 import {
   CreateSurveyDto,
   SubmitSurveyDto,
-  SurveyQuestionDto,
   UpdateSurveyDto,
 } from './dto/surveys.dto';
 
 import { aggregateQuestions, csvCell } from './survey-reporting';
+import { insertSurveyQuestions, optionsForSurvey } from './survey-questions';
 
 /**
  * CU-27 a CU-29 — RF-33 a RF-35: encuestas (M7).
@@ -120,7 +120,7 @@ export class SurveysService {
           .from(surveyQuestions)
           .where(eq(surveyQuestions.surveyId, id))
           .orderBy(asc(surveyQuestions.position)),
-        this.optionsFor(db, id),
+        optionsForSurvey(db, id),
         db.select().from(surveySegments).where(eq(surveySegments.surveyId, id)),
         db
           .select({ total: sql<number>`count(*)::int` })
@@ -144,59 +144,6 @@ export class SurveysService {
     });
   }
 
-  private async optionsFor(db: Database, surveyId: string) {
-    const ids = await db
-      .select({ id: surveyQuestions.id })
-      .from(surveyQuestions)
-      .where(eq(surveyQuestions.surveyId, surveyId));
-    if (ids.length === 0) {
-      return [];
-    }
-    return db
-      .select()
-      .from(surveyOptions)
-      .where(
-        inArray(
-          surveyOptions.questionId,
-          ids.map((question) => question.id),
-        ),
-      )
-      .orderBy(asc(surveyOptions.position));
-  }
-
-  private async insertQuestions(
-    db: Database,
-    centerId: string,
-    surveyId: string,
-    questions: SurveyQuestionDto[],
-  ): Promise<void> {
-    for (const [position, question] of questions.entries()) {
-      const [row] = await db
-        .insert(surveyQuestions)
-        .values({
-          centerId,
-          surveyId,
-          position,
-          text: question.text,
-          type: question.type,
-          required: question.required ?? true,
-          scaleMin: question.type === 'escala' ? (question.scaleMin ?? 1) : null,
-          scaleMax: question.type === 'escala' ? (question.scaleMax ?? 5) : null,
-        })
-        .returning();
-      if (question.type !== 'escala' && (question.options?.length ?? 0) > 0) {
-        await db.insert(surveyOptions).values(
-          question.options!.map((option, index) => ({
-            centerId,
-            questionId: row.id,
-            position: index,
-            label: option.label,
-          })),
-        );
-      }
-    }
-  }
-
   async create(dto: CreateSurveyDto, actor: AuthenticatedUser) {
     const centerId = this.tenant(actor);
     const created = await this.dbService.withTenant(centerId, async (db) => {
@@ -214,7 +161,7 @@ export class SurveysService {
           authorId: actor.id,
         })
         .returning();
-      await this.insertQuestions(db, centerId, row.id, dto.questions ?? []);
+      await insertSurveyQuestions(db, centerId, row.id, dto.questions ?? []);
       if (dto.segments && dto.segments.length > 0) {
         await db.insert(surveySegments).values(
           dto.segments.map((segment) => ({
@@ -284,7 +231,7 @@ export class SurveysService {
             .delete(surveyQuestions)
             .where(eq(surveyQuestions.surveyId, id));
         }
-        await this.insertQuestions(db, centerId, id, dto.questions);
+        await insertSurveyQuestions(db, centerId, id, dto.questions);
       }
       if (dto.segments !== undefined) {
         for (const segment of dto.segments) {
@@ -338,7 +285,7 @@ export class SurveysService {
           'Agrega al menos una pregunta antes de publicar',
         );
       }
-      const options = await this.optionsFor(db, id);
+      const options = await optionsForSurvey(db, id);
       for (const question of questions) {
         if (question.type === 'escala') {
           if (
@@ -611,7 +558,7 @@ export class SurveysService {
         .select()
         .from(surveyQuestions)
         .where(eq(surveyQuestions.surveyId, id));
-      const options = await this.optionsFor(db, id);
+      const options = await optionsForSurvey(db, id);
       const answersByQuestion = new Map(
         dto.answers.map((answer) => [answer.questionId, answer]),
       );
@@ -799,7 +746,7 @@ export class SurveysService {
         .from(surveyQuestions)
         .where(eq(surveyQuestions.surveyId, id))
         .orderBy(asc(surveyQuestions.position));
-      const options = await this.optionsFor(db, id);
+      const options = await optionsForSurvey(db, id);
 
       const surveyMeta = {
         id: survey.id,

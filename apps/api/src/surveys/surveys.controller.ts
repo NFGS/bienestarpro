@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -26,6 +27,11 @@ import {
   SubmitSurveyDto,
   UpdateSurveyDto,
 } from './dto/surveys.dto';
+import {
+  AvailableSurveyResponseDto,
+  SurveyDetailResponseDto,
+  SurveyResponseDto,
+} from '../contracts/response-dtos';
 import { SurveysService } from './surveys.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -43,11 +49,13 @@ export class SurveysController {
 
   /** CU-28: encuestas publicadas aplicables al aprendiz autenticado. */
   @Get('available')
+  @ApiOkResponse({ type: AvailableSurveyResponseDto, isArray: true })
   available(@Req() request: AuthenticatedRequest) {
     return this.surveys.available(request.user as AuthenticatedUser);
   }
 
   @Get()
+  @ApiOkResponse({ type: SurveyResponseDto, isArray: true })
   @Roles(...MANAGE_ROLES)
   list(@Req() request: AuthenticatedRequest) {
     return this.surveys.list(request.user as AuthenticatedUser);
@@ -63,6 +71,7 @@ export class SurveysController {
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: SurveyDetailResponseDto })
   @Roles(...MANAGE_ROLES)
   get(
     @Param('id', ParseUUIDPipe) id: string,

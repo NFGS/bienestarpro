@@ -1216,7 +1216,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1290,7 +1300,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquipmentResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1519,7 +1539,17 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EquipmentLoanResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2006,7 +2036,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicationResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2303,7 +2343,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailableSurveyResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2317,7 +2367,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SurveyResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2362,7 +2422,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyDetailResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2532,7 +2599,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitedMeetingResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2546,7 +2623,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MeetingResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2591,7 +2678,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDetailResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2799,7 +2893,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AiDocumentResponseDto"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -3443,6 +3547,53 @@
           "status"
         ]
       },
+      "NotificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "recipientName": {
+            "type": "string",
+            "nullable": true
+          },
+          "recipientEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "channelEffective": {
+            "type": "string",
+            "nullable": true
+          },
+          "attempts": {
+            "type": "number"
+          },
+          "lastError": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "recipientName",
+          "recipientEmail",
+          "status",
+          "channelEffective",
+          "attempts",
+          "lastError",
+          "createdAt"
+        ]
+      },
       "PushSubscriptionDto": {
         "type": "object",
         "properties": {
@@ -3471,6 +3622,87 @@
         },
         "required": [
           "endpoint"
+        ]
+      },
+      "EquipmentLoanSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "borrowerName": {
+            "type": "string"
+          },
+          "borrowerDocument": {
+            "type": "string"
+          },
+          "borrowerType": {
+            "type": "string"
+          },
+          "loanedAt": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "borrowerName",
+          "borrowerDocument",
+          "borrowerType",
+          "loanedAt",
+          "dueAt",
+          "overdue"
+        ]
+      },
+      "EquipmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "loan": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EquipmentLoanSummaryResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "loan"
         ]
       },
       "CreateKioskEntryDto": {
@@ -3524,6 +3756,68 @@
           "document",
           "name",
           "consentAt"
+        ]
+      },
+      "EquipmentLoanResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "equipmentId": {
+            "type": "string"
+          },
+          "equipmentCode": {
+            "type": "string"
+          },
+          "equipmentName": {
+            "type": "string"
+          },
+          "borrowerName": {
+            "type": "string"
+          },
+          "borrowerDocument": {
+            "type": "string"
+          },
+          "borrowerType": {
+            "type": "string"
+          },
+          "loanedAt": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "returnedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "equipmentId",
+          "equipmentCode",
+          "equipmentName",
+          "borrowerName",
+          "borrowerDocument",
+          "borrowerType",
+          "loanedAt",
+          "dueAt",
+          "returnedAt",
+          "status",
+          "notes",
+          "overdue"
         ]
       },
       "CreateEquipmentDto": {
@@ -3801,6 +4095,86 @@
           "attending"
         ]
       },
+      "PublicationSegmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "segmentType": {
+            "type": "string"
+          },
+          "segmentValue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "segmentType",
+          "segmentValue"
+        ]
+      },
+      "PublicationTotalsResponseDto": {
+        "type": "object",
+        "properties": {
+          "views": {
+            "type": "number"
+          },
+          "reads": {
+            "type": "number"
+          },
+          "clicks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "views",
+          "reads",
+          "clicks"
+        ]
+      },
+      "PublicationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicationSegmentResponseDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PublicationTotalsResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "content",
+          "status",
+          "publishedAt",
+          "createdAt",
+          "segments"
+        ]
+      },
       "CreatePublicationDto": {
         "type": "object",
         "properties": {
@@ -3846,6 +4220,170 @@
           "event"
         ]
       },
+      "SurveyOptionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "SurveyQuestionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "scaleMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "scaleMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyOptionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "type",
+          "required",
+          "scaleMin",
+          "scaleMax",
+          "options"
+        ]
+      },
+      "AvailableSurveyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "answered": {
+            "type": "boolean"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "anonymous",
+          "publishedAt",
+          "answered",
+          "questions"
+        ]
+      },
+      "SurveySegmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "segmentType": {
+            "type": "string"
+          },
+          "segmentValue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "segmentType",
+          "segmentValue"
+        ]
+      },
+      "SurveyResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "minResponses": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "questionCount": {
+            "type": "number"
+          },
+          "totalResponses": {
+            "type": "number"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveySegmentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "anonymous",
+          "status",
+          "minResponses",
+          "publishedAt",
+          "createdAt",
+          "questionCount",
+          "totalResponses",
+          "segments"
+        ]
+      },
       "CreateSurveyDto": {
         "type": "object",
         "properties": {
@@ -3865,6 +4403,60 @@
           "anonymous"
         ]
       },
+      "SurveyDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "anonymous": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "minResponses": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalResponses": {
+            "type": "number"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveySegmentResponseDto"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "anonymous",
+          "status",
+          "minResponses",
+          "publishedAt",
+          "totalResponses",
+          "segments",
+          "questions"
+        ]
+      },
       "UpdateSurveyDto": {
         "type": "object",
         "properties": {}
@@ -3881,6 +4473,133 @@
         },
         "required": [
           "answers"
+        ]
+      },
+      "InvitedMeetingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "myRsvpStatus": {
+            "type": "string"
+          },
+          "hasMinutes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "startsAt",
+          "endsAt",
+          "location",
+          "status",
+          "myRsvpStatus",
+          "hasMinutes"
+        ]
+      },
+      "MeetingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "organizerId": {
+            "type": "string"
+          },
+          "organizerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reminderAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reminderSentAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "inviteesTotal": {
+            "type": "number"
+          },
+          "groupsTotal": {
+            "type": "number"
+          },
+          "confirmed": {
+            "type": "number"
+          },
+          "pending": {
+            "type": "number"
+          },
+          "rejected": {
+            "type": "number"
+          },
+          "hasMinutes": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "startsAt",
+          "endsAt",
+          "location",
+          "status",
+          "organizerId",
+          "organizerName",
+          "reminderAt",
+          "reminderSentAt",
+          "createdAt",
+          "inviteesTotal",
+          "groupsTotal",
+          "confirmed",
+          "pending",
+          "rejected",
+          "hasMinutes"
         ]
       },
       "CreateMeetingDto": {
@@ -3907,6 +4626,194 @@
           "startsAt",
           "location",
           "invitees"
+        ]
+      },
+      "MeetingInviteeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "inviteeType": {
+            "type": "string"
+          },
+          "inviteeId": {
+            "type": "string"
+          },
+          "rsvpStatus": {
+            "type": "string"
+          },
+          "respondedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "inviteeType",
+          "inviteeId",
+          "rsvpStatus",
+          "respondedAt",
+          "name",
+          "email",
+          "groupCode"
+        ]
+      },
+      "MeetingCommitmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "done"
+        ]
+      },
+      "MeetingMinutesResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "meetingId": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "string"
+          },
+          "attendees": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeetingCommitmentResponseDto"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "meetingId",
+          "topics",
+          "attendees",
+          "commitments",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "MeetingDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "organizerId": {
+            "type": "string"
+          },
+          "organizerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "reminderAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reminderSentAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "myRsvpStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "invitees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeetingInviteeResponseDto"
+            }
+          },
+          "minutes": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MeetingMinutesResponseDto"
+              }
+            ]
+          },
+          "minutesRevisions": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "startsAt",
+          "endsAt",
+          "location",
+          "status",
+          "organizerId",
+          "organizerName",
+          "reminderAt",
+          "reminderSentAt",
+          "createdAt",
+          "myRsvpStatus",
+          "invitees",
+          "minutes",
+          "minutesRevisions"
         ]
       },
       "UpdateMeetingDto": {
@@ -3962,6 +4869,50 @@
         },
         "required": [
           "done"
+        ]
+      },
+      "AiDocumentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "version": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "chunks": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "sourceName",
+          "sourceType",
+          "sizeBytes",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "chunks"
         ]
       },
       "CreateAiDocumentDto": {

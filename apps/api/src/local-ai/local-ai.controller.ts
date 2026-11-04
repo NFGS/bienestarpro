@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -27,6 +28,7 @@ import {
   QueryAiDto,
   ReindexAiDocumentDto,
 } from './dto/local-ai.dto';
+import { AiDocumentResponseDto } from '../contracts/response-dtos';
 import { LocalAiService } from './local-ai.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -43,6 +45,7 @@ export class LocalAiController {
   constructor(private readonly localAi: LocalAiService) {}
 
   @Get('documents')
+  @ApiOkResponse({ type: AiDocumentResponseDto, isArray: true })
   @Roles(...MANAGE_ROLES)
   documents(@Req() request: AuthenticatedRequest) {
     return this.localAi.listDocuments(request.user as AuthenticatedUser);

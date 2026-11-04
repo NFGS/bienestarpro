@@ -89,8 +89,27 @@ const HASHES: Partial<Record<View, string>> = {
 const VIEW_BY_HASH = new Map(
   Object.entries(HASHES).map(([view, hash]) => [hash, view as View]),
 );
-const parseView = (hash: string): View | null =>
-  VIEW_BY_HASH.get(hash.replace(/^#/, '')) ?? null;
+const DETAIL_ROUTES: { prefix: string; view: View }[] = [
+  { prefix: '/fichas/detalle/', view: 'group-detail' },
+  { prefix: '/refrigerios/detalle/', view: 'event-detail' },
+  { prefix: '/refrigerios/entrega/', view: 'delivery' },
+  { prefix: '/reuniones/detalle/', view: 'meeting-detail' },
+];
+const detailIdFromHash = (hash: string): string | null => {
+  const clean = hash.replace(/^#/, '');
+  for (const route of DETAIL_ROUTES) {
+    if (clean.startsWith(route.prefix)) {
+      const id = clean.slice(route.prefix.length).split('/')[0];
+      return id ? decodeURIComponent(id) : null;
+    }
+  }
+  return null;
+};
+const parseView = (hash: string): View | null => {
+  const clean = hash.replace(/^#/, '');
+  const detail = DETAIL_ROUTES.find((route) => clean.startsWith(route.prefix));
+  return detail?.view ?? VIEW_BY_HASH.get(clean) ?? null;
+};
 const formatView = (view: View): string => HASHES[view] ?? '/inicio';
 
 const MANAGER_ROLES = ['superadmin', 'coordinacion'];
@@ -301,12 +320,24 @@ function Views({ session, onLogout }: ViewsProps) {
   const [selectedMeetingId, setSelectedMeetingId] = useState<string | null>(null);
   const modules = useModules();
 
-  // Un enlace directo a una vista de detalle no trae el id: vuelve a su lista.
+  // Los enlaces profundos traen el id en la URL.
   useEffect(() => {
-    if (view === 'group-detail' && !selectedGroupId) queueMicrotask(() => setView('groups'));
-    if (view === 'event-detail' && !selectedEventId) queueMicrotask(() => setView('events'));
-    if (view === 'delivery' && !selectedEventId) queueMicrotask(() => setView('events'));
-    if (view === 'meeting-detail' && !selectedMeetingId) queueMicrotask(() => setView('meetings'));
+    const id = detailIdFromHash(window.location.hash);
+    if (!id) return;
+    queueMicrotask(() => {
+      if (view === 'group-detail') setSelectedGroupId(id);
+      if (view === 'event-detail' || view === 'delivery') setSelectedEventId(id);
+      if (view === 'meeting-detail') setSelectedMeetingId(id);
+    });
+  }, [view]);
+
+  // Una vista de detalle sin id (ni en estado ni en la URL) vuelve a su lista.
+  useEffect(() => {
+    const hashId = detailIdFromHash(window.location.hash);
+    if (view === 'group-detail' && !selectedGroupId && !hashId) queueMicrotask(() => setView('groups'));
+    if (view === 'event-detail' && !selectedEventId && !hashId) queueMicrotask(() => setView('events'));
+    if (view === 'delivery' && !selectedEventId && !hashId) queueMicrotask(() => setView('events'));
+    if (view === 'meeting-detail' && !selectedMeetingId && !hashId) queueMicrotask(() => setView('meetings'));
   }, [view, selectedGroupId, selectedEventId, selectedMeetingId, setView]);
 
   useEffect(() => {
@@ -364,7 +395,7 @@ function Views({ session, onLogout }: ViewsProps) {
         onBack={() => setView('home')}
         onOpen={(groupId) => {
           setSelectedGroupId(groupId);
-          setView('group-detail');
+          window.location.hash = `/fichas/detalle/${encodeURIComponent(groupId)}`;
         }}
       />
     );
@@ -399,7 +430,7 @@ function Views({ session, onLogout }: ViewsProps) {
         onBack={() => setView('home')}
         onOpen={(eventId) => {
           setSelectedEventId(eventId);
-          setView('event-detail');
+          window.location.hash = `/refrigerios/detalle/${encodeURIComponent(eventId)}`;
         }}
       />
     );
@@ -414,7 +445,7 @@ function Views({ session, onLogout }: ViewsProps) {
         onBack={() => setView('events')}
         onDeliver={(eventId) => {
           setSelectedEventId(eventId);
-          setView('delivery');
+          window.location.hash = `/refrigerios/entrega/${encodeURIComponent(eventId)}`;
         }}
       />
     );
@@ -425,7 +456,10 @@ function Views({ session, onLogout }: ViewsProps) {
       <DeliveryPage
         token={session.accessToken}
         eventId={selectedEventId}
-        onBack={() => setView('event-detail')}
+        onBack={() => {
+          if (selectedEventId) window.location.hash = `/refrigerios/detalle/${encodeURIComponent(selectedEventId)}`;
+          else setView('events');
+        }}
       />
     );
   }
@@ -479,7 +513,7 @@ function Views({ session, onLogout }: ViewsProps) {
         onBack={() => setView('home')}
         onOpen={(meetingId) => {
           setSelectedMeetingId(meetingId);
-          setView('meeting-detail');
+          window.location.hash = `/reuniones/detalle/${encodeURIComponent(meetingId)}`;
         }}
       />
     ) : (
@@ -488,7 +522,7 @@ function Views({ session, onLogout }: ViewsProps) {
         onBack={() => setView('home')}
         onOpen={(meetingId) => {
           setSelectedMeetingId(meetingId);
-          setView('meeting-detail');
+          window.location.hash = `/reuniones/detalle/${encodeURIComponent(meetingId)}`;
         }}
       />
     );

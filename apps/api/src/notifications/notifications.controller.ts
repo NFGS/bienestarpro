@@ -1,3 +1,4 @@
+import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
   Controller,
@@ -29,6 +30,7 @@ import {
   PreferencesDto,
   UpdateTemplateDto,
 } from './dto/notifications.dto';
+import { NotificationResponseDto } from '../contracts/response-dtos';
 import { NotificationsService } from './notifications.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -137,6 +139,7 @@ export class NotificationsController {
    * `GET /notifications` con el origen `event`; sigue en M1 (`snacks`).
    */
   @Get('events/:id/notifications')
+  @ApiOkResponse({ type: NotificationResponseDto, isArray: true })
   @Roles(...ACUSES_ROLES)
   @ModuleGate('snacks')
   listEventNotifications(
