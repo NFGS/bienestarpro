@@ -179,7 +179,34 @@ try {
   await page.getByRole('button', { name: 'Informes' }).click();
   await page.getByRole('heading', { name: 'Informes' }).waitFor();
 
-  console.log('E2E full-stack: OK (auth + publicación + informes con API real)');
+  // Kiosco real: el módulo M3 nace inactivo; se habilita en la base y se crea un equipo.
+  const centerId = run('docker', [
+    'exec', pg, 'psql', '-U', 'bienestarpro', '-d', 'bienestarpro', '-tAc',
+    `select center_id from users where email = '${DEMO_EMAIL}'`,
+  ]).stdout.trim();
+  run('docker', [
+    'exec', pg, 'psql', '-U', 'bienestarpro', '-d', 'bienestarpro', '-c',
+    `insert into center_modules (center_id, module_key, enabled)
+       values ('${centerId}', 'equipment', true)
+       on conflict (center_id, module_key) do update set enabled = true;
+     insert into equipment (center_id, code, name, serial, owner_name, owner_document, owner_type)
+       values ('${centerId}', 'FULL-E2E-1', 'Portátil E2E', 'SN-FULL-E2E', 'Ana E2E', '9001', 'aprendiz')
+       on conflict (center_id, code) do update set serial = excluded.serial;`,
+  ]);
+  // La caché de módulos es de 30 s por proceso; se espera antes de recargar.
+  await new Promise((resolve) => setTimeout(resolve, 31_000));
+  await page.evaluate(() => { window.location.hash = '/inicio'; });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByRole('heading', { name: /Hola,/ }).waitFor();
+  await page.getByRole('button', { name: 'Equipos' }).click();
+  await page.getByRole('heading', { name: 'Kiosco de portería' }).waitFor();
+  await page.getByLabel('Serial del equipo').fill('SN-FULL-E2E');
+  await page.getByLabel('Nombre del propietario').fill('Ana E2E');
+  await page.locator('#kiosk-document').fill('9001');
+  await page.getByRole('button', { name: 'Registrar ingreso' }).click();
+  await page.getByText('Ingreso registrado.').waitFor();
+
+  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3)');
 } finally {
   await browser?.close();
   if (vite?.pid) {
