@@ -44,6 +44,7 @@ function consentState(
 
 export default function GroupDetailPage({ token, role, groupId, onBack }: Props) {
   const [detail, setDetail] = useState<GroupDetail | null>(null);
+  const [learnerLimit, setLearnerLimit] = useState(50);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -331,7 +332,7 @@ export default function GroupDetailPage({ token, role, groupId, onBack }: Props)
           <p className="muted">Aún no hay aprendices en esta ficha.</p>
         ) : (
           <ul className="admin__list">
-            {detail.learners.map((learner) => {
+            {detail.learners.slice(0, learnerLimit).map((learner) => {
               const consent = consentState(detail.consents, learner.id);
               const activeConsent = detail.consents.find(
                 (item) => item.learnerId === learner.id && item.revokedAt === null,
@@ -505,6 +506,15 @@ export default function GroupDetailPage({ token, role, groupId, onBack }: Props)
             })}
           </ul>
         )}
+        {detail.learners.length > learnerLimit ? (
+          <button
+            className="btn btn--secondary"
+            type="button"
+            onClick={() => setLearnerLimit((current) => current + 50)}
+          >
+            Cargar más aprendices
+          </button>
+        ) : null}
       </section>
 
       <section className="card">
