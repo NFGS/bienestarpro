@@ -167,7 +167,19 @@ try {
     throw new Error(`estado inesperado tras TOTP:\n${body}`);
   }
 
-  console.log('E2E full-stack: OK (PostgreSQL + Redis + API + Vite + TOTP real)');
+  await page.getByRole('button', { name: 'Noticias' }).click();
+  await page.getByLabel('Título').fill('Noticia full-stack');
+  await page.getByLabel('Contenido').fill('Contenido creado contra la API real.');
+  await page.getByRole('button', { name: 'Crear publicación' }).click();
+  await page.getByText('Publicación creada en borrador').waitFor();
+  await page.getByRole('button', { name: 'Publicar' }).click();
+  await page.getByText(/Publicada:/).waitFor();
+
+  await page.getByRole('button', { name: 'Volver' }).click();
+  await page.getByRole('button', { name: 'Informes' }).click();
+  await page.getByRole('heading', { name: 'Informes' }).waitFor();
+
+  console.log('E2E full-stack: OK (auth + publicación + informes con API real)');
 } finally {
   await browser?.close();
   if (vite?.pid) {
