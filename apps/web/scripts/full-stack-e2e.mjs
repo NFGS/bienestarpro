@@ -85,6 +85,7 @@ let redis;
 let api;
 let vite;
 let browser;
+let context;
 
 function stopContainer(name) {
   spawnSync('docker', ['stop', name], { stdio: 'ignore' });
@@ -151,7 +152,8 @@ try {
   await waitFor(`${origin}/`);
 
   browser = await chromium.launch();
-  const page = await browser.newPage();
+  context = await browser.newContext();
+  const page = await context.newPage();
   await page.goto(`${origin}/`, { waitUntil: 'domcontentloaded' });
   await page.getByLabel('Documento o correo').fill(DEMO_EMAIL);
   await page.getByLabel('Contraseña').fill(DEMO_PASSWORD);
@@ -196,7 +198,7 @@ try {
   // La caché de módulos es de 30 s por proceso; se espera antes de recargar.
   await new Promise((resolve) => setTimeout(resolve, 31_000));
   await page.evaluate(() => { window.location.hash = '/inicio'; });
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.reload({ waitUntil: 'commit' });
   await page.getByRole('heading', { name: /Hola,/ }).waitFor();
   await page.getByRole('button', { name: 'Equipos' }).click();
   await page.getByRole('heading', { name: 'Kiosco de portería' }).waitFor();
@@ -206,7 +208,14 @@ try {
   await page.getByRole('button', { name: 'Registrar ingreso' }).click();
   await page.getByText('Ingreso registrado.').waitFor();
 
-  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3)');
+  await context.setOffline(true);
+  await page.getByRole('button', { name: 'Registrar salida' }).click();
+  await page.getByText(/Sin conexión: la salida quedó en la cola local/).waitFor();
+  await context.setOffline(false);
+  await page.waitForFunction(() => navigator.onLine);
+  await page.getByText(/operación\(es\) sincronizada/).waitFor({ timeout: 30_000 });
+
+  console.log('E2E full-stack: OK (auth + publicación + informes + kiosco M3 + offline real)');
 } finally {
   await browser?.close();
   if (vite?.pid) {
