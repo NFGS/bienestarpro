@@ -1,6 +1,7 @@
 import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
+  Query,
   Controller,
   Get,
   HttpCode,
@@ -28,6 +29,7 @@ import {
   UpdatePublicationDto,
 } from './dto/publications.dto';
 import { PublicationResponseDto } from '../contracts/response-dtos';
+import { PaginationQueryDto } from '../common/pagination.dto';
 import { PublicationsService } from './publications.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -44,8 +46,11 @@ export class PublicationsController {
    */
   @Get()
   @ApiOkResponse({ type: PublicationResponseDto, isArray: true })
-  list(@Req() request: AuthenticatedRequest) {
-    return this.publications.list(request.user as AuthenticatedUser);
+  list(
+    @Query() query: PaginationQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.publications.list(request.user as AuthenticatedUser, query);
   }
 
   @Post()

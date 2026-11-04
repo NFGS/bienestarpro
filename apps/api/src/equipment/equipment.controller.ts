@@ -33,6 +33,7 @@ import {
   UpdateEquipmentStatusDto,
   UpsertVisitorDto,
 } from './dto/equipment.dto';
+import { PaginationQueryDto } from '../common/pagination.dto';
 import { EquipmentLoanResponseDto, EquipmentResponseDto } from '../contracts/response-dtos';
 import { EquipmentService } from './equipment.service';
 
@@ -59,8 +60,11 @@ export class EquipmentController {
   @Get()
   @ApiOkResponse({ type: EquipmentResponseDto, isArray: true })
   @Roles(...READ_ROLES)
-  list(@Req() request: AuthenticatedRequest) {
-    return this.equipment.list(request.user as AuthenticatedUser);
+  list(
+    @Query() query: PaginationQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.equipment.list(request.user as AuthenticatedUser, query);
   }
 
   @Get('kiosk/inside')

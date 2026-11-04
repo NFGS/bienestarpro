@@ -23,6 +23,7 @@ interface Props {
 
 export default function EventsPage({ token, onBack, onOpen }: Props) {
   const [events, setEvents] = useState<EventRow[]>([]);
+  const [limit, setLimit] = useState(50);
   const [status, setStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -32,14 +33,14 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
 
   const load = useCallback(async () => {
     try {
-      setEvents(await listEvents(token, status || undefined));
+      setEvents(await listEvents(token, status || undefined, { limit }));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudieron cargar los eventos.');
     } finally {
       setLoading(false);
     }
-  }, [token, status]);
+  }, [token, status, limit]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -193,6 +194,11 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-    </main>
+          {events.length >= limit ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          Cargar más
+        </button>
+      ) : null}
+</main>
   );
 }

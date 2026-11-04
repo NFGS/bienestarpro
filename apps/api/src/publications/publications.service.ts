@@ -13,6 +13,7 @@ import {
   segmentsIncludeReader,
   validateSegment,
 } from '../common/segments';
+import { pageOf, type PaginationQueryDto } from '../common/pagination.dto';
 import { DbService } from '../db/db.module';
 import {
   publicationMetrics,
@@ -63,15 +64,18 @@ export class PublicationsService {
    * lo incluye (sin segmentos = todo el centro; con segmentos, ser aprendiz de ese
    * segmento), sin borradores ni conteos.
    */
-  async list(actor: AuthenticatedUser) {
+  async list(actor: AuthenticatedUser, query?: PaginationQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     const manager = this.isManager(actor);
     return this.dbService.withTenant(centerId, async (db) => {
       const rows = await db
         .select()
         .from(publications)
         .where(manager ? undefined : eq(publications.status, 'publicada'))
-        .orderBy(desc(publications.createdAt));
+        .orderBy(desc(publications.createdAt))
+        .limit(page.limit)
+        .offset(page.offset);
       if (rows.length === 0) {
         return [];
       }

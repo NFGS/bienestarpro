@@ -33,6 +33,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   });
   const canManage = MANAGE_ROLES.includes(role);
   const [items, setItems] = useState<EquipmentRow[]>([]);
+  const [limit, setLimit] = useState(50);
   const [loans, setLoans] = useState<EquipmentLoanRow[]>([]);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -57,7 +58,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   const load = useCallback(async (): Promise<void> => {
     try {
       const [inventory, history] = await Promise.all([
-        listEquipment(token),
+        listEquipment(token, { limit }),
         listEquipmentLoans(token),
       ]);
       setItems(inventory);
@@ -65,7 +66,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
     } catch (err) {
       setError(describeError(err, 'No se pudo cargar el inventario.'));
     }
-  }, [token]);
+  }, [token, limit]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -346,6 +347,11 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
           </ul>
         )}
       </section>
-    </main>
+          {items.length >= limit ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          Cargar más
+        </button>
+      ) : null}
+</main>
   );
 }

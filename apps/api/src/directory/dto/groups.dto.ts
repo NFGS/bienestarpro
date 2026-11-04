@@ -11,7 +11,9 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export const JOURNEYS = ['manana', 'tarde', 'noche'] as const;
 
-export class GroupQueryDto {
+import { PaginationQueryDto } from '../../common/pagination.dto';
+
+export class GroupQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn([...JOURNEYS])
   journey?: string;

@@ -20,6 +20,20 @@ function apiUrl(path: string): string {
   return `${API_URL}${path}`;
 }
 
+export interface PageParams {
+  limit?: number;
+  offset?: number;
+}
+
+function pageQuery(page?: PageParams): string {
+  if (!page) return '';
+  const query = new URLSearchParams();
+  if (page.limit !== undefined) query.set('limit', String(page.limit));
+  if (page.offset !== undefined) query.set('offset', String(page.offset));
+  const value = query.toString();
+  return value ? `?${value}` : '';
+}
+
 
 export type { ModuleKey, MyModule, MyModulesResponse, SessionResponse, SessionUser };
 /** Respuesta de ingreso, renovación y cambio de contraseña (ADR-0021, SEG-11/SEG-12). */
@@ -450,11 +464,13 @@ export function updateProgram(
 
 export function listGroups(
   token: string,
-  params?: { journey?: string; programId?: string },
+  params?: { journey?: string; programId?: string } & PageParams,
 ): Promise<GroupRow[]> {
   const query = [
     params?.journey ? `journey=${encodeURIComponent(params.journey)}` : '',
     params?.programId ? `programId=${encodeURIComponent(params.programId)}` : '',
+    params?.limit !== undefined ? `limit=${params.limit}` : '',
+    params?.offset !== undefined ? `offset=${params.offset}` : '',
   ]
     .filter(Boolean)
     .join('&');
@@ -646,8 +662,17 @@ export interface DeliveryResult {
   idempotent: boolean;
 }
 
-export function listEvents(token: string, status?: string): Promise<EventRow[]> {
-  return request<EventRow[]>(`/events${status ? `?status=${status}` : ''}`, {
+export function listEvents(
+  token: string,
+  status?: string,
+  page?: PageParams,
+): Promise<EventRow[]> {
+  const query = new URLSearchParams();
+  if (status) query.set('status', status);
+  if (page?.limit !== undefined) query.set('limit', String(page.limit));
+  if (page?.offset !== undefined) query.set('offset', String(page.offset));
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  return request<EventRow[]>(`/events${suffix}`, {
     headers: authHeaders(token),
   });
 }
@@ -892,8 +917,11 @@ export type PublicationSegment = components['schemas']['PublicationSegmentRespon
 
 export type PublicationRow = components['schemas']['PublicationResponseDto'];
 
-export function listPublications(token: string): Promise<PublicationRow[]> {
-  return request<PublicationRow[]>('/publications', {
+export function listPublications(
+  token: string,
+  page?: PageParams,
+): Promise<PublicationRow[]> {
+  return request<PublicationRow[]>(`/publications${pageQuery(page)}`, {
     headers: authHeaders(token),
   });
 }
@@ -1132,8 +1160,13 @@ export interface MeetingInviteeInput {
   inviteeId: string;
 }
 
-export function listMeetings(token: string): Promise<MeetingRow[]> {
-  return request<MeetingRow[]>('/meetings', { headers: authHeaders(token) });
+export function listMeetings(
+  token: string,
+  page?: PageParams,
+): Promise<MeetingRow[]> {
+  return request<MeetingRow[]>(`/meetings${pageQuery(page)}`, {
+    headers: authHeaders(token),
+  });
 }
 
 export function listInvitedMeetings(
@@ -1526,8 +1559,13 @@ export type EquipmentRow = components['schemas']['EquipmentResponseDto'];
 
 export type EquipmentLoanRow = components['schemas']['EquipmentLoanResponseDto'];
 
-export function listEquipment(token: string): Promise<EquipmentRow[]> {
-  return request<EquipmentRow[]>('/equipment', { headers: authHeaders(token) });
+export function listEquipment(
+  token: string,
+  page?: PageParams,
+): Promise<EquipmentRow[]> {
+  return request<EquipmentRow[]>(`/equipment${pageQuery(page)}`, {
+    headers: authHeaders(token),
+  });
 }
 
 export function createEquipment(

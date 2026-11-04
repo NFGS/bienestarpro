@@ -8,6 +8,7 @@ import { and, desc, eq, gte, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { isUniqueViolation } from '../db/db-errors';
+import { pageOf, type PaginationQueryDto } from '../common/pagination.dto';
 import { DbService } from '../db/db.module';
 import {
   equipment as equipmentTable,
@@ -43,14 +44,17 @@ export class EquipmentService {
     return actor.centerId;
   }
 
-  async list(actor: AuthenticatedUser) {
+  async list(actor: AuthenticatedUser, query?: PaginationQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     return this.dbService.withTenant(centerId, async (db) => {
       const items = await db
         .select()
         .from(equipmentTable)
         .where(eq(equipmentTable.centerId, centerId))
-        .orderBy(equipmentTable.code);
+        .orderBy(equipmentTable.code)
+        .limit(page.limit)
+        .offset(page.offset);
       if (items.length === 0) return [];
       const active = await db
         .select()

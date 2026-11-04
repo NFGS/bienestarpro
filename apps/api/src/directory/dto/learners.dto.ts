@@ -16,7 +16,9 @@ import {
 } from '../../common/consent';
 import { NormalizeEmail } from '../../common/email';
 
-export class LearnerQueryDto {
+import { PaginationQueryDto } from '../../common/pagination.dto';
+
+export class LearnerQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   groupId?: string;

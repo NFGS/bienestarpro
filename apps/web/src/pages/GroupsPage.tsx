@@ -23,6 +23,7 @@ interface Props {
 
 export default function GroupsPage({ token, onBack, onOpen }: Props) {
   const [groups, setGroups] = useState<GroupRow[]>([]);
+  const [limit, setLimit] = useState(50);
   const [programs, setPrograms] = useState<ProgramRow[]>([]);
   const [journey, setJourney] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
   const load = useCallback(async () => {
     try {
       const [groupList, programList] = await Promise.all([
-        listGroups(token, journey ? { journey } : undefined),
+        listGroups(token, journey ? { journey, limit } : { limit }),
         listPrograms(token),
       ]);
       setGroups(groupList);
@@ -53,7 +54,7 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [token, journey]);
+  }, [token, journey, limit]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -305,6 +306,11 @@ export default function GroupsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-    </main>
+          {groups.length >= limit ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          Cargar más
+        </button>
+      ) : null}
+</main>
   );
 }

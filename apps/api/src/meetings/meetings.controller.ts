@@ -1,6 +1,7 @@
 import { ApiOkResponse } from '@nestjs/swagger';
 import {
   Body,
+  Query,
   Controller,
   Get,
   HttpCode,
@@ -35,6 +36,7 @@ import {
   MeetingDetailResponseDto,
   MeetingResponseDto,
 } from '../contracts/response-dtos';
+import { PaginationQueryDto } from '../common/pagination.dto';
 import { MeetingsService } from './meetings.service';
 
 const MANAGE_ROLES: AppRole[] = ['superadmin', 'coordinacion'];
@@ -55,8 +57,11 @@ export class MeetingsController {
   @Get()
   @ApiOkResponse({ type: MeetingResponseDto, isArray: true })
   @Roles(...MANAGE_ROLES)
-  list(@Req() request: AuthenticatedRequest) {
-    return this.meetings.list(request.user as AuthenticatedUser);
+  list(
+    @Query() query: PaginationQueryDto,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.meetings.list(request.user as AuthenticatedUser, query);
   }
 
   /** CU-30: agenda y notifica a los convocados. */

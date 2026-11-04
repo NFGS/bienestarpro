@@ -11,6 +11,7 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { CenterModulesService } from '../center-modules/center-modules.service';
 import { hasValidConsent } from '../common/consent';
+import { pageOf } from '../common/pagination.dto';
 import { taughtGroupIds } from '../common/instructor-scope';
 import { DbService, type Database } from '../db/db.module';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -264,6 +265,7 @@ export class EventsService {
 
   async list(actor: AuthenticatedUser, query: EventQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     return this.dbService.withTenant(centerId, async (db) => {
       const conditions = [];
       if (query.status) {
@@ -273,7 +275,9 @@ export class EventsService {
         .select()
         .from(events)
         .where(and(...conditions))
-        .orderBy(desc(events.date), desc(events.createdAt));
+        .orderBy(desc(events.date), desc(events.createdAt))
+        .limit(page.limit)
+        .offset(page.offset);
       if (eventRows.length === 0) {
         return [];
       }

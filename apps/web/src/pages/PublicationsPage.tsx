@@ -25,6 +25,7 @@ interface Props {
 
 export default function PublicationsPage({ token, role, onBack }: Props) {
   const [publications, setPublications] = useState<PublicationRow[]>([]);
+  const [limit, setLimit] = useState(50);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [programs, setPrograms] = useState<ProgramRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -43,7 +44,7 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
   const load = useCallback(async () => {
     try {
       const [publicationRows, groupRows, programRows] = await Promise.all([
-        listPublications(token),
+        listPublications(token, { limit }),
         listGroups(token),
         listPrograms(token),
       ]);
@@ -56,7 +57,7 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, limit]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -298,6 +299,11 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
           </ul>
         )}
       </section>
-    </main>
+          {publications.length >= limit ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          Cargar más
+        </button>
+      ) : null}
+</main>
   );
 }

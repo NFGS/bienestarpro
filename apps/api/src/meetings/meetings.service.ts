@@ -13,6 +13,7 @@ import type { AuthenticatedUser } from '../auth/auth.service';
 import { CenterModulesService } from '../center-modules/center-modules.service';
 import { resolveSegmentLearners } from '../common/segments';
 import { DbService, type Database } from '../db/db.module';
+import { pageOf, type PaginationQueryDto } from '../common/pagination.dto';
 import {
   centers,
   groups,
@@ -172,13 +173,16 @@ export class MeetingsService {
     return enqueued.queued;
   }
 
-  async list(actor: AuthenticatedUser) {
+  async list(actor: AuthenticatedUser, query?: PaginationQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     return this.dbService.withTenant(centerId, async (db) => {
       const rows = await db
         .select()
         .from(meetings)
-        .orderBy(desc(meetings.startsAt));
+        .orderBy(desc(meetings.startsAt))
+        .limit(page.limit)
+        .offset(page.offset);
       if (rows.length === 0) {
         return [];
       }

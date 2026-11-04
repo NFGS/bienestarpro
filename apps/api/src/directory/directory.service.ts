@@ -10,9 +10,11 @@ import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { hasValidConsent, type ConsentSubjectType } from '../common/consent';
 import { normalizeEmail } from '../common/email';
+import { pageOf } from '../common/pagination.dto';
 import { taughtGroupIds } from '../common/instructor-scope';
 import { linkableUserId } from '../common/learner-account';
-import { isUniqueViolation, uniqueViolationConstraint } from '../db/db-errors';
+import { isUniqueViolation } from '../db/db-errors';
+import { learnerConflict } from './directory-errors';
 import { DbService, type Database } from '../db/db.module';
 import {
   consents,
@@ -53,23 +55,6 @@ const PUBLIC_CONSENT_COLUMNS = {
   grantedAt: consents.grantedAt,
   revokedAt: consents.revokedAt,
 };
-
-/** 409 que dice qué dato del aprendiz se repite dentro del centro. */
-function learnerConflict(error: unknown): ConflictException | undefined {
-  if (!isUniqueViolation(error)) {
-    return undefined;
-  }
-  switch (uniqueViolationConstraint(error)) {
-    case 'learners_center_email_unique':
-      return new ConflictException('Ya existe un aprendiz con ese correo en el centro');
-    case 'learners_user_id_unique':
-      return new ConflictException(
-        'La cuenta con ese correo ya está vinculada a otro aprendiz del centro',
-      );
-    default:
-      return new ConflictException('Ya existe un aprendiz con ese documento en el centro');
-  }
-}
 
 /**
  * CU-06 a CU-09 / RF-06 a RF-11 — Directorio maestro (M9).
@@ -169,6 +154,7 @@ export class DirectoryService {
 
   async listGroups(actor: AuthenticatedUser, query: GroupQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     return this.dbService.withTenant(centerId, async (db) => {
       const conditions = [];
       if (query.journey) {
@@ -188,7 +174,9 @@ export class DirectoryService {
             eq(groupInstructors.groupId, groups.id),
           )
           .where(and(...conditions))
-          .orderBy(asc(groups.code));
+          .orderBy(asc(groups.code))
+          .limit(page.limit)
+          .offset(page.offset);
         return rows.map((row) => ({
           ...row.group,
           programName: row.programName,
@@ -199,7 +187,9 @@ export class DirectoryService {
         .from(groups)
         .innerJoin(programs, eq(groups.programId, programs.id))
         .where(and(...conditions))
-        .orderBy(asc(groups.code));
+        .orderBy(asc(groups.code))
+        .limit(page.limit)
+        .offset(page.offset);
       return rows.map((row) => ({ ...row.group, programName: row.programName }));
     });
   }
@@ -359,6 +349,7 @@ export class DirectoryService {
 
   async listLearners(actor: AuthenticatedUser, query: LearnerQueryDto) {
     const centerId = this.tenant(actor);
+    const page = pageOf(query);
     return this.dbService.withTenant(centerId, async (db) => {
       const conditions = [];
       if (query.groupId) {
@@ -373,7 +364,9 @@ export class DirectoryService {
         .select()
         .from(learners)
         .where(and(...conditions))
-        .orderBy(asc(learners.fullName));
+        .orderBy(asc(learners.fullName))
+        .limit(page.limit)
+        .offset(page.offset);
     });
   }
 

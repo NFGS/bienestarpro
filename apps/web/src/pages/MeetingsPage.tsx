@@ -33,6 +33,7 @@ function formatDateTime(iso: string): string {
 /** CU-30 (RF-36): agenda de reuniones desde coordinación. */
 export default function MeetingsPage({ token, onBack, onOpen }: Props) {
   const [meetings, setMeetings] = useState<MeetingRow[]>([]);
+  const [limit, setLimit] = useState(50);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +53,7 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
   const load = useCallback(async () => {
     try {
       const [meetingRows, userRows, groupRows] = await Promise.all([
-        listMeetings(token),
+        listMeetings(token, { limit }),
         listUsers(token),
         listGroups(token),
       ]);
@@ -67,7 +68,7 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, limit]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -357,6 +358,11 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-    </main>
+          {meetings.length >= limit ? (
+        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => current + 50)}>
+          Cargar más
+        </button>
+      ) : null}
+</main>
   );
 }

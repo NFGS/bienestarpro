@@ -33,7 +33,9 @@ export class CreateEventDto {
   reminderAt?: string;
 }
 
-export class EventQueryDto {
+import { PaginationQueryDto } from '../../common/pagination.dto';
+
+export class EventQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['borrador', 'activo', 'cerrado'])
   status?: string;

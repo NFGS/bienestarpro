@@ -310,6 +310,8 @@ try {
     questions: [{ text: '¿Cómo fue la atención?', type: 'unica', required: true, options: [{ label: 'Excelente' }, { label: 'Regular' }] }],
   });
   await apiCall(`/surveys/${survey.id}/publish`, {});
+  const pagedGroups = await apiCall('/groups?limit=1', undefined, 'GET');
+  if (pagedGroups.length > 1) throw new Error('paginación: /groups?limit=1 devolvió más de una ficha');
   const aiDocument = await apiCall('/ai/documents', {
     title: 'Documento M11 full-stack',
     sourceType: 'txt',
