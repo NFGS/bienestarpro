@@ -23,7 +23,7 @@ interface Props {
 
 export default function EventsPage({ token, onBack, onOpen }: Props) {
   const [events, setEvents] = useState<EventRow[]>([]);
-  const [limit, setLimit] = useState(50);
+  const [hasMore, setHasMore] = useState(false);
   const [status, setStatus] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -33,14 +33,29 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
 
   const load = useCallback(async () => {
     try {
-      setEvents(await listEvents(token, status || undefined, { limit }));
+      const rows = await listEvents(token, status || undefined, { limit: 50 });
+      setEvents(rows);
+      setHasMore(rows.length === 50);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudieron cargar los eventos.');
     } finally {
       setLoading(false);
     }
-  }, [token, status, limit]);
+  }, [token, status]);
+
+  const loadMore = useCallback(async () => {
+    try {
+      const next = await listEvents(token, status || undefined, {
+        limit: 50,
+        offset: events.length,
+      });
+      setEvents((current) => [...current, ...next]);
+      setHasMore(next.length === 50);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar más eventos.');
+    }
+  }, [token, status, events.length]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -194,8 +209,8 @@ export default function EventsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-          {events.length >= limit && limit < 200 ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
+          {hasMore ? (
+        <button className="btn btn--secondary" type="button" onClick={() => void loadMore()}>
           Cargar más
         </button>
       ) : null}

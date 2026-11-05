@@ -25,7 +25,7 @@ interface Props {
 
 export default function PublicationsPage({ token, role, onBack }: Props) {
   const [publications, setPublications] = useState<PublicationRow[]>([]);
-  const [limit, setLimit] = useState(50);
+  const [hasMore, setHasMore] = useState(false);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [programs, setPrograms] = useState<ProgramRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -44,11 +44,12 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
   const load = useCallback(async () => {
     try {
       const [publicationRows, groupRows, programRows] = await Promise.all([
-        listPublications(token, { limit }),
+        listPublications(token, { limit: 50 }),
         listGroups(token),
         listPrograms(token),
       ]);
       setPublications(publicationRows);
+      setHasMore(publicationRows.length === 50);
       setGroups(groupRows);
       setPrograms(programRows);
       setError(null);
@@ -57,7 +58,20 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [token, limit]);
+  }, [token]);
+
+  const loadMore = useCallback(async () => {
+    try {
+      const next = await listPublications(token, {
+        limit: 50,
+        offset: publications.length,
+      });
+      setPublications((current) => [...current, ...next]);
+      setHasMore(next.length === 50);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar más noticias.');
+    }
+  }, [token, publications.length]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -299,8 +313,8 @@ export default function PublicationsPage({ token, role, onBack }: Props) {
           </ul>
         )}
       </section>
-          {publications.length >= limit && limit < 200 ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
+          {hasMore ? (
+        <button className="btn btn--secondary" type="button" onClick={() => void loadMore()}>
           Cargar más
         </button>
       ) : null}

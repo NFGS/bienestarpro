@@ -33,7 +33,7 @@ function formatDateTime(iso: string): string {
 /** CU-30 (RF-36): agenda de reuniones desde coordinación. */
 export default function MeetingsPage({ token, onBack, onOpen }: Props) {
   const [meetings, setMeetings] = useState<MeetingRow[]>([]);
-  const [limit, setLimit] = useState(50);
+  const [hasMore, setHasMore] = useState(false);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [groups, setGroups] = useState<GroupRow[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -53,11 +53,12 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
   const load = useCallback(async () => {
     try {
       const [meetingRows, userRows, groupRows] = await Promise.all([
-        listMeetings(token, { limit }),
+        listMeetings(token, { limit: 50 }),
         listUsers(token),
         listGroups(token),
       ]);
       setMeetings(meetingRows);
+      setHasMore(meetingRows.length === 50);
       setUsers(userRows.filter((user) => user.status === 'activo'));
       setGroups(groupRows.filter((group) => group.status === 'activa'));
       setError(null);
@@ -68,7 +69,17 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [token, limit]);
+  }, [token]);
+
+  const loadMore = useCallback(async () => {
+    try {
+      const next = await listMeetings(token, { limit: 50, offset: meetings.length });
+      setMeetings((current) => [...current, ...next]);
+      setHasMore(next.length === 50);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar más reuniones.');
+    }
+  }, [token, meetings.length]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -358,8 +369,8 @@ export default function MeetingsPage({ token, onBack, onOpen }: Props) {
           </ul>
         )}
       </section>
-          {meetings.length >= limit && limit < 200 ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
+          {hasMore ? (
+        <button className="btn btn--secondary" type="button" onClick={() => void loadMore()}>
           Cargar más
         </button>
       ) : null}

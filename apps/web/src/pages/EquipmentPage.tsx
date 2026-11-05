@@ -33,7 +33,7 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   });
   const canManage = MANAGE_ROLES.includes(role);
   const [items, setItems] = useState<EquipmentRow[]>([]);
-  const [limit, setLimit] = useState(50);
+  const [hasMore, setHasMore] = useState(false);
   const [loans, setLoans] = useState<EquipmentLoanRow[]>([]);
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -58,15 +58,26 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
   const load = useCallback(async (): Promise<void> => {
     try {
       const [inventory, history] = await Promise.all([
-        listEquipment(token, { limit }),
+        listEquipment(token, { limit: 50 }),
         listEquipmentLoans(token),
       ]);
       setItems(inventory);
+      setHasMore(inventory.length === 50);
       setLoans(history);
     } catch (err) {
       setError(describeError(err, 'No se pudo cargar el inventario.'));
     }
-  }, [token, limit]);
+  }, [token]);
+
+  const loadMore = useCallback(async () => {
+    try {
+      const next = await listEquipment(token, { limit: 50, offset: items.length });
+      setItems((current) => [...current, ...next]);
+      setHasMore(next.length === 50);
+    } catch (err) {
+      setError(describeError(err, 'No se pudo cargar más inventario.'));
+    }
+  }, [token, items.length]);
 
   useEffect(() => {
     queueMicrotask(() => void load());
@@ -347,8 +358,8 @@ export default function EquipmentPage({ token, role, onBack, onSignOut }: Props)
           </ul>
         )}
       </section>
-          {items.length >= limit && limit < 200 ? (
-        <button className="btn btn--secondary" type="button" onClick={() => setLimit((current) => Math.min(current + 50, 200))}>
+          {hasMore ? (
+        <button className="btn btn--secondary" type="button" onClick={() => void loadMore()}>
           Cargar más
         </button>
       ) : null}
