@@ -28,10 +28,9 @@ export class CentersService {
     if (!actor.centerId) {
       return [];
     }
-    return this.dbService.db
-      .select()
-      .from(centers)
-      .where(eq(centers.id, actor.centerId));
+    return this.dbService.withTenant(actor.centerId, (db) =>
+      db.select().from(centers).where(eq(centers.id, actor.centerId!)),
+    );
   }
 
   async create(dto: CreateCenterDto, actor: AuthenticatedUser) {

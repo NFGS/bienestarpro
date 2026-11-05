@@ -36,7 +36,7 @@ export class PublicationsScheduler implements OnModuleInit, OnModuleDestroy {
   }
 
   async runNow(options: { centerIds?: readonly string[] } = {}) {
-    const all = await this.db.db.select({ id: centers.id }).from(centers);
+    const all = await this.db.identityDb.select({ id: centers.id }).from(centers);
     const selected = all.filter((center) =>
       options.centerIds ? options.centerIds.includes(center.id) : true,
     );

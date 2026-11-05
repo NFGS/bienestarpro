@@ -36,6 +36,7 @@ function serviceWith(options: {
   const withTenant = vi.fn(async (centerId: string, fn: (db: unknown) => Promise<unknown>) => fn(tenantDb(centerId)));
   const dbService = {
     db: { select: () => ({ from: async () => options.centerIds.map((id) => ({ id })) }) },
+    identityDb: { select: () => ({ from: async () => options.centerIds.map((id) => ({ id })) }) },
     withTenant,
   } as unknown as DbService;
   // Solo `filterEnabled` existe: si el código consultara el módulo por recordatorio (`isEnabled`), fallaría.

@@ -329,7 +329,7 @@ export class CenterModulesService implements OnModuleInit {
 
   /** `centers` no tiene RLS: la existencia del centro se comprueba aquí. */
   private async requireCenter(centerId: string): Promise<void> {
-    const [center] = await this.dbService.db
+    const [center] = await this.dbService.identityDb
       .select({ id: centers.id })
       .from(centers)
       .where(eq(centers.id, centerId))

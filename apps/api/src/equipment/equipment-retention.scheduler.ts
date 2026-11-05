@@ -44,11 +44,11 @@ export class EquipmentRetentionScheduler implements OnModuleInit, OnModuleDestro
 
   async runNow(options: { centerIds?: readonly string[] } = {}) {
     const rows = options.centerIds
-      ? await this.db.db
+      ? await this.db.identityDb
           .select({ id: centers.id })
           .from(centers)
           .where(inArray(centers.id, [...options.centerIds]))
-      : await this.db.db.select({ id: centers.id }).from(centers);
+      : await this.db.identityDb.select({ id: centers.id }).from(centers);
     let deleted = 0;
     let centersProcessed = 0;
     for (const center of rows) {

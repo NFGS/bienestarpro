@@ -78,11 +78,11 @@ export class ReportsScheduler implements OnModuleInit, OnModuleDestroy {
       }
     }
     const centerRows = options.centerIds
-      ? await this.db.db
+      ? await this.db.identityDb
           .select({ id: centers.id, name: centers.name })
           .from(centers)
           .where(inArray(centers.id, [...options.centerIds]))
-      : await this.db.db.select({ id: centers.id, name: centers.name }).from(centers);
+      : await this.db.identityDb.select({ id: centers.id, name: centers.name }).from(centers);
 
     let queued = 0;
     let processed = 0;
@@ -90,10 +90,12 @@ export class ReportsScheduler implements OnModuleInit, OnModuleDestroy {
       if (!(await this.modules.isEnabled(center.id, 'reports'))) {
         continue;
       }
-      const coordinators = await this.db.db
-        .select({ id: users.id, name: users.name, email: users.email })
-        .from(users)
-        .where(and(eq(users.centerId, center.id), eq(users.role, 'coordinacion')));
+      const coordinators = await this.db.withTenant(center.id, (db) =>
+        db
+          .select({ id: users.id, name: users.name, email: users.email })
+          .from(users)
+          .where(and(eq(users.centerId, center.id), eq(users.role, 'coordinacion'))),
+      );
       if (coordinators.length === 0) {
         continue;
       }

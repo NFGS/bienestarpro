@@ -55,9 +55,17 @@ describe('RLS de users (SEG-15)', () => {
     expect([...rows]).toEqual([]);
   });
 
-  it('centers es de lectura global, pero no se modifica sin identidad', async () => {
-    const read = await plain`select id from centers where id = ${ctx.B.id}`;
-    expect([...read]).toHaveLength(1);
+  it('centers solo se lee con contexto propio y no se modifica sin identidad', async () => {
+    const other = await plain.begin(async (tx) => {
+      await tx`select set_config('app.centro_id', ${ctx.A.id}, true)`;
+      return tx`select id from centers where id = ${ctx.B.id}`;
+    });
+    expect([...other]).toEqual([]);
+    const own = await plain.begin(async (tx) => {
+      await tx`select set_config('app.centro_id', ${ctx.A.id}, true)`;
+      return tx`select id from centers where id = ${ctx.A.id}`;
+    });
+    expect([...own]).toHaveLength(1);
     await expect(
       plain`insert into centers (name) values ('Intruso RLS')`,
     ).rejects.toThrow(/row-level security/i);

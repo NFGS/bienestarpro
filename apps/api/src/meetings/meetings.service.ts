@@ -828,7 +828,7 @@ export class MeetingsService {
    * un archivo reclamaría los recordatorios vencidos de los centros de otro.
    */
   async runReminders(options: { centerIds?: readonly string[] } = {}): Promise<number> {
-    const everyCenter = await this.dbService.db.select({ id: centers.id }).from(centers);
+    const everyCenter = await this.dbService.identityDb.select({ id: centers.id }).from(centers);
     const candidates = everyCenter
       .map((center) => center.id)
       .filter((id) => options.centerIds === undefined || options.centerIds.includes(id));

@@ -302,6 +302,13 @@
       "when": 1793688503554,
       "tag": "0042_rls_audit_centers",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1793688503555,
+      "tag": "0043_centers_read_strict",
+      "breakpoints": true
     }
   ]
 }

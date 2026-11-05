@@ -1,0 +1,10 @@
+route:
+  receiver: default
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+
+receivers:
+  - name: default
+    # Conectar aquí el correo, webhook o Slack del piloto.
