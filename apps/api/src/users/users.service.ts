@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { hash } from 'argon2';
 import { randomBytes } from 'node:crypto';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { AuditService } from '../audit/audit.service';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { SessionsService } from '../auth/sessions.service';
@@ -87,7 +87,7 @@ export class UsersService {
   }
 
   /**
-   * `users` no tiene RLS: el aislamiento entre centros depende de este servicio (SEG-15).
+   * `users` tiene RLS por centro; la administración regional usa la conexión de identidad.
    * El superadmin es regional; cualquier otro rol necesita un centro asignado y solo opera
    * sobre él. Sin centro se rechaza (antes quedaba sin filtro o con `centerId` nulo).
    */
@@ -106,8 +106,8 @@ export class UsersService {
     const offset = Math.max(0, query.offset ?? 0);
     const rows =
       actor.role === 'superadmin'
-        ? await this.dbService.db.select().from(users).orderBy(asc(users.name)).limit(limit).offset(offset)
-        : await this.dbService.db
+        ? await this.dbService.identityDb.select().from(users).orderBy(asc(users.name)).limit(limit).offset(offset)
+        : await this.dbService.identityDb
             .select()
             .from(users)
             .where(eq(users.centerId, this.requireCenter(actor)))
@@ -134,7 +134,7 @@ export class UsersService {
       throw new BadRequestException('Indica el centro del usuario');
     }
     if (centerId && actor.role === 'superadmin') {
-      const [center] = await this.dbService.db
+      const [center] = await this.dbService.identityDb
         .select({ id: centers.id })
         .from(centers)
         .where(eq(centers.id, centerId))
@@ -163,7 +163,9 @@ export class UsersService {
       // correo del aprendiz es único por centro, así que es a lo sumo uno; RLS limita el UPDATE al
       // centro. Sin centro (superadmin regional) no hay aprendiz que vincular.
       const { created, linkedLearners } = centerId
-        ? await this.dbService.withTenant(centerId, async (db) => {
+        ? await this.dbService.identityDb.transaction(async (tx) => {
+            await tx.execute(sql`select set_config('app.centro_id', ${centerId}, true)`);
+            const db = tx as unknown as Parameters<Parameters<typeof this.dbService.withTenant>[1]>[0];
             const [row] = await db.insert(users).values(values).returning();
             const linked = await db
               .update(learners)
@@ -173,7 +175,7 @@ export class UsersService {
             return { created: row, linkedLearners: linked.length };
           })
         : {
-            created: (await this.dbService.db.insert(users).values(values).returning())[0],
+            created: (await this.dbService.identityDb.insert(users).values(values).returning())[0],
             linkedLearners: 0,
           };
 
@@ -202,7 +204,7 @@ export class UsersService {
     dto: UpdateUserDto,
     actor: AuthenticatedUser,
   ): Promise<PublicUser> {
-    const [target] = await this.dbService.db
+    const [target] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(eq(users.id, id))
@@ -300,7 +302,7 @@ export class UsersService {
     if (id === actor.id) {
       throw new BadRequestException('No puedes resetear tu propia contraseña por esta vía');
     }
-    const [target] = await this.dbService.db
+    const [target] = await this.dbService.identityDb
       .select({ id: users.id, centerId: users.centerId, email: users.email })
       .from(users)
       .where(eq(users.id, id))
@@ -341,7 +343,7 @@ export class UsersService {
     if (id === actor.id) {
       throw new BadRequestException('No puedes reiniciar tu propio segundo factor');
     }
-    const [target] = await this.dbService.db
+    const [target] = await this.dbService.identityDb
       .select({ id: users.id, centerId: users.centerId, email: users.email })
       .from(users)
       .where(eq(users.id, id))

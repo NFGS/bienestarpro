@@ -7,6 +7,7 @@ import {
 import { sql } from 'drizzle-orm';
 import { drizzle, PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import postgres, { type Sql } from 'postgres';
+import { identityDatabaseUrl } from './identity-url';
 import * as schema from './schema';
 
 export type Database = PostgresJsDatabase<typeof schema>;
@@ -31,7 +32,10 @@ export function databasePoolMax(env: Readonly<Record<string, string | undefined>
 @Injectable()
 export class DbService implements OnApplicationShutdown {
   readonly db: Database;
+  /** Pool separado que solo usan los servicios de identidad (RLS de `users`). */
+  readonly identityDb: Database;
   private readonly client: Sql;
+  private readonly identityClient: Sql;
 
   constructor() {
     const url = process.env.DATABASE_URL;
@@ -39,11 +43,13 @@ export class DbService implements OnApplicationShutdown {
       throw new Error('DATABASE_URL no está definida (revisa apps/api/.env)');
     }
     this.client = postgres(url, { max: databasePoolMax() });
+    this.identityClient = postgres(identityDatabaseUrl(url), { max: 4 });
     this.db = drizzle(this.client, { schema });
+    this.identityDb = drizzle(this.identityClient, { schema });
   }
 
   async onApplicationShutdown(): Promise<void> {
-    await this.client.end();
+    await Promise.all([this.client.end(), this.identityClient.end()]);
   }
 
   /**

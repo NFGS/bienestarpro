@@ -121,7 +121,7 @@ export class AuthService implements OnModuleInit {
     totpCode?: string,
     options: { sharedDevice?: boolean } = {},
   ): Promise<SessionGrant> {
-    const [user] = await this.dbService.db
+    const [user] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(
@@ -151,7 +151,7 @@ export class AuthService implements OnModuleInit {
     }
 
     if (!passwordMatches) {
-      const state = await registerFailedAttempt(this.dbService.db, account.id);
+      const state = await registerFailedAttempt(this.dbService.identityDb, account.id);
       await this.recordFailure(account, identifierInfo, 'credenciales_invalidas', {
         bloqueada: isLockActive(state.lockedUntil),
       });
@@ -193,12 +193,12 @@ export class AuthService implements OnModuleInit {
     // Éxito completo (contraseña y, si el rol lo exige, TOTP): recién ahora se reinicia el
     // contador. Es condicional: no pisa un bloqueo concurrente ni acepta el mismo código dos veces.
     const committed = await commitSuccessfulLogin(
-      this.dbService.db,
+      this.dbService.identityDb,
       account.id,
       totpStep,
     );
     if (!committed) {
-      const [fresh] = await this.dbService.db
+      const [fresh] = await this.dbService.identityDb
         .select({ lockedUntil: users.lockedUntil })
         .from(users)
         .where(eq(users.id, account.id))
@@ -267,7 +267,7 @@ export class AuthService implements OnModuleInit {
     newPassword: string,
     context: { totpVerified: boolean; currentRefreshToken?: string },
   ): Promise<SessionGrant> {
-    const [account] = await this.dbService.db
+    const [account] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(eq(users.id, actor.id))
@@ -279,7 +279,7 @@ export class AuthService implements OnModuleInit {
       throw new AccountLockedException(lockRetryAfterSeconds(account.lockedUntil));
     }
     if (!(await verifyPassword(account.passwordHash, currentPassword))) {
-      const state = await registerFailedAttempt(this.dbService.db, account.id);
+      const state = await registerFailedAttempt(this.dbService.identityDb, account.id);
       await this.audit.record({
         action: 'user.password_change_failed',
         entity: 'user',
@@ -413,7 +413,7 @@ export class AuthService implements OnModuleInit {
     identifierInfo: LoginIdentifierDescription,
     reason: 'totp_invalido' | 'totp_reutilizado',
   ): Promise<never> {
-    const state = await registerFailedAttempt(this.dbService.db, account.id);
+    const state = await registerFailedAttempt(this.dbService.identityDb, account.id);
     await this.recordFailure(account, identifierInfo, reason, {
       bloqueada: isLockActive(state.lockedUntil),
     });
@@ -443,7 +443,7 @@ export class AuthService implements OnModuleInit {
   async startTotpEnrollment(
     actor: AuthenticatedUser,
   ): Promise<{ otpauthUrl: string; secret: string }> {
-    const [row] = await this.dbService.db
+    const [row] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(eq(users.id, actor.id))
@@ -455,7 +455,7 @@ export class AuthService implements OnModuleInit {
       throw new ConflictException('El segundo factor ya está configurado');
     }
     const secret = createOtpSecret();
-    await this.dbService.db
+    await this.dbService.identityDb
       .update(users)
       .set({ totpSecret: encryptSecret(secret) })
       .where(eq(users.id, actor.id));
@@ -475,7 +475,7 @@ export class AuthService implements OnModuleInit {
 
   /** CU-05 / RF-05: activa el segundo factor verificando un código real. */
   async activateTotp(actor: AuthenticatedUser, code: string): Promise<{ ok: true }> {
-    const [row] = await this.dbService.db
+    const [row] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(eq(users.id, actor.id))
@@ -492,7 +492,7 @@ export class AuthService implements OnModuleInit {
     if (!verifyOtpCode(code, secret)) {
       throw new UnauthorizedException('Código de verificación inválido');
     }
-    await this.dbService.db
+    await this.dbService.identityDb
       .update(users)
       .set({ totpEnabledAt: new Date() })
       .where(eq(users.id, actor.id));
@@ -523,7 +523,7 @@ export class AuthService implements OnModuleInit {
   }
 
   async findById(id: string): Promise<AuthenticatedUser | null> {
-    const [user] = await this.dbService.db
+    const [user] = await this.dbService.identityDb
       .select()
       .from(users)
       .where(eq(users.id, id))

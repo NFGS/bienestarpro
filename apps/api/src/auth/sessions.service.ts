@@ -85,7 +85,7 @@ export class SessionsService {
    * TOTP) hace las dos cosas dentro de `fn`.
    */
   runInScope<T>(fn: (tx: Database) => Promise<T>): Promise<T> {
-    return this.dbService.db.transaction(async (tx) => {
+    return this.dbService.identityDb.transaction(async (tx) => {
       await tx.execute(sql`select set_config('app.auth_scope', 'sessions', true)`);
       return fn(tx as unknown as Database);
     });

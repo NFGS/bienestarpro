@@ -63,7 +63,7 @@ export class JwtAuthGuard implements CanActivate {
 
     let user: typeof users.$inferSelect | undefined;
     try {
-      [user] = await this.dbService.db
+      [user] = await this.dbService.identityDb
         .select()
         .from(users)
         .where(eq(users.id, payload.sub))

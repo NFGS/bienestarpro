@@ -607,11 +607,8 @@ describe('Sesiones: renovación rotativa, CSRF y cambio de contraseña (ADR-0021
       const first = await login(A.users.aprendiz.email);
       const accessToken = first.json().accessToken as string;
       const broken = {
-        db: {
-          select() {
-            throw new Error('base caída');
-          },
-        },
+        db: { select() { throw new Error('base caída'); } },
+        identityDb: { select() { throw new Error('base caída'); } },
       } as unknown as DbService;
       const guard = new JwtAuthGuard(jwt(), broken, new Reflector());
       const context = (authorization?: string) =>

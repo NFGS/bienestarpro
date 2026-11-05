@@ -25,7 +25,7 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
-export DATABASE_URL="postgres://bienestarpro_app:bienestarpro_app_dev@127.0.0.1:${PG}/bienestarpro"
+export DATABASE_URL="postgres://bienestarpro_app:bienestarpro_app_dev@127.0.0.1:${PG}/bienestarpro?options=-c%20app.users_scope%3Didentity"
 export MIGRATIONS_DATABASE_URL="postgres://bienestarpro:bienestarpro_dev@127.0.0.1:${PG}/bienestarpro"
 export REDIS_URL="redis://127.0.0.1:${RD}"
 export JWT_SECRET="verificacion-local-no-productivo-0123456789abcdef-xyz"

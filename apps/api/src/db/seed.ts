@@ -40,6 +40,7 @@ import {
   describeLowQuality,
   detectLowQualitySecret,
 } from '../config/secret-quality';
+import { identityDatabaseUrl } from './identity-url';
 import { centers, users } from './schema';
 
 /** Identificadores públicos y sintéticos del modo `--demo` (no son secretos; la clave no está aquí). */
@@ -329,7 +330,7 @@ async function main(): Promise<void> {
       'MIGRATIONS_DATABASE_URL (o DATABASE_URL) no está definida.',
     ]);
   }
-  const client = postgres(url, { max: 1 });
+  const client = postgres(identityDatabaseUrl(url), { max: 1 });
   try {
     const db = drizzle(client);
     if (plan.mode === 'demo') {
