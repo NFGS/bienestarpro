@@ -193,6 +193,10 @@ try {
   if (!docsResponse.ok || !docsHtml.includes('/api/docs/swagger-ui.css') || !cssResponse.ok) {
     throw new Error('Swagger UI local no está sirviendo sus assets');
   }
+  const metricsResponse = await fetch(`http://127.0.0.1:${API_PORT}/api/health/metrics`);
+  if (!metricsResponse.ok || !(await metricsResponse.text()).includes('bienestarpro_http_requests_total')) {
+    throw new Error('Métricas Prometheus no disponibles');
+  }
 
   vite = spawn('pnpm', ['exec', 'vite', '--host', '127.0.0.1', '--port', String(webPort), '--strictPort'], {
     cwd: WEB_DIR,

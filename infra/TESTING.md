@@ -71,3 +71,11 @@ Las claves generadas aquí son solo para probar push. Antes del despliegue:
 2. Reemplazar `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`.
 3. Invalidar suscripciones viejas o pedir re-suscripción.
 4. Verificar que la clave privada nunca llegue al repositorio ni al frontend.
+
+
+## Prueba omitida por diseño
+
+`apps/api/src/local-ai/local-ai.real-rag.integration.spec.ts` se omite cuando no se ejecuta con
+`AI_REAL=1`. Es una prueba de humo real que requiere el sidecar Python y Ollama con el modelo
+cargado; no es un fallo ni una brecha de cobertura unitaria. El E2E full-stack usa un sidecar
+determinista para M11 y sí se ejecuta siempre.
