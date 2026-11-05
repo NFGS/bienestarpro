@@ -250,7 +250,7 @@ describe('Contactos de emergencia M10 (RF-28 y RF-29)', () => {
     expect(forbidden.statusCode).toBe(403);
   });
 
-  /** Lecturas auditadas del aprendiz de la prueba (la bitácora no tiene RLS: se consulta directo). */
+  /** Lecturas auditadas del aprendiz de la prueba (la bitácora tiene RLS: se consulta con contexto). */
   async function readAuditCount(): Promise<number> {
     const rows = await sql`
       select count(*)::int as n from audit_log

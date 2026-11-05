@@ -48,7 +48,7 @@ export async function findLearnerForAccount(
 }
 
 /**
- * Cuenta del centro con ese correo (normalizado), o `null`. `users` no tiene RLS: el centro se
+ * Cuenta del centro con ese correo (normalizado), o `null`. `users` tiene RLS por centro: el centro se
  * filtra de forma explícita y el correo de la cuenta es único, así que hay a lo sumo una.
  */
 export async function findUserIdByEmail(

@@ -4,7 +4,7 @@ import type { Database } from '../db/db.module';
 import { groups, meetings, users } from '../db/schema';
 import { meetingEnd } from './meeting-time';
 
-/** Los convocados deben pertenecer al centro; `users` no tiene RLS (SEG-15). */
+/** Los convocados deben pertenecer al centro; `users` tiene RLS por centro (SEG-15). */
 export async function validateInvitees(
   db: Database,
   centerId: string,

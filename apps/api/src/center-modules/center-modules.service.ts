@@ -305,7 +305,7 @@ export class CenterModulesService implements OnModuleInit {
     return db === undefined ? this.dbService.withTenant(centerId, read) : read(db);
   }
 
-  /** Fecha de creación del centro, solo si algún módulo declara lanzamiento escalonado (`centers` no tiene RLS). */
+  /** Fecha de creación del centro, solo si algún módulo declara lanzamiento escalonado (`centers` tiene RLS por centro). */
   private async readCreatedAt(db: Database, centerId: string): Promise<Date | null> {
     if (!this.hasRollout) {
       return null;
@@ -327,7 +327,7 @@ export class CenterModulesService implements OnModuleInit {
     return new Map(rows.map((row) => [row.key, row.enabled]));
   }
 
-  /** `centers` no tiene RLS: la existencia del centro se comprueba aquí. */
+  /** `centers` tiene RLS por centro: la existencia se comprueba aquí. */
   private async requireCenter(centerId: string): Promise<void> {
     const [center] = await this.dbService.identityDb
       .select({ id: centers.id })

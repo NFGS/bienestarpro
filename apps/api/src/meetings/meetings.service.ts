@@ -81,7 +81,7 @@ export class MeetingsService {
   }
 
   /**
-   * Los convocados deben pertenecer al centro del organizador (SEG-15). `users` no tiene RLS,
+   * Los convocados deben pertenecer al centro del organizador (SEG-15). `users` tiene RLS por centro,
    * así que el centro se verifica de forma explícita: sin esto se podía convocar a usuarios de
    * otro centro y enviarles avisos. Las fichas sí están bajo RLS; el filtro es defensa en profundidad.
    */

@@ -61,7 +61,15 @@ una ficha y una notificación.
 - **IA sin respuesta:** verifica `ollama` y `ai`; el resto de la aplicación debe seguir operando.
 - **Fuga sospechada:** rota JWT y claves de base, revisa `audit_log` y sigue `SECURITY.md`.
 
-## 7. Pendiente antes de producción real
+## 7. Observabilidad
+
+- Métricas: `GET /api/health/metrics` con `Authorization: Bearer $METRICS_TOKEN`.
+- Stack local: `docker compose -f infra/observability/docker-compose.yml up -d`.
+- Prometheus: `127.0.0.1:59090`; Grafana: `127.0.0.1:59030`.
+- Reglas: `infra/observability/alerts.yml`.
+- En producción, definir `METRICS_TOKEN`, apuntar Prometheus a `api:3001` y configurar el receptor de Alertmanager.
+
+## 8. Pendiente antes de producción real
 
 - Prueba de restauración en el servidor.
 - Monitoreo y recolección de logs.

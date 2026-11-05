@@ -47,7 +47,7 @@ describe('Aislamiento entre centros: usuarios M4', () => {
   const idsOf = (center: TestCenter): string[] => Object.values(center.users).map((user) => user.id);
   const namesOf = (center: TestCenter): string[] => Object.values(center.users).map((user) => user.name);
 
-  /** Estado real de las cuentas de un centro en la base (`users` no tiene RLS: se lee con el rol de aplicación). */
+  /** Estado real de las cuentas de un centro en la base (`users` tiene RLS: se lee con el rol de aplicación y contexto de centro). */
   async function accountsOf(center: TestCenter): Promise<Record<string, AccountState>> {
     const rows = await ctx.db.select().from(users).where(inArray(users.id, idsOf(center)));
     return Object.fromEntries(

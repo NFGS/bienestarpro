@@ -376,7 +376,7 @@ describe('Administración (usuarios, centros y auditoría)', () => {
     expect(list.some((c) => c.id === centerId)).toBe(true);
   });
 
-  describe('SEG-15: alcance por centro de usuarios y auditoría (users, centers y audit_log no tienen RLS)', () => {
+  describe('SEG-15: alcance por centro de usuarios y auditoría (RLS en users, centers y audit_log)', () => {
     const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
     const patchUser = (token: string, id: string, payload: Record<string, unknown>) =>
       app.inject({

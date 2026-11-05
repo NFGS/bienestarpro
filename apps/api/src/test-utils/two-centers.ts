@@ -157,7 +157,7 @@ export interface TwoCenters {
   readonly regionalSuperadmin: TestUser;
   /** Conexión con el rol de aplicación (RLS vigente). Úsala para comprobar filas con SQL. */
   readonly sql: postgres.Sql;
-  /** Consulta con el rol de aplicación (drizzle) sin contexto de centro: solo ve tablas sin RLS. */
+  /** Consulta con el rol de aplicación (drizzle) sin contexto de centro: solo ve tablas sin RLS o con la conexión de identidad. */
   readonly db: PostgresJsDatabase;
   /** Ejecuta `fn` con el rol de aplicación y el contexto de ese centro (como `withTenant`). */
   inTenant<T>(
