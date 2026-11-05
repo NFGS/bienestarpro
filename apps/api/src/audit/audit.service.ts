@@ -56,7 +56,7 @@ export class AuditService {
    */
   async record(entry: AuditEntry): Promise<void> {
     try {
-      await this.dbService.db.insert(auditLog).values(toRow(entry));
+      await this.dbService.identityDb.insert(auditLog).values(toRow(entry));
     } catch (error) {
       // El mensaje y la pila no incluyen los parámetros de la consulta (logging/sanitize.ts).
       this.logger.error(
@@ -120,18 +120,22 @@ export class AuditService {
     }
     const where = conditions.length > 0 ? and(...conditions) : undefined;
 
-    const [items, [totalRow]] = await Promise.all([
-      this.dbService.db
-        .select()
-        .from(auditLog)
-        .where(where)
-        .orderBy(desc(auditLog.createdAt))
-        .limit(limit)
-        .offset((page - 1) * limit),
-      this.dbService.db.select({ value: count() }).from(auditLog).where(where),
-    ]);
-
-    return { items, total: totalRow?.value ?? 0 };
+    const run = async (db: Database) => {
+      const [items, [totalRow]] = await Promise.all([
+        db
+          .select()
+          .from(auditLog)
+          .where(where)
+          .orderBy(desc(auditLog.createdAt))
+          .limit(limit)
+          .offset((page - 1) * limit),
+        db.select({ value: count() }).from(auditLog).where(where),
+      ]);
+      return { items, total: totalRow?.value ?? 0 };
+    };
+    return scopeCenterId
+      ? this.dbService.withTenant(scopeCenterId, run)
+      : run(this.dbService.identityDb);
   }
 
   /** `undefined` = sin límite de centro (solo superadmin). */

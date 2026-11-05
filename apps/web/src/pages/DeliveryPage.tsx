@@ -7,6 +7,7 @@ import {
 } from '../lib/api';
 import { ApiError } from '../lib/api';
 import type { EventDetail, ParticipantSearch } from '../lib/api';
+import { flushDeliveryQueue, pendingDeliveries, queueDelivery } from '../events/delivery-queue';
 
 interface Props {
   token: string;
@@ -24,6 +25,10 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState(0);
+  const [online, setOnline] = useState(
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
 
   const load = useCallback(async () => {
     try {
@@ -38,18 +43,45 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
 
   useEffect(() => {
     queueMicrotask(() => void load());
-  }, [load]);
+    queueMicrotask(() => void pendingDeliveries().then((items) => setPending(items.length)));
+    const update = (): void => setOnline(navigator.onLine);
+    const flush = (): void => {
+      void flushDeliveryQueue(token).then((result) => {
+        setPending(result.pending);
+        if (result.sent > 0) {
+          setNotice(`${result.sent} entrega(s) sincronizada(s).`);
+          void load();
+        }
+      });
+    };
+    window.addEventListener('online', update);
+    window.addEventListener('online', flush);
+    if (navigator.onLine) queueMicrotask(flush);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('online', flush);
+    };
+  }, [load, token]);
 
   async function handleScan(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setSaving(true);
     setError(null);
     setNotice(null);
+    const qrToken = scanCode.trim();
+    const clientUuid = crypto.randomUUID();
     try {
+      if (!navigator.onLine) {
+        await queueDelivery({ id: clientUuid, eventId, qrToken, createdAt: new Date().toISOString() });
+        setNotice('Sin conexión: la entrega quedó en la cola local.');
+        setScanCode('');
+        setPending((await pendingDeliveries()).length);
+        return;
+      }
       const result = await registerDelivery(token, eventId, {
         method: 'qr',
-        qrToken: scanCode.trim(),
-        clientUuid: crypto.randomUUID(),
+        qrToken,
+        clientUuid,
       });
       setNotice(
         result.idempotent
@@ -59,7 +91,12 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
       setScanCode('');
       await load();
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'not_confirmed') {
+      if (err instanceof TypeError) {
+        await queueDelivery({ id: clientUuid, eventId, qrToken, createdAt: new Date().toISOString() });
+        setNotice('Sin red: la entrega quedó en la cola local.');
+        setScanCode('');
+        setPending((await pendingDeliveries()).length);
+      } else if (err instanceof ApiError && err.code === 'not_confirmed') {
         setError(
           'El aprendiz no ha confirmado su asistencia. Usa la entrega manual con autorización si corresponde.',
         );
@@ -155,6 +192,8 @@ export default function DeliveryPage({ token, eventId, onBack }: Props) {
       <section className="card">
         <p className="muted">
           {detail.date} · jornada {detail.journey}
+          {pending > 0 ? ` · ${pending} entrega(s) pendiente(s) de sincronizar.` : ''}
+          {online ? '' : ' · Sin conexión: las entregas por QR se guardan en este dispositivo.'}
         </p>
         <div className="counters">
           <div className="counters__item">

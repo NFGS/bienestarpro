@@ -1,0 +1,32 @@
+groups:
+  - name: bienestarpro-api
+    rules:
+      - alert: BienestarProApi5xx
+        expr: |
+          sum(rate(bienestarpro_http_requests_total{status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(bienestarpro_http_requests_total[5m])), 0.001)
+          > 0.02
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API con más de 2% de respuestas 5xx"
+      - alert: BienestarProApiLatencia
+        expr: |
+          sum(rate(bienestarpro_http_request_duration_ms_sum[5m]))
+          /
+          clamp_min(sum(rate(bienestarpro_http_requests_total[5m])), 0.001)
+          > 300
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia media superior a 300 ms"
+      - alert: BienestarProSinTrafico
+        expr: sum(rate(bienestarpro_http_requests_total[10m])) == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "La API no recibe tráfico en horario operativo"

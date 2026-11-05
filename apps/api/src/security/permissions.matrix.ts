@@ -110,6 +110,7 @@ export const PERMISSIONS: readonly PermissionEntry[] = [
   // ---- Sin sesión ----
   allow('GET', '/api/health', 'public', 'Sondeo de salud; no expone datos.'),
   allow('GET', '/api/health/ready', 'public', 'Readiness; solo indica si PostgreSQL responde.'),
+  allow('GET', '/api/health/metrics', 'public', 'Métricas Prometheus; exige METRICS_TOKEN fuera de desarrollo.'),
   allow('POST', '/api/auth/login', 'public', 'Ingreso; límite de uso propio, respuesta uniforme (SEG-10, SEG-19) y control de origen (CSRF, ADR-0021).'),
   cookieSession('POST', '/api/auth/refresh', 'Renueva el acceso con la cookie httpOnly y la rota; reutilizar un token rotado revoca la familia (ADR-0021); grupo estricto del limitador.'),
   cookieSession('POST', '/api/auth/logout', 'Revoca la familia de la cookie y la borra; 204 aunque no haya cookie (ADR-0021); grupo estricto del limitador.'),

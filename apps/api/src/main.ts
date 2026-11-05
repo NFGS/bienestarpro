@@ -13,6 +13,7 @@ import { readHttpConfig } from './config/http-config';
 import { DbService } from './db/db.module';
 import { assertAppRoleIsRestricted } from './db/role-check';
 import { configureHttp, createFastifyAdapter } from './http/bootstrap';
+import { MetricsService } from './health/metrics.service';
 import { getRootLogger } from './logging/logger';
 import { PinoNestLogger } from './logging/nest-logger';
 
@@ -95,6 +96,17 @@ async function bootstrap(): Promise<void> {
 </html>`),
     );
   }
+
+  const metrics = app.get(MetricsService, { strict: false });
+  app.getHttpAdapter().getInstance().addHook('onResponse', (request, reply, done) => {
+    metrics.record(
+      request.method,
+      request.url.split('?')[0] ?? request.url,
+      reply.statusCode,
+      reply.elapsedTime,
+    );
+    done();
+  });
 
   await app.listen(http.port, http.host);
 }

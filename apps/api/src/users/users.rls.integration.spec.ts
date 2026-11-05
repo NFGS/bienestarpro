@@ -46,6 +46,23 @@ describe('RLS de users (SEG-15)', () => {
     expect(body.some((row) => row.email === ctx.B.users.coordinacion.email)).toBe(true);
   });
 
+
+  it('audit_log tampoco cruza centros', async () => {
+    const rows = await plain.begin(async (tx) => {
+      await tx`select set_config('app.centro_id', ${ctx.A.id}, true)`;
+      return tx`select id from audit_log where center_id = ${ctx.B.id}`;
+    });
+    expect([...rows]).toEqual([]);
+  });
+
+  it('centers es de lectura global, pero no se modifica sin identidad', async () => {
+    const read = await plain`select id from centers where id = ${ctx.B.id}`;
+    expect([...read]).toHaveLength(1);
+    await expect(
+      plain`insert into centers (name) values ('Intruso RLS')`,
+    ).rejects.toThrow(/row-level security/i);
+  });
+
   it('un usuario de otro centro no se puede leer por id desde el contexto A', async () => {
     const rows = await plain.begin(async (tx) => {
       await tx`select set_config('app.centro_id', ${ctx.A.id}, true)`;

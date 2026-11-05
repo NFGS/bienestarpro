@@ -37,7 +37,7 @@ export class CentersService {
   async create(dto: CreateCenterDto, actor: AuthenticatedUser) {
     let created: typeof centers.$inferSelect;
     try {
-      [created] = await this.dbService.db
+      [created] = await this.dbService.identityDb
         .insert(centers)
         .values({
           name: dto.name,
@@ -77,7 +77,7 @@ export class CentersService {
     }
     let updated: typeof centers.$inferSelect | undefined;
     try {
-      [updated] = await this.dbService.db
+      [updated] = await this.dbService.identityDb
         .update(centers)
         .set(changes)
         .where(eq(centers.id, id))
