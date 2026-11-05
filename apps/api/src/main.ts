@@ -101,7 +101,7 @@ async function bootstrap(): Promise<void> {
   app.getHttpAdapter().getInstance().addHook('onResponse', (request, reply, done) => {
     metrics.record(
       request.method,
-      request.url.split('?')[0] ?? request.url,
+      request.routeOptions?.url ?? request.url.split('?')[0] ?? request.url,
       reply.statusCode,
       reply.elapsedTime,
     );
