@@ -46,3 +46,17 @@ sum(rate(bienestarpro_http_requests_total[5m]))
 
 Las reglas de `alerts.yml` cubren 5xx, latencia media y ausencia de tráfico. Para alertas de
 disponibilidad externa se debe consultar también `/api/health/ready` desde el monitor.
+
+
+## Overlay de producción
+
+```bash
+METRICS_TOKEN_FILE=/ruta/segura/metrics_token \
+GRAFANA_ADMIN_PASSWORD='...' \
+docker compose -p bienestarpro \
+  -f infra/docker-compose.prod.yml \
+  -f infra/docker-compose.observability.yml up -d
+```
+
+El archivo `metrics_token` debe contener el mismo valor de `METRICS_TOKEN` configurado en la API.
+El overlay usa `prometheus.prod.yml`, que apunta a `api:3001` dentro de la red de Compose.
