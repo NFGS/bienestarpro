@@ -51,3 +51,15 @@ Reglas para agentes de IA y desarrolladores que trabajen en este repositorio. Co
 4. WhatsApp y correo se consumen siempre detrás de adaptadores (el proveedor se decide en ADR).
 5. Antes de declarar una tarea terminada: `lint`, `typecheck` y pruebas en verde.
 6. Los módulos son activables por centro (ADR-0019): todo endpoint de un módulo opcional lleva `@ModuleGate` y toda prueba de un módulo opcional verifica `MODULE_DISABLED` y el aislamiento entre centros.
+
+## Configuración local de agentes de IA
+
+El conocimiento y la configuración propios de las herramientas de IA (especialistas, skills, MCP,
+comandos e instrucciones locales) **no se versionan** (`.gitignore`):
+
+- `.agents/` — conocimiento local **neutral**, válido para cualquier herramienta. Si existe en tu
+  entorno, lee `.agents/workstation.md` antes de trabajar.
+- `.claude/`, `.opencode/`, `.gemini/`, `.cursor/`, `.codex/` — adaptadores por herramienta que
+  solo cargan `.agents/`.
+
+Este archivo y `SPEC.md` siguen siendo la única fuente compartida de reglas del proyecto.

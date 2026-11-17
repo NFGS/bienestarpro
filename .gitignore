@@ -47,3 +47,12 @@ Thumbs.db
 docs/sennova/ponencia-v2/build/
 docs/sennova/ponencia-v2/src/**/node_modules/
 docs/sennova/ponencia-v2/src/panels/_dist/
+
+# Configuración local de herramientas de IA: no se publica (skills, MCP, agentes, comandos).
+# Las reglas compartidas están en AGENTS.md y SPEC.md.
+.agents/
+.claude/
+.opencode/
+.gemini/
+.cursor/
+.codex/
