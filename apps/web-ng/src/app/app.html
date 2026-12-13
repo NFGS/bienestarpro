@@ -1,0 +1,28 @@
+<a class="skip-link" href="#contenido">Ir al contenido</a>
+
+<header class="site-header">
+  <span class="brand">BienestarPro</span>
+  <span class="brand-sub">Bienestar al Aprendiz · Regional Quindío</span>
+</header>
+
+@if (update.updateReady()) {
+  <div class="banner banner--info" role="status">
+    <p>Hay una versión nueva de BienestarPro.</p>
+    <button class="button" type="button" (click)="applyUpdate()">Actualizar ahora</button>
+  </div>
+}
+
+@if (idle.warning()) {
+  <div class="banner banner--warning" role="alertdialog" aria-labelledby="idle-title">
+    <p id="idle-title">¿Sigue ahí? Por seguridad cerraremos la sesión pronto.</p>
+    <button class="button" type="button" (click)="stay()">Seguir aquí</button>
+  </div>
+}
+
+<main id="contenido" class="page">
+  <router-outlet />
+</main>
+
+@if (session.expired()) {
+  <app-session-expired />
+}

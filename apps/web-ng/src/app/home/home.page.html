@@ -1,0 +1,51 @@
+<header class="home-header">
+  <div>
+    <h1>Hola, {{ session()?.user?.name }}</h1>
+    <p class="muted">Rol: {{ session()?.user?.role }}</p>
+  </div>
+  <button class="button button--secondary" type="button" (click)="signOut()">Cerrar sesión</button>
+</header>
+
+@if (modulesError()) {
+  <div class="alert" role="alert">
+    <p>No pudimos cargar los módulos de su centro.</p>
+    <button class="button" type="button" (click)="retryModules()">Intentar de nuevo</button>
+  </div>
+} @else if (noOptionalModules()) {
+  <p class="notice" role="status">
+    @if (session()?.user?.role === 'superadmin') {
+      Aún no hay módulos opcionales activos. Actívelos para cada centro desde la administración de centros.
+    } @else {
+      Su centro aún no tiene módulos opcionales activos. Pida a su coordinación que los active.
+    }
+  </p>
+}
+
+<section class="card" aria-labelledby="modulos-titulo">
+  <h2 id="modulos-titulo">Módulos de su centro</h2>
+  @if (!modulesLoaded() && !modulesError()) {
+    <p class="muted">Cargando módulos…</p>
+  } @else {
+    <ul class="module-list">
+      @for (module of modules(); track module.key) {
+        <li class="module" [class.module--off]="!module.enabled">
+          <span class="module__name">{{ module.name }}</span>
+          <span class="module__state">
+            {{ module.core ? 'Incluido' : module.enabled ? 'Activo' : 'Inactivo' }}
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="card" aria-labelledby="migracion-titulo">
+  <h2 id="migracion-titulo">Pantallas en migración</h2>
+  <p>
+    Esta versión de BienestarPro se está renovando por partes. Las pantallas se incorporan a
+    medida que cumplen sus pruebas; hasta entonces se siguen usando como antes.
+  </p>
+  @if (isAdmin()) {
+    <p class="muted">Como coordinación o superadmin puede revisar el avance en la documentación del proyecto (ADR-0023).</p>
+  }
+</section>

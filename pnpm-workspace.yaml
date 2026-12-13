@@ -2,9 +2,11 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  '@parcel/watcher': false
   '@scarf/scarf': false
   argon2: true
   esbuild: true
+  lmdb: false
   msgpackr-extract: true
 # exceljs@4.4.0 (informes M5) fija uuid ^8.3.0, afectado por GHSA-w5hq-g745-h8pq
 # (v3/v5/v6 con buffer; exceljs solo usa v4). La línea 11 conserva CommonJS y la misma

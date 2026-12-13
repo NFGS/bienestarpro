@@ -1,0 +1,5 @@
+# Artefactos locales de Angular y de build (no versionar)
+.angular/
+dist/
+node_modules/
+out-tsc/

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>BienestarPro</title>
+  <rect width="512" height="512" rx="112" fill="#2B7A00"/>
+  <g transform="translate(256 256) scale(1.75) translate(-132 -128)">
+  <g fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="72,48 72,128 72,208"/>
+    <path d="M72,48 C140,48 182,58 182,82 C182,106 140,128 72,128 C146,128 192,146 192,170 C192,194 146,208 72,208"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="72" cy="48" r="21"/><circle cx="72" cy="208" r="21"/>
+    <circle cx="182" cy="82" r="21"/><circle cx="192" cy="170" r="21"/>
+    <circle cx="72" cy="128" r="25"/>
+  </g>
+  </g>
+</svg>

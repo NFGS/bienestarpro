@@ -1,0 +1,21 @@
+.modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(0 0 0 / 0.55);
+  z-index: 10;
+}
+
+.modal__card {
+  width: min(100%, 28rem);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-brand);
+  border: 2px solid var(--color-brand);
+}

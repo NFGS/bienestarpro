@@ -1,0 +1,49 @@
+<h1>Ingresar</h1>
+
+@if (error(); as message) {
+  <p class="alert" role="alert">{{ message }}</p>
+}
+
+<form class="card" (submit)="submit($event)">
+  <div class="field">
+    <label for="identifier">Usuario o correo</label>
+    <input
+      id="identifier"
+      name="identifier"
+      type="text"
+      autocomplete="username"
+      required
+      [ngModel]="identifier()"
+      (ngModelChange)="identifier.set($event)"
+    />
+  </div>
+
+  <div class="field">
+    <label for="password">Contraseña</label>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      autocomplete="current-password"
+      required
+      [ngModel]="password()"
+      (ngModelChange)="password.set($event)"
+    />
+  </div>
+
+  <div class="field checkbox">
+    <label>
+      <input
+        type="checkbox"
+        name="sharedDevice"
+        [ngModel]="sharedDevice()"
+        (ngModelChange)="sharedDevice.set($event)"
+      />
+      Estoy en un computador compartido
+    </label>
+  </div>
+
+  <button class="button" type="submit" [disabled]="busy()">
+    {{ busy() ? 'Ingresando…' : 'Ingresar' }}
+  </button>
+</form>
