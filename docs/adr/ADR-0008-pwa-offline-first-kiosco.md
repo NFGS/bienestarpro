@@ -1,6 +1,7 @@
 # ADR-0008: PWA offline-first y modo kiosco (portería y entrega)
 
 - **Estado:** Aceptada
+- **Nota (2026-12-13):** la parte de construcción y registro del service worker queda sustituida por [ADR-0024](./ADR-0024-pwa-service-worker-propio-compilado-fuera-de-angular.md). La política de caché de este ADR se mantiene.
 - **Fecha:** 2026-10-09
 - **Decisores:** Nelson Fabián Gallego Sánchez (semillerista / desarrollador principal), dirección técnica del proyecto
 - **Relacionados:** SPEC §4; ADR-0007; RF-17; RNF-02; RNF-12
