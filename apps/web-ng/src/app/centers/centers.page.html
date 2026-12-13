@@ -1,0 +1,48 @@
+<h1>Centros</h1>
+<p>Centros de la regional. Cada centro tiene sus propios módulos activos.</p>
+
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card" aria-labelledby="nuevo-titulo">
+  <h2 id="nuevo-titulo">Nuevo centro</h2>
+  @if (formError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  <form (submit)="create($event)">
+    <div class="field">
+      <label for="centro-nombre">Nombre del centro</label>
+      <input id="centro-nombre" name="name" type="text" required minlength="2" maxlength="120"
+        [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+    </div>
+    <button class="button" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Creando…' : 'Crear centro' }}
+    </button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="lista-titulo">
+  <h2 id="lista-titulo">Centros existentes</h2>
+  @if (loading()) {
+    <p class="muted" role="status">Cargando centros…</p>
+  } @else if (loadError(); as message) {
+    <div class="alert" role="alert">
+      <p>{{ message }}</p>
+      <button class="button" type="button" (click)="load()">Intentar de nuevo</button>
+    </div>
+  } @else if (centers().length === 0) {
+    <p class="muted">Todavía no hay centros registrados.</p>
+  } @else {
+    <ul class="center-list">
+      @for (center of centers(); track center.id) {
+        <li class="center">
+          <span class="center__name">{{ center.name }}</span>
+          @if (center.code) {
+            <span class="center__code">{{ center.code }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

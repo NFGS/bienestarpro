@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SessionService } from '../auth/session.service';
 import { ModulesService } from '../modules/modules.service';
 
@@ -11,6 +11,7 @@ const ADMIN_ROLES = ['superadmin', 'coordinacion'];
  */
 @Component({
   selector: 'app-home-page',
+  imports: [RouterLink],
   templateUrl: './home.page.html',
   styleUrl: './home.page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,7 @@ export class HomePage implements OnInit {
   readonly noOptionalModules = computed(
     () => this.modulesLoaded() && this.optionalActive().length === 0,
   );
+  readonly isSuperadmin = computed(() => this.session()?.user.role === 'superadmin');
   readonly isAdmin = computed(() => ADMIN_ROLES.includes(this.session()?.user.role ?? ''));
 
   ngOnInit(): void {

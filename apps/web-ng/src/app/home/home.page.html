@@ -21,6 +21,13 @@
   </p>
 }
 
+@if (isSuperadmin()) {
+  <section class="card" aria-labelledby="accesos-titulo">
+    <h2 id="accesos-titulo">Accesos</h2>
+    <a class="button" routerLink="/centros">Centros de la regional</a>
+  </section>
+}
+
 <section class="card" aria-labelledby="modulos-titulo">
   <h2 id="modulos-titulo">Módulos de su centro</h2>
   @if (!modulesLoaded() && !modulesError()) {
