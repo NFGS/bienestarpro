@@ -3,7 +3,7 @@ import { and, eq, lte } from 'drizzle-orm';
 import { CenterModulesService } from '../center-modules/center-modules.service';
 import { DbService } from '../db/db.module';
 import { centers, publications, users } from '../db/schema';
-import { serializeError } from '../logging/sanitize';
+import { errorSummary, serializeError } from '../logging/sanitize';
 import { PublicationsService } from './publications.service';
 
 /** RF-31: publica las campañas programadas cuya hora ya venció. */
@@ -31,7 +31,7 @@ export class PublicationsScheduler implements OnModuleInit, OnModuleDestroy {
     try {
       await this.runNow();
     } catch (error) {
-      this.logger.error('Falló la publicación programada.', serializeError(error).stack);
+      this.logger.error(`Falló la publicación programada: ${errorSummary(error)}`, serializeError(error).stack);
     }
   }
 

@@ -4,7 +4,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from '@nestjs/common';
-import { serializeError } from '../logging/sanitize';
+import { errorSummary, serializeError } from '../logging/sanitize';
 import { MeetingsService } from './meetings.service';
 
 /**
@@ -39,7 +39,7 @@ export class MeetingsScheduler implements OnModuleInit, OnModuleDestroy {
       await this.runReminders();
     } catch (error) {
       this.logger.error(
-        'Falló la pasada de recordatorios de reuniones.',
+        `Falló la pasada de recordatorios de reuniones: ${errorSummary(error)}`,
         serializeError(error).stack,
       );
     }

@@ -86,3 +86,17 @@ export function serializeError(error: unknown, depth = 0): SerializedError {
   }
   return serialized;
 }
+
+/**
+ * Resumen de una línea para el log: el mensaje y, si existe, la causa interna con su código
+ * (p. ej. el SQLSTATE que Drizzle oculta). Sin parámetros de consulta ni datos personales.
+ */
+export function errorSummary(error: unknown): string {
+  const serialized = serializeError(error);
+  const cause = serialized.cause;
+  if (!cause) {
+    return serialized.message;
+  }
+  const code = cause.code !== undefined ? ` [${cause.code}]` : '';
+  return `${serialized.message} · causa:${code} ${cause.message}`;
+}

@@ -3,7 +3,7 @@ import { and, eq, inArray, isNull, lte } from 'drizzle-orm';
 import { CenterModulesService } from '../center-modules/center-modules.service';
 import { DbService } from '../db/db.module';
 import { centers, eventParticipants, events, learners } from '../db/schema';
-import { serializeError } from '../logging/sanitize';
+import { errorSummary, serializeError } from '../logging/sanitize';
 import { NotificationsService } from '../notifications/notifications.service';
 
 /** RF-27: recordatorios de eventos a los convocados que aún no han recibido. */
@@ -31,7 +31,7 @@ export class EventsReminderScheduler implements OnModuleInit, OnModuleDestroy {
     try {
       await this.runNow();
     } catch (error) {
-      this.logger.error('Falló el recordatorio de eventos.', serializeError(error).stack);
+      this.logger.error(`Falló el recordatorio de eventos: ${errorSummary(error)}`, serializeError(error).stack);
     }
   }
 

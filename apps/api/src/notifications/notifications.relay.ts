@@ -21,7 +21,7 @@ import IORedis from 'ioredis';
 import { isProductionEnv } from '../config/env.validation';
 import { DbService } from '../db/db.module';
 import { notifications } from '../db/schema';
-import { serializeError } from '../logging/sanitize';
+import { errorSummary, serializeError } from '../logging/sanitize';
 import { NOTIFICATIONS_CLOCK, SystemClock } from './clock';
 import type { Clock } from './clock';
 import { NOTIFICATION_STATUS } from './notification-states';
@@ -227,13 +227,13 @@ export class NotificationsRelay implements OnModuleInit, OnModuleDestroy {
       return;
     }
     this.lastErrorLogAt.set(key, now);
-    this.logger.error(`${message}: ${serializeError(error).message}`);
+    this.logger.error(`${message}: ${errorSummary(error)}`);
   }
 
   private tickSafely(): void {
     void this.tick().catch((error) => {
       const failure = serializeError(error);
-      this.logger.error(`Falló el ciclo del relay: ${failure.message}`, failure.stack);
+      this.logger.error(`Falló el ciclo del relay: ${errorSummary(error)}`, failure.stack);
     });
   }
 
