@@ -1,0 +1,155 @@
+<h1>Usuarios</h1>
+<p>{{ isSuperadmin() ? 'Usuarios de toda la regional.' : 'Usuarios de su centro.' }}</p>
+
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+
+<section class="card" aria-labelledby="nuevo-titulo">
+  <h2 id="nuevo-titulo">Nuevo usuario</h2>
+  @if (createError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+  <form (submit)="create($event)">
+    <div class="field">
+      <label for="u-documento">Documento</label>
+      <input id="u-documento" name="document" type="text" required maxlength="40"
+        [ngModel]="newDocument()" (ngModelChange)="newDocument.set($event)" />
+    </div>
+    <div class="field">
+      <label for="u-correo">Correo</label>
+      <input id="u-correo" name="email" type="email" required maxlength="160"
+        [ngModel]="newEmail()" (ngModelChange)="newEmail.set($event)" />
+    </div>
+    <div class="field">
+      <label for="u-nombre">Nombre completo</label>
+      <input id="u-nombre" name="name" type="text" required maxlength="160"
+        [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+    </div>
+    <div class="field">
+      <label for="u-clave">Clave temporal</label>
+      <input id="u-clave" name="password" type="password" required minlength="12" maxlength="128"
+        autocomplete="new-password" [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" />
+      <small class="muted">Mínimo 12 caracteres. La persona la cambia al ingresar.</small>
+    </div>
+    <div class="field">
+      <label for="u-rol">Rol</label>
+      <select id="u-rol" name="role" [ngModel]="newRole()" (ngModelChange)="newRole.set($event)">
+        @for (role of roleOptions(); track role) {
+          <option [value]="role">{{ roleLabel(role) }}</option>
+        }
+      </select>
+    </div>
+    @if (isSuperadmin()) {
+      <div class="field">
+        <label for="u-centro">Centro</label>
+        <select id="u-centro" name="centerId" [ngModel]="newCenterId()" (ngModelChange)="newCenterId.set($event)">
+          <option value="">Sin centro (regional)</option>
+          @for (center of centers(); track center.id) {
+            <option [value]="center.id">{{ center.name }}</option>
+          }
+        </select>
+      </div>
+    }
+    <button class="button" type="submit" [disabled]="creating()">
+      {{ creating() ? 'Creando…' : 'Crear usuario' }}
+    </button>
+  </form>
+</section>
+
+<section class="card" aria-labelledby="lista-titulo">
+  <h2 id="lista-titulo">Usuarios existentes</h2>
+  @if (loading()) {
+    <p class="muted" role="status">Cargando usuarios…</p>
+  } @else if (loadError(); as message) {
+    <div class="alert" role="alert">
+      <p>{{ message }}</p>
+      <button class="button" type="button" (click)="load()">Intentar de nuevo</button>
+    </div>
+  } @else if (users().length === 0) {
+    <p class="muted">No hay usuarios para mostrar.</p>
+  } @else {
+    <ul class="user-list">
+      @for (user of users(); track user.id) {
+        <li class="user">
+          <div class="user__info">
+            <span class="user__name">{{ user.name }}</span>
+            <span class="muted">{{ roleLabel(user.role) }} · {{ user.email }}</span>
+          </div>
+          <span class="user__status" [class.user__status--off]="user.status !== 'activo'">
+            {{ user.status === 'activo' ? 'Activo' : 'Inactivo' }}
+          </span>
+          <button class="button button--ghost" type="button"
+            [attr.aria-expanded]="selectedId() === user.id" (click)="select(user)">
+            {{ selectedId() === user.id ? 'Abierto' : 'Editar' }}
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (selected(); as user) {
+  <section class="card" aria-labelledby="editar-titulo">
+    <h2 id="editar-titulo">Editar a {{ user.name }}</h2>
+    @if (editError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+    <form (submit)="saveEdit($event)">
+      <div class="field">
+        <label for="e-nombre">Nombre completo</label>
+        <input id="e-nombre" name="editName" type="text" required maxlength="160"
+          [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
+      </div>
+      <div class="field">
+        <label for="e-rol">Rol</label>
+        <select id="e-rol" name="editRole" [ngModel]="editRole()" (ngModelChange)="editRole.set($event)">
+          @for (role of roleOptions(); track role) {
+            <option [value]="role">{{ roleLabel(role) }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="e-estado">Estado</label>
+        <select id="e-estado" name="editStatus" [ngModel]="editStatus()" (ngModelChange)="editStatus.set($event)">
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+        </select>
+      </div>
+      <button class="button" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </form>
+
+    @if (isSuperadmin()) {
+      <hr />
+      <h3>Reinicios de seguridad</h3>
+      <p class="muted">Cada reinicio exige un motivo; queda registrado en la auditoría.</p>
+      @if (resetError(); as message) {
+        <p class="alert" role="alert">{{ message }}</p>
+      }
+      <div class="field">
+        <label for="r-motivo">Motivo del reinicio</label>
+        <input id="r-motivo" name="resetReason" type="text" maxlength="300"
+          [ngModel]="resetReason()" (ngModelChange)="resetReason.set($event)" />
+      </div>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="resetBusy()" (click)="resetPassword()">
+          Reiniciar clave
+        </button>
+        <button class="button button--ghost" type="button" [disabled]="resetBusy()" (click)="resetTotp()">
+          Reiniciar segundo factor
+        </button>
+      </div>
+      @if (temporaryPassword(); as password) {
+        <div class="temp-password" role="status">
+          <p><strong>Clave temporal</strong> (cópiela ahora; no se volverá a mostrar):</p>
+          <code>{{ password }}</code>
+          <button class="button button--ghost" type="button" (click)="dismissTemporaryPassword()">
+            Ya la copié
+          </button>
+        </div>
+      }
+    }
+  </section>
+}

@@ -4,6 +4,7 @@ import { ChangePasswordPage } from './auth/change-password.page';
 import { LoginPage } from './login/login.page';
 import { HomePage } from './home/home.page';
 import { CentersPage } from './centers/centers.page';
+import { UsersPage } from './users/users.page';
 import { roleGuard } from './auth/role.guard';
 
 export const routes: Routes = [
@@ -20,6 +21,13 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard],
     data: { roles: ['superadmin'] },
     title: 'Centros · BienestarPro',
+  },
+  {
+    path: 'usuarios',
+    component: UsersPage,
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['superadmin', 'coordinacion'] },
+    title: 'Usuarios · BienestarPro',
   },
   { path: '', component: HomePage, canActivate: [authGuard], title: 'Inicio · BienestarPro' },
   { path: '**', redirectTo: '' },
