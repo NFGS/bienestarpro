@@ -5,10 +5,14 @@ import { LoginPage } from './login/login.page';
 import { HomePage } from './home/home.page';
 import { CentersPage } from './centers/centers.page';
 import { UsersPage } from './users/users.page';
+import { ForgotPasswordPage } from './auth/forgot-password.page';
+import { ResetPasswordPage } from './auth/reset-password.page';
 import { roleGuard } from './auth/role.guard';
 
 export const routes: Routes = [
   { path: 'ingresar', component: LoginPage, title: 'Ingresar · BienestarPro' },
+  { path: 'olvide-contrasena', component: ForgotPasswordPage, title: 'Recuperar contraseña · BienestarPro' },
+  { path: 'reset-password', component: ResetPasswordPage, title: 'Nueva contraseña · BienestarPro' },
   {
     path: 'cambiar-contrasena',
     component: ChangePasswordPage,
