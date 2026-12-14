@@ -41,8 +41,84 @@
           @if (center.code) {
             <span class="center__code">{{ center.code }}</span>
           }
+          <button class="button button--ghost" type="button"
+            [attr.aria-expanded]="selectedId() === center.id"
+            (click)="select(center)">
+            {{ selectedId() === center.id ? 'Abierto' : 'Editar y módulos' }}
+          </button>
         </li>
       }
     </ul>
   }
 </section>
+
+@if (selected(); as center) {
+  <section class="card" aria-labelledby="editar-titulo">
+    <h2 id="editar-titulo">Editar «{{ center.name }}»</h2>
+    @if (editError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+    <form (submit)="saveEdit($event)">
+      <div class="field">
+        <label for="edit-nombre">Nombre</label>
+        <input id="edit-nombre" name="editName" type="text" required minlength="3" maxlength="120"
+          [ngModel]="editName()" (ngModelChange)="editName.set($event)" />
+      </div>
+      <div class="field">
+        <label for="edit-region">Región</label>
+        <input id="edit-region" name="editRegion" type="text" maxlength="120"
+          [ngModel]="editRegion()" (ngModelChange)="editRegion.set($event)" />
+      </div>
+      <div class="field">
+        <label for="edit-codigo">Código corto (opcional)</label>
+        <input id="edit-codigo" name="editCode" type="text" maxlength="12"
+          [ngModel]="editCode()" (ngModelChange)="editCode.set($event)" />
+      </div>
+      <button class="button" type="submit" [disabled]="editing()">
+        {{ editing() ? 'Guardando…' : 'Guardar datos' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="modulos-titulo">
+    <h2 id="modulos-titulo">Módulos de «{{ center.name }}»</h2>
+    <p class="muted">Los módulos del núcleo siempre están activos. Un módulo puede requerir otros; si el cambio no procede, el motivo aparece aquí.</p>
+
+    @if (moduleError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (modulesLoading()) {
+      <p class="muted" role="status">Cargando módulos…</p>
+    } @else if (modulesError(); as message) {
+      <div class="alert" role="alert">
+        <p>{{ message }}</p>
+        <button class="button" type="button" (click)="select(center)">Intentar de nuevo</button>
+      </div>
+    } @else {
+      <ul class="module-list">
+        @for (module of modules(); track module.key) {
+          <li class="module">
+            <div class="module__info">
+              <span class="module__name">{{ module.name }}</span>
+              @if (module.core) {
+                <span class="module__tag">Núcleo</span>
+              } @else if (!module.available) {
+                <span class="module__tag">No disponible en este despliegue</span>
+              } @else if (module.requires.length > 0) {
+                <span class="module__tag">Requiere: {{ module.requires.join(', ') }}</span>
+              }
+            </div>
+            <label class="switch">
+              <input type="checkbox" [checked]="module.enabled"
+                [disabled]="module.core || !module.available || togglingKey() !== null"
+                [attr.aria-label]="'Activar ' + module.name"
+                (change)="toggle(module)" />
+              <span>{{ module.enabled ? 'Activo' : 'Inactivo' }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
