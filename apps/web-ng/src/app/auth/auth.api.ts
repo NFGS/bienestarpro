@@ -8,12 +8,18 @@ import type { SessionResponse } from '@bienestarpro/contracts';
 export class AuthApi {
   private readonly http = inject(HttpClient);
 
-  login(identifier: string, password: string, sharedDevice: boolean): Promise<SessionResponse> {
+  login(
+    identifier: string,
+    password: string,
+    sharedDevice: boolean,
+    totpCode?: string,
+  ): Promise<SessionResponse> {
     return firstValueFrom(
       this.http.post<SessionResponse>('/api/auth/login', {
         identifier,
         password,
         ...(sharedDevice ? { sharedDevice: true } : {}),
+        ...(totpCode ? { totpCode } : {}),
       }),
     );
   }

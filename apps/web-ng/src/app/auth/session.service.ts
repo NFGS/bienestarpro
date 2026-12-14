@@ -36,8 +36,13 @@ export class SessionService {
 
   private inflightRecover: Promise<boolean> | null = null;
 
-  async signIn(identifier: string, password: string, sharedDevice: boolean): Promise<void> {
-    this.adopt(await this.api.login(identifier, password, sharedDevice));
+  async signIn(
+    identifier: string,
+    password: string,
+    sharedDevice: boolean,
+    totpCode?: string,
+  ): Promise<void> {
+    this.adopt(await this.api.login(identifier, password, sharedDevice, totpCode));
   }
 
   /** Recupera la sesión con la cookie de renovación. Devuelve `false` si no hay sesión válida. */

@@ -31,6 +31,24 @@
     />
   </div>
 
+  @if (totpRequired()) {
+    <div class="field">
+      <label for="totpCode">Código de verificación (6 dígitos)</label>
+      <input
+        id="totpCode"
+        name="totpCode"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        pattern="[0-9]{6}"
+        maxlength="6"
+        required
+        [ngModel]="totpCode()"
+        (ngModelChange)="totpCode.set($event)"
+      />
+    </div>
+  }
+
   <div class="field checkbox">
     <label>
       <input
